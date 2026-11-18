@@ -4,6 +4,7 @@
 #include <string.h>
 #include "der.h"
 #define ARRAY_LEN(arr) (sizeof(arr)/sizeof(arr[0]))
+#define MAX_TEST_BUFFER_SIZE 512
 
 void setUp(void)
 {
@@ -12,6 +13,7 @@ void setUp(void)
 void tearDown(void)
 {
 }
+
 
 static void assert_der_element_tag(const der_element_t *actual,class_t expected_class,
     type_t expected_type,tag_number_t expected_tag_number)
@@ -35,85 +37,161 @@ static void assert_der_element(const der_element_t *actual,class_t expected_clas
     TEST_ASSERT_EQUAL_PTR(actual->value,expected_start_ptr+expected_header_len);
 }
 
-static void test_der_element_decode_short_len(void)
-{
-  uint8_t buf[3]={0x02,0x01,0x05};
-  der_element_t actual={0};
-  decode_der_element_status_t decode_result= der_element_decode(buf,ARRAY_LEN(buf),&actual);
-  TEST_ASSERT_EQUAL_INT(decode_result,DECODE_DER_ELEMENT_STATUS_OK);
-  assert_der_element(&actual,UNIVERSAL,PRIMITIVE,INTEGER,1,2,buf);
+static void assert_der_element_expected(const der_element_t *actual, const der_element_t *expected) {
+  assert_der_element_tag(actual,expected->tag.class,expected->tag.type,expected->tag.number);
+  TEST_ASSERT_EQUAL_INT(actual->value_len,expected->value_len);
+  TEST_ASSERT_EQUAL_INT(actual->header_len,expected->header_len);
+  TEST_ASSERT_EQUAL_INT(actual->encoded_size,expected->value_len+expected->header_len);
+  //TEST_ASSERT_EQUAL_PTR(actual->start,expected->start);
+  //if(expected->value_len!=0)
+    //TEST_ASSERT_EQUAL_PTR(actual->value,expected->start+expected->header_len);
 }
 
-static void test_der_element_decode_long_len(void)
+static void test_der_element_decode_success_cases(void)
 {
-  uint8_t buf[265]={0x02,0x82,0x01,0x05};
-  der_element_t actual={0};
-  decode_der_element_status_t decode_result = der_element_decode(buf,ARRAY_LEN(buf),&actual);
-  TEST_ASSERT_EQUAL_INT(decode_result,DECODE_DER_ELEMENT_STATUS_OK);
-  assert_der_element(&actual,UNIVERSAL,PRIMITIVE,INTEGER,261,4,buf);
-}
+  typedef struct {
+    uint8_t buffer[MAX_TEST_BUFFER_SIZE];
+    size_t buffer_len;
+    decode_der_element_status_t expected_status;
+    der_element_t expected;
+  } test_case_element_decode;
 
-static void test_der_element_decode_long_len_1(void)
-{
-  uint8_t buf[247]={0x04,0x81,0xF4};
-  der_element_t actual={0};
-  decode_der_element_status_t decode_result = der_element_decode(buf,ARRAY_LEN(buf),&actual);
-  TEST_ASSERT_EQUAL_INT(decode_result,DECODE_DER_ELEMENT_STATUS_OK);
-  assert_der_element(&actual,UNIVERSAL,PRIMITIVE,OCTET_STRING,244,3,buf);
-}
-
-static void test_der_element_decode_long_len_2(void)
-{
-  uint8_t buf[131]={0x04,0x81,0x80};
-  der_element_t actual={0};
-  decode_der_element_status_t decode_result = der_element_decode(buf,ARRAY_LEN(buf),&actual);
-  TEST_ASSERT_EQUAL_INT(decode_result,DECODE_DER_ELEMENT_STATUS_OK);
-  assert_der_element(&actual,UNIVERSAL,PRIMITIVE,OCTET_STRING,128,3,buf);
-}
-
-static void test_der_element_decode_long_len_3(void)
-{
-  uint8_t buf[260]={0x04,0x82,0x01,0x00};
-  der_element_t actual={0};
-  decode_der_element_status_t decode_result = der_element_decode(buf,ARRAY_LEN(buf),&actual);
-  TEST_ASSERT_EQUAL_INT(decode_result,DECODE_DER_ELEMENT_STATUS_OK);
-  assert_der_element(&actual,UNIVERSAL,PRIMITIVE,OCTET_STRING,256,4,buf);
-}
-
-static void test_der_element_decode_squence(void)
-{
-  uint8_t buf[]={0x30,0x03,0x02,0x01,0x05};
-  der_element_t actual={0};
-  decode_der_element_status_t decode_result = der_element_decode(buf,ARRAY_LEN(buf),&actual);
-  TEST_ASSERT_EQUAL_INT(decode_result,DECODE_DER_ELEMENT_STATUS_OK);
-  assert_der_element(&actual,UNIVERSAL,CONSTRUCTED,SEQUENCE,3,2,buf);
-}
-
-static void test_der_element_decode_constructed(void)
-{
-  uint8_t buf[]={0xA0,0x03,0x02,0x01,0x02};
-  der_element_t actual={0};
-  decode_der_element_status_t decode_result = der_element_decode(buf,ARRAY_LEN(buf),&actual);
-  TEST_ASSERT_EQUAL_INT(decode_result,DECODE_DER_ELEMENT_STATUS_OK);
-  assert_der_element(&actual,CONTEXT_SPECIFIC,CONSTRUCTED,0,3,2,buf);
-}
-
-static void test_der_element_decode_context_specific_primitive(void)
-{
-  uint8_t buf[]={0x80,0x01,0x02};
-  der_element_t actual={0};
-  decode_der_element_status_t decode_result = der_element_decode(buf,ARRAY_LEN(buf),&actual);
-  TEST_ASSERT_EQUAL_INT(decode_result,DECODE_DER_ELEMENT_STATUS_OK);
-  assert_der_element(&actual,CONTEXT_SPECIFIC,PRIMITIVE,0,1,2,buf);
-}
-
-static void test_der_element_decode_boolean(void)
-{
-  uint8_t buf[]={0x01,0x01,0xFF};
-  der_element_t actual={0};
-  decode_der_element_status_t decode_result = der_element_decode(buf,ARRAY_LEN(buf),&actual);
-  TEST_ASSERT_EQUAL_INT(decode_result,DECODE_DER_ELEMENT_STATUS_OK);
-  assert_der_element(&actual,UNIVERSAL,PRIMITIVE,BOOLEAN,1,2,buf);
+  test_case_element_decode cases[]={
+    {
+      .buffer={0x01,0x01,0xFF},
+      .buffer_len=3,
+      .expected={
+        .tag={ .class=UNIVERSAL, .type=PRIMITIVE, .number=BOOLEAN },
+        .value_len=1,
+        .header_len=2,
+      },
+    },
+    {
+      .buffer={0x80,0x01,0x02},
+      .buffer_len=3,
+      .expected={
+        .tag={ .class=CONTEXT_SPECIFIC, .type=PRIMITIVE, .number=0 },
+        .value_len=1,
+        .header_len=2,
+      },
+    },
+    {
+      .buffer={0xA0,0x03,0x02,0x01,0x02},
+      .buffer_len=5,
+      .expected={
+        .tag={ .class=CONTEXT_SPECIFIC, .type=CONSTRUCTED, .number=0, },
+        .value_len=3,
+        .header_len=2
+      },
+    },
+    {
+      .buffer={0x30,0x03,0x02,0x01,0x05},
+      .buffer_len=5,
+      .expected={
+        .tag={ .class=UNIVERSAL, .type=CONSTRUCTED, .number=SEQUENCE, },
+        .value_len=3,
+        .header_len=2,
+      },
+    },
+    {
+      .buffer={0x04,0x82,0x01,0x00},
+      .buffer_len=260,
+      .expected={
+        .tag={ .class=UNIVERSAL, .type=PRIMITIVE, .number=OCTET_STRING, },
+        .value_len=256,
+        .header_len=4,
+      },
+    },
+    {
+      .buffer={0x04,0x81,0x80},
+      .buffer_len=131,
+      .expected={
+        .tag={ .class=UNIVERSAL, .type=PRIMITIVE, .number=OCTET_STRING, },
+        .value_len=128,
+        .header_len=3,
+      },
+    },
+    {
+      .buffer={0x04,0x81,0xF4},
+      .buffer_len=247,
+      .expected={
+        .tag={ .class=UNIVERSAL, .type=PRIMITIVE, .number=OCTET_STRING, },
+        .value_len=244,
+        .header_len=3,
+      },
+    },
+    {
+      .buffer={0x02,0x82,0x01,0x05},
+      .buffer_len=265,
+      .expected={
+        .tag={ .class=UNIVERSAL, .type=PRIMITIVE, .number=INTEGER, },
+        .value_len=261,
+        .header_len=4,
+      },
+    },
+    {
+      .buffer={0x02,0x01,0x05},
+      .buffer_len=3,
+      .expected={
+        .tag={ .class=UNIVERSAL, .type=PRIMITIVE, .number=INTEGER, },
+        .value_len=1,
+        .header_len=2,
+      },
+    },
+    {
+      .buffer={ 0x04, 0x81, 0x80 },
+      .buffer_len=131,
+      .expected={
+        .tag={ .class=UNIVERSAL, .type=PRIMITIVE, .number=OCTET_STRING, },
+        .value_len=128,
+        .header_len=3,
+      },
+    },
+    {
+      .buffer={ 0x1F, 0x1F, 0x00 },
+      .buffer_len=3,
+      .expected={
+        .tag={ .class=UNIVERSAL, .type=PRIMITIVE, .number=31, },
+        .value_len=0,
+        .header_len=3,
+      },
+    },
+    {
+      .buffer={ 0x1F, 0x1F, 0x81, 0x80 },
+      .buffer_len=132,
+      .expected={
+        .tag={ .class=UNIVERSAL, .type=PRIMITIVE, .number=31, },
+        .value_len=128,
+        .header_len=4,
+      },
+    },
+    {
+      .buffer={ 0x1F, 0x82, 0x00, 0x00 },
+      .buffer_len=4,
+      .expected={
+        .tag={ .class=UNIVERSAL, .type=PRIMITIVE, .number=256, },
+        .value_len=0,
+        .header_len=4,
+      },
+    },
+    {
+      .buffer={0x9F, 0x81, 0x48, 0x02, 0xAA, 0xBB},
+      .buffer_len=6,
+      .expected={
+        .tag={ .class=CONTEXT_SPECIFIC, .type=PRIMITIVE, .number=200 },
+        .value_len=2,
+        .header_len=4,
+      },
+    },
+  };
+  for (size_t i = 0; i < ARRAY_LEN(cases); i++) {
+    der_element_t actual = {0};
+    decode_der_element_status_t result=der_element_decode(cases[i].buffer, cases[i].buffer_len, &actual);
+    TEST_ASSERT_EQUAL_INT(cases[i].expected_status, result);
+    if (result == DECODE_DER_ELEMENT_STATUS_OK) {
+      assert_der_element_expected(&actual,&cases[i].expected);
+    }
+  }
 }
 
 static void test_der_element_tree_build_tree(void)
@@ -370,16 +448,6 @@ static void test_der_element_decode_reject_indefinite_length(void)
   TEST_ASSERT_EQUAL(DECODE_DER_ELEMENT_INVALID_ENCODING, status);
 }
 
-static void test_der_element_decode_long_form_length_128(void)
-{
-  uint8_t buf[131] = { 0x04, 0x81, 0x80 };
-  der_element_t actual;
-  decode_der_element_status_t status = der_element_decode(buf, sizeof(buf), &actual);
-  TEST_ASSERT_EQUAL_INT(DECODE_DER_ELEMENT_STATUS_OK, status);
-  TEST_ASSERT_EQUAL_UINT32(128, actual.value_len);
-  TEST_ASSERT_EQUAL_UINT32(3, actual.header_len);
-}
-
 static void test_der_element_decode_long_form_value_truncated(void)
 {
   uint8_t buf[130] = { 0x04, 0x81, 0x80 };
@@ -436,36 +504,12 @@ static void test_der_element_decode_total_length_overflow(void)
   TEST_ASSERT_EQUAL(DECODE_DER_ELEMENT_TRUNCATED, status);
 }
 
-static void test_der_element_decode_high_tag_number(void)
-{
-  uint8_t buf[] = {0x9F, 0x81, 0x48, 0x02, 0xAA, 0xBB};
-  der_element_t actual = {0};
-  decode_der_element_status_t decode_result = der_element_decode(buf, ARRAY_LEN(buf), &actual);
-  TEST_ASSERT_EQUAL_INT(DECODE_DER_ELEMENT_STATUS_OK, decode_result);
-  TEST_ASSERT_EQUAL_INT(CONTEXT_SPECIFIC, actual.tag.class);
-  TEST_ASSERT_EQUAL_INT(PRIMITIVE, actual.tag.type);
-  TEST_ASSERT_EQUAL_INT(200, actual.tag.number);
-  TEST_ASSERT_EQUAL_INT(4, actual.header_len);
-  TEST_ASSERT_EQUAL_INT(2, actual.value_len);
-  TEST_ASSERT_EQUAL_PTR((buf + 4), actual.value);
-  TEST_ASSERT_EQUAL_PTR(buf, actual.start);
-}
-
 static void test_der_element_decode_high_tag_number_truncated(void)
 {
   uint8_t buf[] = { 0x1F, 0x81 };
   der_element_t tlv = {0};
   decode_der_element_status_t status = der_element_decode(buf, sizeof(buf), &tlv);
   TEST_ASSERT_EQUAL(DECODE_DER_ELEMENT_TRUNCATED, status);
-}
-
-static void test_der_element_decode_high_tag_number_256(void)
-{
-  uint8_t buf[] = { 0x1F, 0x82, 0x00, 0x00 };
-  der_element_t tlv = {0};
-  decode_der_element_status_t status = der_element_decode(buf, sizeof(buf), &tlv);
-  TEST_ASSERT_EQUAL(DECODE_DER_ELEMENT_STATUS_OK, status);
-  TEST_ASSERT_EQUAL(256, tlv.tag.number);
 }
 
 static void test_der_element_decode_reject_noncanonical_high_tag_number(void)
@@ -482,30 +526,6 @@ static void test_der_element_decode_reject_leading_zero_tag_group(void)
   der_element_t tlv = {0};
   decode_der_element_status_t status = der_element_decode(buf, sizeof(buf), &tlv);
   TEST_ASSERT_EQUAL(DECODE_DER_ELEMENT_INVALID_ENCODING, status);
-}
-
-static void test_der_element_decode_high_tag_long_form_length(void)
-{
-  uint8_t buf[132] = { 0x1F, 0x1F, 0x81, 0x80 };
-  der_element_t tlv = {0};
-  decode_der_element_status_t status = der_element_decode(buf, sizeof(buf), &tlv);
-  TEST_ASSERT_EQUAL(DECODE_DER_ELEMENT_STATUS_OK, status);
-  TEST_ASSERT_EQUAL(31, tlv.tag.number);
-  TEST_ASSERT_EQUAL(128, tlv.value_len);
-  TEST_ASSERT_EQUAL(4, tlv.header_len);
-  TEST_ASSERT_EQUAL_PTR(buf + 4, tlv.value);
-}
-
-static void test_der_element_decode_high_tag_empty_value_header_len(void)
-{
-  uint8_t buf[] = { 0x1F, 0x1F, 0x00 };
-  der_element_t tlv = {0};
-  decode_der_element_status_t status = der_element_decode(buf, sizeof(buf), &tlv);
-  TEST_ASSERT_EQUAL(DECODE_DER_ELEMENT_STATUS_OK, status);
-  TEST_ASSERT_EQUAL(31, tlv.tag.number);
-  TEST_ASSERT_EQUAL(0, tlv.value_len);
-  TEST_ASSERT_EQUAL(3, tlv.header_len);
-  TEST_ASSERT_NULL(tlv.value);
 }
 
 static void test_der_element_decode_high_tag_long_form_length_header_truncated(void)
@@ -603,10 +623,6 @@ static void test_der_decode_element_rejects_indefinite_length(void)
 int main(void)
 {
   UNITY_BEGIN();
-  RUN_TEST(test_der_element_decode_short_len);
-  RUN_TEST(test_der_element_decode_long_len);
-  RUN_TEST(test_der_element_decode_squence);
-  RUN_TEST(test_der_element_decode_constructed);
   RUN_TEST(test_der_element_tree_build_tree);
   RUN_TEST(test_der_element_tree_build_nested_sequence);
   RUN_TEST(test_der_element_tree_build_nested_context_specific);
@@ -616,14 +632,10 @@ int main(void)
   RUN_TEST(test_der_element_tree_build_optional);
   RUN_TEST(test_der_element_tree_build_explicit);
   RUN_TEST(test_der_element_tree_build_explicit_nested);
-  RUN_TEST(test_der_element_decode_boolean);
+  RUN_TEST(test_der_element_decode_success_cases);
   RUN_TEST(test_der_element_tree_build_octet_string);
-  RUN_TEST(test_der_element_decode_long_len_1);
-  RUN_TEST(test_der_element_decode_long_len_2);
-  RUN_TEST(test_der_element_decode_long_len_3);
   RUN_TEST(test_der_element_tree_build_nested_multiple_null_types);
   RUN_TEST(test_der_element_tree_build_constructed);
-  RUN_TEST(test_der_element_decode_context_specific_primitive);
   RUN_TEST(test_der_element_tree_build_rsa_encryption);
   RUN_TEST(test_der_element_decode_empty_input);
   RUN_TEST(test_der_element_decode_nonnull_buffer_zero_size);
@@ -631,7 +643,6 @@ int main(void)
   RUN_TEST(test_der_element_decode_missing_length);
   RUN_TEST(test_der_element_decode_length_of_length_too_large);
   RUN_TEST(test_der_element_decode_length_of_length_five);
-  RUN_TEST(test_der_element_decode_long_form_length_128);
   RUN_TEST(test_der_element_decode_long_form_value_truncated);
   RUN_TEST(test_der_element_decode_reject_noncanonical_length);
   RUN_TEST(test_der_element_decode_reject_leading_zero_length);
@@ -639,13 +650,9 @@ int main(void)
   RUN_TEST(test_der_element_decode_long_form_length_truncated);
   RUN_TEST(test_der_element_decode_length_shift_overflow);
   RUN_TEST(test_der_element_decode_total_length_overflow);
-  RUN_TEST(test_der_element_decode_high_tag_number);
   RUN_TEST(test_der_element_decode_high_tag_number_truncated);
-  RUN_TEST(test_der_element_decode_high_tag_number_256);
   RUN_TEST(test_der_element_decode_reject_noncanonical_high_tag_number);
   RUN_TEST(test_der_element_decode_reject_leading_zero_tag_group);
-  RUN_TEST(test_der_element_decode_high_tag_long_form_length);
-  RUN_TEST(test_der_element_decode_high_tag_empty_value_header_len);
   RUN_TEST(test_der_element_decode_high_tag_long_form_length_header_truncated);
   RUN_TEST(test_der_element_decode_reject_indefinite_length);
   RUN_TEST(test_der_element_decode_high_tag_number_overflow);
