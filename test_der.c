@@ -37,14 +37,22 @@ static void assert_der_element(const der_element_t *actual,class_t expected_clas
     TEST_ASSERT_EQUAL_PTR(actual->value,expected_start_ptr+expected_header_len);
 }
 
-static void assert_der_element_expected(const der_element_t *actual, const der_element_t *expected) {
-  assert_der_element_tag(actual,expected->tag.class,expected->tag.type,expected->tag.number);
-  TEST_ASSERT_EQUAL_INT(actual->value_len,expected->value_len);
-  TEST_ASSERT_EQUAL_INT(actual->header_len,expected->header_len);
-  TEST_ASSERT_EQUAL_INT(actual->encoded_size,expected->value_len+expected->header_len);
+static void assert_der_element_node_expected(const der_element_node_t *actual, const der_element_node_t *expected) {
+  assert_der_element_tag(&actual->element,expected->element.tag.class,expected->element.tag.type,expected->element.tag.number);
+  TEST_ASSERT_EQUAL_INT(actual->element.value_len,expected->element.value_len);
+  TEST_ASSERT_EQUAL_INT(actual->element.header_len,expected->element.header_len);
+  TEST_ASSERT_EQUAL_INT(actual->element.encoded_size,expected->element.value_len+expected->element.header_len);
+  TEST_ASSERT_EQUAL_INT(actual->count,expected->count);
+  for(size_t i=0; i<actual->count; i++){
+    if(expected->children!=NULL){
+      der_element_node_t *actual_child_node=actual->children[i];
+      der_element_node_t *expected_child_node=expected->children[i];
+      assert_der_element_node_expected(actual_child_node,expected_child_node);
+    }
+  }
   //TEST_ASSERT_EQUAL_PTR(actual->start,expected->start);
   //if(expected->value_len!=0)
-    //TEST_ASSERT_EQUAL_PTR(actual->value,expected->start+expected->header_len);
+  //TEST_ASSERT_EQUAL_PTR(actual->value,expected->start+expected->header_len);
 }
 
 static void test_der_element_decode_success_cases(void)
@@ -53,7 +61,7 @@ static void test_der_element_decode_success_cases(void)
     uint8_t buffer[MAX_TEST_BUFFER_SIZE];
     size_t buffer_len;
     decode_der_element_status_t expected_status;
-    der_element_t expected;
+    der_element_node_t expected;
   } test_case_element_decode;
 
   test_case_element_decode cases[]={
@@ -61,126 +69,156 @@ static void test_der_element_decode_success_cases(void)
       .buffer={0x01,0x01,0xFF},
       .buffer_len=3,
       .expected={
-        .tag={ .class=UNIVERSAL, .type=PRIMITIVE, .number=BOOLEAN },
-        .value_len=1,
-        .header_len=2,
+        .element={
+          .tag={ .class=UNIVERSAL, .type=PRIMITIVE, .number=BOOLEAN },
+          .value_len=1,
+          .header_len=2,
+        }
       },
     },
     {
       .buffer={0x80,0x01,0x02},
       .buffer_len=3,
       .expected={
-        .tag={ .class=CONTEXT_SPECIFIC, .type=PRIMITIVE, .number=0 },
-        .value_len=1,
-        .header_len=2,
+        .element={
+          .tag={ .class=CONTEXT_SPECIFIC, .type=PRIMITIVE, .number=0 },
+          .value_len=1,
+          .header_len=2,
+        },
       },
     },
     {
       .buffer={0xA0,0x03,0x02,0x01,0x02},
       .buffer_len=5,
       .expected={
-        .tag={ .class=CONTEXT_SPECIFIC, .type=CONSTRUCTED, .number=0, },
-        .value_len=3,
-        .header_len=2
+        .element={
+          .tag={ .class=CONTEXT_SPECIFIC, .type=CONSTRUCTED, .number=0, },
+          .value_len=3,
+          .header_len=2
+        },
+        .count=1,
       },
     },
     {
       .buffer={0x30,0x03,0x02,0x01,0x05},
       .buffer_len=5,
       .expected={
-        .tag={ .class=UNIVERSAL, .type=CONSTRUCTED, .number=SEQUENCE, },
-        .value_len=3,
-        .header_len=2,
+        .element={
+          .tag={ .class=UNIVERSAL, .type=CONSTRUCTED, .number=SEQUENCE, },
+          .value_len=3,
+          .header_len=2,
+        },
+        .count=1,
       },
     },
     {
       .buffer={0x04,0x82,0x01,0x00},
       .buffer_len=260,
       .expected={
-        .tag={ .class=UNIVERSAL, .type=PRIMITIVE, .number=OCTET_STRING, },
-        .value_len=256,
-        .header_len=4,
+        .element={
+          .tag={ .class=UNIVERSAL, .type=PRIMITIVE, .number=OCTET_STRING, },
+          .value_len=256,
+          .header_len=4,
+        },
       },
     },
     {
       .buffer={0x04,0x81,0x80},
       .buffer_len=131,
       .expected={
-        .tag={ .class=UNIVERSAL, .type=PRIMITIVE, .number=OCTET_STRING, },
-        .value_len=128,
-        .header_len=3,
+        .element={
+          .tag={ .class=UNIVERSAL, .type=PRIMITIVE, .number=OCTET_STRING, },
+          .value_len=128,
+          .header_len=3,
+        },
       },
     },
     {
       .buffer={0x04,0x81,0xF4},
       .buffer_len=247,
       .expected={
-        .tag={ .class=UNIVERSAL, .type=PRIMITIVE, .number=OCTET_STRING, },
-        .value_len=244,
-        .header_len=3,
+        .element={
+          .tag={ .class=UNIVERSAL, .type=PRIMITIVE, .number=OCTET_STRING, },
+          .value_len=244,
+          .header_len=3,
+        },
       },
     },
     {
       .buffer={0x02,0x82,0x01,0x05},
       .buffer_len=265,
       .expected={
-        .tag={ .class=UNIVERSAL, .type=PRIMITIVE, .number=INTEGER, },
-        .value_len=261,
-        .header_len=4,
+        .element={
+          .tag={ .class=UNIVERSAL, .type=PRIMITIVE, .number=INTEGER, },
+          .value_len=261,
+          .header_len=4,
+        },
       },
     },
     {
       .buffer={0x02,0x01,0x05},
       .buffer_len=3,
       .expected={
-        .tag={ .class=UNIVERSAL, .type=PRIMITIVE, .number=INTEGER, },
-        .value_len=1,
-        .header_len=2,
+        .element={
+          .tag={ .class=UNIVERSAL, .type=PRIMITIVE, .number=INTEGER, },
+          .value_len=1,
+          .header_len=2,
+        },
       },
     },
     {
       .buffer={ 0x04, 0x81, 0x80 },
       .buffer_len=131,
       .expected={
-        .tag={ .class=UNIVERSAL, .type=PRIMITIVE, .number=OCTET_STRING, },
-        .value_len=128,
-        .header_len=3,
+        .element={
+          .tag={ .class=UNIVERSAL, .type=PRIMITIVE, .number=OCTET_STRING, },
+          .value_len=128,
+          .header_len=3,
+        },
       },
     },
     {
       .buffer={ 0x1F, 0x1F, 0x00 },
       .buffer_len=3,
       .expected={
-        .tag={ .class=UNIVERSAL, .type=PRIMITIVE, .number=31, },
-        .value_len=0,
-        .header_len=3,
+        .element={
+          .tag={ .class=UNIVERSAL, .type=PRIMITIVE, .number=31, },
+          .value_len=0,
+          .header_len=3,
+        },
       },
     },
     {
       .buffer={ 0x1F, 0x1F, 0x81, 0x80 },
       .buffer_len=132,
       .expected={
-        .tag={ .class=UNIVERSAL, .type=PRIMITIVE, .number=31, },
-        .value_len=128,
-        .header_len=4,
+        .element={
+          .tag={ .class=UNIVERSAL, .type=PRIMITIVE, .number=31, },
+          .value_len=128,
+          .header_len=4,
+        },
       },
     },
     {
       .buffer={ 0x1F, 0x82, 0x00, 0x00 },
       .buffer_len=4,
       .expected={
-        .tag={ .class=UNIVERSAL, .type=PRIMITIVE, .number=256, },
-        .value_len=0,
-        .header_len=4,
+        .element={
+          .tag={ .class=UNIVERSAL, .type=PRIMITIVE, .number=256, },
+          .value_len=0,
+          .header_len=4,
+        },
       },
     },
     {
       .buffer={0x9F, 0x81, 0x48, 0x02, 0xAA, 0xBB},
       .buffer_len=6,
       .expected={
-        .tag={ .class=CONTEXT_SPECIFIC, .type=PRIMITIVE, .number=200 },
-        .value_len=2,
-        .header_len=4,
+        .element={
+          .tag={ .class=CONTEXT_SPECIFIC, .type=PRIMITIVE, .number=200 },
+          .value_len=2,
+          .header_len=4,
+        },
       },
     },
     {
@@ -203,129 +241,147 @@ static void test_der_element_decode_success_cases(void)
       .buffer_len=7,
       .expected_status=DECODE_DER_ELEMENT_INVALID_ENCODING,
     },
-{
-  .buffer={ 0x02 },
-  .buffer_len=0,
-  .expected_status=DECODE_DER_ELEMENT_TRUNCATED,
-},
-{
-  .buffer={ 0x02 },
-  .buffer_len=1,
-  .expected_status=DECODE_DER_ELEMENT_TRUNCATED,
-},
-{
-  .buffer={ 0x04, 0x90 },
-  .buffer_len=2,
-  .expected_status=DECODE_DER_ELEMENT_INVALID_ENCODING,
-},
-{
-  .buffer={ 0x04, 0x85, 0x01, 0x02, 0x03, 0x04, 0x05 },
-  .buffer_len=7,
-  .expected_status=DECODE_DER_ELEMENT_INVALID_ENCODING,
-},
-{
-  .buffer={ 0x04, 0x80, 0x00, 0x00 },
-  .buffer_len=4,
-  .expected_status=DECODE_DER_ELEMENT_INVALID_ENCODING,
-},
-{
-  .buffer={ 0x04, 0x81, 0x80 },
-  .buffer_len=130,
-  .expected_status=DECODE_DER_ELEMENT_TRUNCATED,
-},
-{
-  .buffer={ 0x04, 0x81, 0x03, 0xAA, 0xBB, 0xCC },
-  .buffer_len=6,
-  .expected_status=DECODE_DER_ELEMENT_INVALID_ENCODING,
-},
-{
-  .buffer={ 0x04, 0x82, 0x00, 0x80 },
-  .buffer_len=132,
-  .expected_status=DECODE_DER_ELEMENT_INVALID_ENCODING,
-},
-{
-  .buffer={ 0x04, 0x05, 0xAA },
-  .buffer_len=3,
-  .expected_status=DECODE_DER_ELEMENT_TRUNCATED,
-},
-{
-  .buffer={ 0x04, 0x82, 0x01 },
-  .buffer_len=3,
-  .expected_status=DECODE_DER_ELEMENT_TRUNCATED,
-},
-{
-  .buffer={ 0x04, 0x84, 0xFF, 0x00, 0x00, 0x00 },
-  .buffer_len=6,
-  .expected_status=DECODE_DER_ELEMENT_TRUNCATED,
-},
-{
-  .buffer={ 0x04, 0x84, 0xFF, 0xFF, 0xFF, 0xFF },
-  .buffer_len=6,
-  .expected_status=DECODE_DER_ELEMENT_TRUNCATED,
-},
-{
-  .buffer={ 0x1F, 0x81 },
-  .buffer_len=2,
-  .expected_status=DECODE_DER_ELEMENT_TRUNCATED,
-},
-{
-  .buffer={ 0x1F, 0x1E, 0x00 },
-  .buffer_len=3,
-  .expected_status=DECODE_DER_ELEMENT_INVALID_ENCODING,
-},
-{
-  .buffer={ 0x1F, 0x80, 0x1F, 0x00 },
-  .buffer_len=4,
-  .expected_status=DECODE_DER_ELEMENT_INVALID_ENCODING,
-},
-{
-  .buffer={ 0x1F, 0x1F, 0x84 },
-  .buffer_len=3,
-  .expected_status=DECODE_DER_ELEMENT_TRUNCATED,
-},
-{
-  .buffer={ 0x1F, 0x90, 0x80, 0x80, 0x80, 0x00, 0x00 },
-  .buffer_len=7,
-  .expected_status=DECODE_DER_ELEMENT_INVALID_ENCODING,
-},
-{
-  .buffer={ 0x1F, 0x90, 0x80, 0x80, 0x80, 0x1F, 0x00 },
-  .buffer_len=7,
-  .expected_status=DECODE_DER_ELEMENT_INVALID_ENCODING,
-},
-{
-  .buffer={ 0x1F, 0x90, 0x80, 0x80, 0x81, 0x00, 0x00 },
-  .buffer_len=7,
-  .expected_status=DECODE_DER_ELEMENT_INVALID_ENCODING,
-},
-{
-  .buffer={ 0x1F, 0x1F, 0x81, 0x80 },
-  .buffer_len=131,
-  .expected_status=DECODE_DER_ELEMENT_TRUNCATED,
-},
+    {
+      .buffer={ 0x02 },
+      .buffer_len=0,
+      .expected_status=DECODE_DER_ELEMENT_TRUNCATED,
+    },
+    {
+      .buffer={ 0x02 },
+      .buffer_len=1,
+      .expected_status=DECODE_DER_ELEMENT_TRUNCATED,
+    },
+    {
+      .buffer={ 0x04, 0x90 },
+      .buffer_len=2,
+      .expected_status=DECODE_DER_ELEMENT_INVALID_ENCODING,
+    },
+    {
+      .buffer={ 0x04, 0x85, 0x01, 0x02, 0x03, 0x04, 0x05 },
+      .buffer_len=7,
+      .expected_status=DECODE_DER_ELEMENT_INVALID_ENCODING,
+    },
+    {
+      .buffer={ 0x04, 0x80, 0x00, 0x00 },
+      .buffer_len=4,
+      .expected_status=DECODE_DER_ELEMENT_INVALID_ENCODING,
+    },
+    {
+      .buffer={ 0x04, 0x81, 0x80 },
+      .buffer_len=130,
+      .expected_status=DECODE_DER_ELEMENT_TRUNCATED,
+    },
+    {
+      .buffer={ 0x04, 0x81, 0x03, 0xAA, 0xBB, 0xCC },
+      .buffer_len=6,
+      .expected_status=DECODE_DER_ELEMENT_INVALID_ENCODING,
+    },
+    {
+      .buffer={ 0x04, 0x82, 0x00, 0x80 },
+      .buffer_len=132,
+      .expected_status=DECODE_DER_ELEMENT_INVALID_ENCODING,
+    },
+    {
+      .buffer={ 0x04, 0x05, 0xAA },
+      .buffer_len=3,
+      .expected_status=DECODE_DER_ELEMENT_TRUNCATED,
+    },
+    {
+      .buffer={ 0x04, 0x82, 0x01 },
+      .buffer_len=3,
+      .expected_status=DECODE_DER_ELEMENT_TRUNCATED,
+    },
+    {
+      .buffer={ 0x04, 0x84, 0xFF, 0x00, 0x00, 0x00 },
+      .buffer_len=6,
+      .expected_status=DECODE_DER_ELEMENT_TRUNCATED,
+    },
+    {
+      .buffer={ 0x04, 0x84, 0xFF, 0xFF, 0xFF, 0xFF },
+      .buffer_len=6,
+      .expected_status=DECODE_DER_ELEMENT_TRUNCATED,
+    },
+    {
+      .buffer={ 0x1F, 0x81 },
+      .buffer_len=2,
+      .expected_status=DECODE_DER_ELEMENT_TRUNCATED,
+    },
+    {
+      .buffer={ 0x1F, 0x1E, 0x00 },
+      .buffer_len=3,
+      .expected_status=DECODE_DER_ELEMENT_INVALID_ENCODING,
+    },
+    {
+      .buffer={ 0x1F, 0x80, 0x1F, 0x00 },
+      .buffer_len=4,
+      .expected_status=DECODE_DER_ELEMENT_INVALID_ENCODING,
+    },
+    {
+      .buffer={ 0x1F, 0x1F, 0x84 },
+      .buffer_len=3,
+      .expected_status=DECODE_DER_ELEMENT_TRUNCATED,
+    },
+    {
+      .buffer={ 0x1F, 0x90, 0x80, 0x80, 0x80, 0x00, 0x00 },
+      .buffer_len=7,
+      .expected_status=DECODE_DER_ELEMENT_INVALID_ENCODING,
+    },
+    {
+      .buffer={ 0x1F, 0x90, 0x80, 0x80, 0x80, 0x1F, 0x00 },
+      .buffer_len=7,
+      .expected_status=DECODE_DER_ELEMENT_INVALID_ENCODING,
+    },
+    {
+      .buffer={ 0x1F, 0x90, 0x80, 0x80, 0x81, 0x00, 0x00 },
+      .buffer_len=7,
+      .expected_status=DECODE_DER_ELEMENT_INVALID_ENCODING,
+    },
+    {
+      .buffer={ 0x1F, 0x1F, 0x81, 0x80 },
+      .buffer_len=131,
+      .expected_status=DECODE_DER_ELEMENT_TRUNCATED,
+    },
+    {
+      .buffer = { 0x30, 0x06, 0x02, 0x01, 0x01, 0x02, 0x01, 0x02 },
+      .buffer_len = 8,
+      .expected_status = DECODE_DER_ELEMENT_STATUS_OK,
+      .expected = {
+        .element = {
+          .tag = { .class = UNIVERSAL, .type = CONSTRUCTED, .number = SEQUENCE },
+          .value_len = 6,
+          .header_len = 2,
+        },
+        .count = 2,
+        .children = (der_element_node_t *[]){
+          &(der_element_node_t){
+            .element = {
+              .tag = { .class = UNIVERSAL, .type = PRIMITIVE, .number = INTEGER },
+              .value_len = 1,
+              .header_len = 2,
+            },
+          },
+          &(der_element_node_t){
+            .element = {
+              .tag = { .class = UNIVERSAL, .type = PRIMITIVE, .number = INTEGER },
+              .value_len = 1,
+              .header_len = 2,
+            },
+          },
+        },
+      },
+    },
   };
   for (size_t i = 0; i < ARRAY_LEN(cases); i++) {
     der_element_node_t *root=NULL;
     decode_der_element_status_t result = der_decode(cases[i].buffer, cases[i].buffer_len, &root);
+    printf("case=%zu\n",i);
     TEST_ASSERT_EQUAL_INT(cases[i].expected_status, result);
     if (result == DECODE_DER_ELEMENT_STATUS_OK) {
-      assert_der_element_expected(&root->element,&cases[i].expected);
+      assert_der_element_node_expected(root,&cases[i].expected);
     }else {
       TEST_ASSERT_NULL(root);
     }
   }
-}
-
-static void test_der_element_tree_build_tree(void)
-{
-  uint8_t buf[]={0x30,0x06,0x02,0x01,0x01,0x02,0x01,0x02};
-  der_element_node_t *root=NULL;
-  decode_der_element_status_t decode_result = der_decode(buf,ARRAY_LEN(buf),&root);
-  TEST_ASSERT_EQUAL_INT(decode_result,DECODE_DER_ELEMENT_STATUS_OK);
-  TEST_ASSERT_EQUAL_INT(root->count,2);
-  assert_der_element(&root->element,UNIVERSAL,CONSTRUCTED,SEQUENCE,6,2,buf);
-  assert_der_element(&root->children[0]->element,UNIVERSAL,PRIMITIVE,INTEGER,1,2,buf+2);
-  assert_der_element(&root->children[1]->element,UNIVERSAL,PRIMITIVE,INTEGER,1,2,buf+5);
 }
 
 static void test_der_element_tree_build_nested_sequence(void)
@@ -524,7 +580,6 @@ static void test_der_element_decode_reject_nonminimal_length_octets(void)
 int main(void)
 {
   UNITY_BEGIN();
-  RUN_TEST(test_der_element_tree_build_tree);
   RUN_TEST(test_der_element_tree_build_nested_sequence);
   RUN_TEST(test_der_element_tree_build_nested_context_specific);
   RUN_TEST(test_der_element_tree_build_nested_oid);
