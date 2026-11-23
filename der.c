@@ -212,6 +212,23 @@ der_element_node_t* der_element_tree_build(der_element_t element)
   }
 }
 
+decode_der_element_status_t der_decode(const uint8_t *buf,size_t size,der_element_node_t **out)
+{
+  if(buf==NULL ||out==NULL)
+    return DECODE_DER_ELEMENT_INVALID_ARG;
+  *out=NULL;
+  der_element_t element={0};
+  decode_der_element_status_t decode_result = der_element_decode(buf,size,&element);
+  if(decode_result!=DECODE_DER_ELEMENT_STATUS_OK) {
+    return decode_result;
+  }
+  der_element_node_t *tree = der_element_tree_build(element);
+  if(tree==NULL)
+    return DECODE_DER_ELEMENT_INVALID_ENCODING;
+  *out=tree;
+  return DECODE_DER_ELEMENT_STATUS_OK;
+}
+
 void der_element_tree_destroy(der_element_node_t *node)
 {
   if(node==NULL)
