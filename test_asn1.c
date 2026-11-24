@@ -77,8 +77,8 @@ static void test_oid_only(void)
 
   uint8_t buf[]={0x30,0x0A,0x06,0x08,0x2A,0x86,0x48,0xCE,0x3D,0x04,0x03,0x02};
   size_t len=ARRAY_LEN(buf);
-  der_element_node_t *root = NULL;
-  decode_der_element_status_t parse_result= der_decode(buf,len,&root);
+  der_element_t *root = NULL;
+  der_decode_status_t parse_result= der_element_decode(buf,len,&root);
 
   field_value_t *out=NULL;
   bool is_valid=validate_schema(&parent_field,root,&out);
@@ -110,8 +110,8 @@ static void test_invalid_null_first(void)
 
   uint8_t buf[]={0x30,0x0C,0x05,0x00,0x06,0x08,0x2A,0x86,0x48,0xCE,0x3D,0x04,0x03,0x02};
   size_t len=ARRAY_LEN(buf);
-  der_element_node_t *root = NULL;
-  decode_der_element_status_t parse_result= der_decode(buf,len,&root);
+  der_element_t *root = NULL;
+  der_decode_status_t parse_result= der_element_decode(buf,len,&root);
 
   field_value_t *out=NULL;
   bool is_valid=validate_schema(&parent_field,root,&out);
@@ -161,8 +161,8 @@ static void test_validate(void)
   int len = ARRAY_LEN(cases);
   for (int i=0; i<len; i++) {
     test_case tc=cases[i];
-    der_element_node_t *root = NULL;
-    decode_der_element_status_t parse_result= der_decode(tc.data,tc.len,&root);
+    der_element_t *root = NULL;
+    der_decode_status_t parse_result= der_element_decode(tc.data,tc.len,&root);
 
     char msg[40];
     snprintf(msg,20,"case=%d\n",i);
@@ -223,8 +223,8 @@ static void test_validate_explicit(void)
   int len = ARRAY_LEN(cases);
   for (int i=0; i<len; i++) {
     test_case tc=cases[i];
-    der_element_node_t *root = NULL;
-    decode_der_element_status_t parse_result= der_decode(tc.data,tc.len,&root);
+    der_element_t *root = NULL;
+    der_decode_status_t parse_result= der_element_decode(tc.data,tc.len,&root);
     char msg[40]={0};
     snprintf(msg,20,"case=%d\n",i);
     field_value_t *out=NULL;
@@ -294,8 +294,8 @@ static void test_validate_implicit(void)
   int len = ARRAY_LEN(cases);
   for (int i=0; i<len; i++) {
     test_case tc=cases[i];
-    der_element_node_t *root = NULL;
-    decode_der_element_status_t parse_result= der_decode(tc.data,tc.len,&root);
+    der_element_t *root = NULL;
+    der_decode_status_t parse_result= der_element_decode(tc.data,tc.len,&root);
     char msg[40]={0};
     snprintf(msg,20,"case=%d\n",i);
     field_value_t *out=NULL;
@@ -375,8 +375,8 @@ static void test_validate_implicit_sequence(void)
   int len = ARRAY_LEN(cases);
   for (int i=0; i<len; i++) {
     test_case tc=cases[i];
-    der_element_node_t *root = NULL;
-    decode_der_element_status_t parse_result= der_decode(tc.data,tc.len,&root);
+    der_element_t *root = NULL;
+    der_decode_status_t parse_result= der_element_decode(tc.data,tc.len,&root);
     char msg[40]={0};
     snprintf(msg,20,"case=%d\n",i);
     field_value_t *out=NULL;
@@ -461,8 +461,8 @@ static void test_validate_explicit_sequence(void)
   int len = ARRAY_LEN(cases);
   for (int i=0; i<len; i++) {
     test_case tc=cases[i];
-    der_element_node_t *root = NULL;
-    decode_der_element_status_t parse_result= der_decode(tc.data,tc.len,&root);
+    der_element_t *root = NULL;
+    der_decode_status_t parse_result= der_element_decode(tc.data,tc.len,&root);
     char msg[40]={0};
     snprintf(msg,20,"case=%d\n",i);
 
@@ -551,8 +551,8 @@ static void test_validate_choice()
   int len = ARRAY_LEN(cases);
   for (int i=0; i<len; i++) {
     test_case tc=cases[i];
-    der_element_node_t *root = NULL;
-    decode_der_element_status_t parse_result= der_decode(tc.data,tc.len,&root);
+    der_element_t *root = NULL;
+    der_decode_status_t parse_result= der_element_decode(tc.data,tc.len,&root);
     char msg[40]={0};
     snprintf(msg,20,"case=%d\n",i);
     field_value_t *out=NULL;
@@ -633,8 +633,8 @@ static void test_validate_nested_fields()
   int len = ARRAY_LEN(cases);
   for (int i=0; i<len; i++) {
     test_case tc=cases[i];
-    der_element_node_t *root = NULL;
-    decode_der_element_status_t parse_result= der_decode(tc.data,tc.len,&root);
+    der_element_t *root = NULL;
+    der_decode_status_t parse_result= der_element_decode(tc.data,tc.len,&root);
     char msg[40]={0};
     snprintf(msg,20,"case=%d\n",i);
     field_value_t *out=NULL;
@@ -676,8 +676,8 @@ static void test_validate_sequence_of()
   int len = ARRAY_LEN(cases);
   for (int i = 0; i < len; i++) {
     test_case tc = cases[i];
-    der_element_node_t *root = NULL;
-    decode_der_element_status_t parse_result= der_decode(tc.data,tc.len,&root);
+    der_element_t *root = NULL;
+    der_decode_status_t parse_result= der_element_decode(tc.data,tc.len,&root);
     char msg[40] = {0};
     snprintf(msg, 20, "case=%d\n", i);
     field_value_t *out=NULL;
@@ -746,8 +746,8 @@ static void test_validate_set()
   int len = ARRAY_LEN(cases);
   for (int i = 0; i < len; i++) {
     test_case tc = cases[i];
-    der_element_node_t *root = NULL;
-    decode_der_element_status_t parse_result= der_decode(tc.data,tc.len,&root);
+    der_element_t *root = NULL;
+    der_decode_status_t parse_result= der_element_decode(tc.data,tc.len,&root);
     char msg[40] = {0};
     snprintf(msg, 20, "case=%d\n", i);
     field_value_t *out=NULL;
@@ -942,8 +942,8 @@ static void test_validate_complex()
   int len = ARRAY_LEN(cases);
   for (int i = 0; i < len; i++) {
     test_case tc = cases[i];
-    der_element_node_t *root = NULL;
-    decode_der_element_status_t parse_result= der_decode(tc.data,tc.len,&root);
+    der_element_t *root = NULL;
+    der_decode_status_t parse_result= der_element_decode(tc.data,tc.len,&root);
     char msg[40] = {0};
     snprintf(msg, 20, "case=%d\n", i);
     field_value_t *out=NULL;
@@ -983,8 +983,8 @@ static void test_bind_sequence()
   uint8_t buf[]={0x30,0x06,0x02,0x01,0x01,0x02,0x01,0x02};
 
   size_t len=ARRAY_LEN(buf);
-  der_element_node_t *tlv_root = NULL;
-  decode_der_element_status_t parse_result= der_decode(buf,len,&tlv_root);
+  der_element_t *tlv_root = NULL;
+  der_decode_status_t parse_result= der_element_decode(buf,len,&tlv_root);
   field_value_t *value=NULL;
   bool is_valid = validate_schema(&parent, tlv_root,&value);
   print_debug(is_valid,buf,len,tlv_root,&parent,value);
@@ -1034,8 +1034,8 @@ static void test_bind_sequence_with_optional()
   uint8_t buf[]={0x30,0x06,0x02,0x01,0x01,0x02,0x01,0x03};
 
   size_t len=ARRAY_LEN(buf);
-  der_element_node_t *tlv_root = NULL;
-  decode_der_element_status_t parse_result= der_decode(buf,len,&tlv_root);
+  der_element_t *tlv_root = NULL;
+  der_decode_status_t parse_result= der_element_decode(buf,len,&tlv_root);
   field_value_t *value=NULL;
   bool is_valid = validate_schema(&parent, tlv_root,&value);
   print_debug(is_valid,buf,len,tlv_root,&parent,value);
@@ -1088,8 +1088,8 @@ static void test_bind_sequence_with_default()
   uint8_t buf[]={0x30,0x06,0x02,0x01,0x01,0x02,0x01,0x03};
 
   size_t len=ARRAY_LEN(buf);
-  der_element_node_t *tlv_root = NULL;
-  decode_der_element_status_t parse_result= der_decode(buf,len,&tlv_root);
+  der_element_t *tlv_root = NULL;
+  der_decode_status_t parse_result= der_element_decode(buf,len,&tlv_root);
   field_value_t *value=NULL;
   bool is_valid = validate_schema(&parent, tlv_root,&value);
   print_debug(is_valid,buf,len,tlv_root,&parent,value);
@@ -1133,8 +1133,8 @@ static void test_bind_choice()
   uint8_t buf[]={0x02,0x01,0x05};
 
   size_t len=ARRAY_LEN(buf);
-  der_element_node_t *tlv_root = NULL;
-  decode_der_element_status_t parse_result= der_decode(buf,len,&tlv_root);
+  der_element_t *tlv_root = NULL;
+  der_decode_status_t parse_result= der_element_decode(buf,len,&tlv_root);
   field_value_t *value=NULL;
   bool is_valid = validate_schema(&parent, tlv_root,&value);
   print_debug(is_valid,buf,len,tlv_root,&parent,value);
@@ -1191,8 +1191,8 @@ static void test_bind_choice_with_sequence()
   uint8_t buf[]={0x30,0x06,0x02,0x01,0x01,0x02,0x01,0x02};
 
   size_t len=ARRAY_LEN(buf);
-  der_element_node_t *tlv_root = NULL;
-  decode_der_element_status_t parse_result= der_decode(buf,len,&tlv_root);
+  der_element_t *tlv_root = NULL;
+  der_decode_status_t parse_result= der_element_decode(buf,len,&tlv_root);
   field_value_t *value=NULL;
   bool is_valid = validate_schema(&parent, tlv_root,&value);
   print_debug(is_valid,buf,len,tlv_root,&parent,value);
@@ -1237,8 +1237,8 @@ static void test_bind_choice_with_explicit()
 
   uint8_t buf[]={0xA1,0x03,0x02,0x01,0x05};
   size_t len=ARRAY_LEN(buf);
-  der_element_node_t *tlv_root = NULL;
-  decode_der_element_status_t parse_result= der_decode(buf,len,&tlv_root);
+  der_element_t *tlv_root = NULL;
+  der_decode_status_t parse_result= der_element_decode(buf,len,&tlv_root);
   field_value_t *value=NULL;
   bool is_valid = validate_schema(&parent, tlv_root,&value);
   print_debug(is_valid,buf,len,tlv_root,&parent,value);
@@ -1314,8 +1314,8 @@ static void test_bind_implicit_sequence(void)
   uint8_t buf[]={0x30,0x0B,0x02,0x01,0x05,0xA0,0x06,0x01,0x01,0xFF,0x02,0x01,0x2A};
 
   int len = ARRAY_LEN(buf);
-  der_element_node_t *root = NULL;
-  decode_der_element_status_t parse_result= der_decode(buf,len,&root);
+  der_element_t *root = NULL;
+  der_decode_status_t parse_result= der_element_decode(buf,len,&root);
   field_value_t *value=NULL;
   bool is_valid=validate_schema(&parent_field,root,&value);
   print_debug(is_valid,buf,len,root,&parent_field,value);
@@ -1392,8 +1392,8 @@ static void test_bind_validity_choice_utctime()
 
   size_t len = ARRAY_LEN(buf);
 
-  der_element_node_t *tlv_root = NULL;
-  decode_der_element_status_t parse_result= der_decode(buf,len,&tlv_root);
+  der_element_t *tlv_root = NULL;
+  der_decode_status_t parse_result= der_element_decode(buf,len,&tlv_root);
 
   field_value_t *value = NULL;
   bool is_valid = validate_schema(&validity, tlv_root, &value);
@@ -1451,8 +1451,8 @@ static void test_explicit_any_consumption()
   uint8_t buf[] = {0x30,0x10,0x02,0x01,0x01,0xA3,0x08,0x30,0x06,0x02,0x01,0x2A,0x02,0x01,0x00,0x02,0x01,0x02};
   size_t len = ARRAY_LEN(buf);
 
-  der_element_node_t *tlv_root = NULL;
-  decode_der_element_status_t parse_result= der_decode(buf,len,&tlv_root);
+  der_element_t *tlv_root = NULL;
+  der_decode_status_t parse_result= der_element_decode(buf,len,&tlv_root);
 
   field_value_t *value = NULL;
   bool is_valid = validate_schema(&test_seq, tlv_root, &value);
@@ -1487,8 +1487,8 @@ static void test_bind_simple_bit_string()
   uint8_t buf[]={0x03,0x02,0x07,0x80};
 
   size_t len=ARRAY_LEN(buf);
-  der_element_node_t *tlv_root = NULL;
-  decode_der_element_status_t parse_result= der_decode(buf,len,&tlv_root);
+  der_element_t *tlv_root = NULL;
+  der_decode_status_t parse_result= der_element_decode(buf,len,&tlv_root);
   field_value_t *binding=NULL;
   bool is_valid = validate_schema(&parent, tlv_root,&binding);
   print_debug(is_valid,buf,len,tlv_root,&parent,binding);
@@ -1676,8 +1676,8 @@ static void test_bind_complex()
   uint8_t buf[] = {0x30,0x10,0x02,0x01,0x01,0xA1,0x0B,0x01,0x01,0xFF,0x30,0x06,0x02,0x01,0x01,0x02,0x01,0x02};
   size_t len = ARRAY_LEN(buf);
 
-  der_element_node_t *tlv_root = NULL;
-  decode_der_element_status_t parse_result= der_decode(buf,len,&tlv_root);
+  der_element_t *tlv_root = NULL;
+  der_decode_status_t parse_result= der_element_decode(buf,len,&tlv_root);
 
   field_value_t *value = NULL;
   bool is_valid = validate_schema(&final_test, tlv_root, &value);

@@ -167,8 +167,8 @@ int main(int argc, char **argv)
   fclose(file);
 
   der_element_t tlv={0};
-  der_element_node_t *root = NULL;
-  decode_der_element_status_t parse_result= der_decode(buffer,len,&root);
+  der_element_t *root = NULL;
+  der_decode_status_t parse_result= der_element_decode(buffer,len,&root);
   field_t *parent=create_x509_definition();
 
   field_value_t *mapping=NULL;

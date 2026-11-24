@@ -65,12 +65,12 @@ ENUM_DEFINE_TO_STRING(ENUM_type, type_t)
 ENUM_DECLARE(ENUM_tag_number, tag_number_t)
 ENUM_DEFINE_TO_STRING(ENUM_tag_number, tag_number_t)
 
-typedef enum decode_der_element_status_t {
-  DECODE_DER_ELEMENT_STATUS_OK,
-  DECODE_DER_ELEMENT_INVALID_ARG,
-  DECODE_DER_ELEMENT_INVALID_ENCODING,
-  DECODE_DER_ELEMENT_TRUNCATED,
-} decode_der_element_status_t;
+typedef enum der_decode_status_t {
+  DER_DECODE_OK,
+  DER_DECODE_INVALID_ARG,
+  DER_DECODE_INVALID_ENCODING,
+  DER_DECODE_TRUNCATED,
+} der_decode_status_t;
 
 typedef struct {
   class_t class;
@@ -79,24 +79,19 @@ typedef struct {
 	size_t encoded_size;
 } tag_t;
 
-typedef struct {
+typedef struct der_element_t {
   tag_t tag;
   size_t value_len;
   size_t header_len;
   size_t encoded_size;
   const uint8_t *start;
   const uint8_t *value;
-} der_element_t;
-
-
-typedef struct der_element_node_t {
-  der_element_t element;
-  struct der_element_node_t **children;
+  struct der_element_t **children;
   size_t count;
   size_t capacity;
-} der_element_node_t;
+} der_element_t;
 
-decode_der_element_status_t der_decode(const uint8_t *buf,size_t size,der_element_node_t **out);
-void der_element_tree_destroy(der_element_node_t *node);
+der_decode_status_t der_element_decode(const uint8_t *buf,size_t size,der_element_t **out);
+void der_element_destroy(der_element_t *node);
 
 #endif
