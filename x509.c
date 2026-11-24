@@ -124,9 +124,8 @@ certificate_t *x509_create_from_asn1(field_value_t *root)
     field_t *field_ecdsa_sig=x509_ecdsa_sig_value();
     field_value_t *out=NULL;
     uint8_t *buf=signatureNode->value.bitstring->data;
-    der_element_t actual = {0};
-    decode_der_element_status_t parse_result= der_element_decode(buf+1,signatureNode->tlv->element.value_len-1,&actual);
-    der_element_node_t *root = der_element_tree_build(actual);
+		der_element_node_t *root = NULL;
+		decode_der_element_status_t parse_result= der_decode(buf+1,signatureNode->tlv->element.value_len-1,&root);
     bool is_valid=validate_schema(field_ecdsa_sig,root,&out);
     if(is_valid){
       field_value_t *rfv=find_child_value(out,"r"); 

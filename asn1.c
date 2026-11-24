@@ -1326,9 +1326,8 @@ void decode_basic_constraints(field_value_t *fv)
       char *oid_str =oid_to_str(oid);
       if(strcmp(oid_str,"2.5.29.19")==0) {
         field_value_t *out=NULL;
-        der_element_t actual = {0};
-        decode_der_element_status_t parse_result= der_element_decode(fv->tlv->element.value,fv->tlv->element.value_len,&actual);
-        der_element_node_t *root = der_element_tree_build(actual);
+        der_element_node_t *root = NULL;
+        decode_der_element_status_t parse_result= der_decode(fv->tlv->element.value,fv->tlv->element.value_len,&root);
         bool is_valid=validate_schema(field_basic_constraints,root,&out);
         if(is_valid){
           add_field_value(fv,out);
@@ -1336,9 +1335,8 @@ void decode_basic_constraints(field_value_t *fv)
       }
       if(strcmp(oid_str,"2.5.29.35")==0) {
         field_value_t *out=NULL;
-        der_element_t actual = {0};
-        decode_der_element_status_t parse_result= der_element_decode(fv->tlv->element.value,fv->tlv->element.value_len,&actual);
-        der_element_node_t *root = der_element_tree_build(actual);
+        der_element_node_t *root = NULL;
+        decode_der_element_status_t parse_result= der_decode(fv->tlv->element.value,fv->tlv->element.value_len,&root);
         bool is_valid=validate_schema(field_key_identifier,root,&out);
         print_debug(is_valid,fv->tlv->element.value,fv->tlv->element.value_len,root,field_key_identifier,out);
         if(is_valid){
@@ -1348,9 +1346,8 @@ void decode_basic_constraints(field_value_t *fv)
       if(strcmp(oid_str,"2.5.29.15")==0) {
         field_t *field_key_usage=x509_extensions_key_usage_definition();
         field_value_t *out=NULL;
-        der_element_t actual = {0};
-        decode_der_element_status_t parse_result= der_element_decode(fv->tlv->element.value,fv->tlv->element.value_len,&actual);
-        der_element_node_t *root = der_element_tree_build(actual);
+        der_element_node_t *root = NULL;
+        decode_der_element_status_t parse_result= der_decode(fv->tlv->element.value,fv->tlv->element.value_len,&root);
         bool is_valid=validate_schema(field_key_usage,root,&out);
         print_debug(is_valid,fv->tlv->element.value,fv->tlv->element.value_len,root,field_key_usage,out);
         if(is_valid){
@@ -1360,9 +1357,8 @@ void decode_basic_constraints(field_value_t *fv)
       if(strcmp(oid_str,"2.5.29.37")==0) {
         field_t *field_ext_key_usage=x509_extensions_extended_key_usage_definition();
         field_value_t *out=NULL;
-        der_element_t actual = {0};
-        decode_der_element_status_t parse_result= der_element_decode(fv->tlv->element.value,fv->tlv->element.value_len,&actual);
-        der_element_node_t *root = der_element_tree_build(actual);
+        der_element_node_t *root = NULL;
+        decode_der_element_status_t parse_result= der_decode(fv->tlv->element.value,fv->tlv->element.value_len,&root);
         bool is_valid=validate_schema(field_ext_key_usage,root,&out);
         print_debug(is_valid,fv->tlv->element.value,fv->tlv->element.value_len,root,field_ext_key_usage,out);
         if(is_valid){
@@ -1372,9 +1368,8 @@ void decode_basic_constraints(field_value_t *fv)
       if(strcmp(oid_str,"2.5.29.17")==0) {
         field_t *field_san=x509_san_definition();
         field_value_t *out=NULL;
-        der_element_t actual = {0};
-        decode_der_element_status_t parse_result= der_element_decode(fv->tlv->element.value,fv->tlv->element.value_len,&actual);
-        der_element_node_t *root = der_element_tree_build(actual);
+        der_element_node_t *root = NULL;
+        decode_der_element_status_t parse_result= der_decode(fv->tlv->element.value,fv->tlv->element.value_len,&root);
         bool is_valid=validate_schema(field_san,root,&out);
         print_debug(is_valid,fv->tlv->element.value,fv->tlv->element.value_len,root,field_san,out);
         if(is_valid){
@@ -1384,9 +1379,8 @@ void decode_basic_constraints(field_value_t *fv)
       if(strcmp(oid_str,"1.3.6.1.5.5.7.1.1")==0) {
         field_t *field_auth_info_access=x509_extensions_authority_info_access();
         field_value_t *out=NULL;
-        der_element_t actual = {0};
-        decode_der_element_status_t parse_result= der_element_decode(fv->tlv->element.value,fv->tlv->element.value_len,&actual);
-        der_element_node_t *root = der_element_tree_build(actual);
+        der_element_node_t *root = NULL;
+        decode_der_element_status_t parse_result= der_decode(fv->tlv->element.value,fv->tlv->element.value_len,&root);
         bool is_valid=validate_schema(field_auth_info_access,root,&out);
         print_debug(is_valid,fv->tlv->element.value,fv->tlv->element.value_len,root,field_auth_info_access,out);
         if(is_valid){

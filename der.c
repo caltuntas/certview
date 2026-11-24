@@ -109,7 +109,7 @@ static decode_der_element_status_t der_element_decode_length(const uint8_t *buf,
   return DECODE_DER_ELEMENT_STATUS_OK;
 }
 
-decode_der_element_status_t der_element_decode(const uint8_t *buf,size_t size,der_element_t *out)
+static decode_der_element_status_t der_element_decode(const uint8_t *buf,size_t size,der_element_t *out)
 {
   if(buf==NULL ||out==NULL)
     return DECODE_DER_ELEMENT_INVALID_ARG;
@@ -174,7 +174,7 @@ static bool der_element_node_add_child(der_element_node_t *parent, der_element_n
 }
 
 //TODO:recursive function should have a max depth, otherwise it can be exploited 
-der_element_node_t* der_element_tree_build(der_element_t element)
+static der_element_node_t* der_element_tree_build(der_element_t element)
 {
   der_element_node_t* node=der_element_node_create(element);
   if(node==NULL)
