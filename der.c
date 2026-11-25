@@ -39,6 +39,8 @@ static unsigned min_bitfields(uint32_t n,uint8_t bit_width)
 
 static der_decode_status_t der_element_decode_tag(const uint8_t *buf,size_t size,tag_t *out)
 {
+  if(size<=1)
+    return DER_DECODE_TRUNCATED;
   assert(buf!=NULL);
   assert(out!=NULL);
   assert(size!=0);
@@ -67,7 +69,6 @@ static der_decode_status_t der_element_decode_tag(const uint8_t *buf,size_t size
     return DER_DECODE_INVALID_ENCODING;
   if(encoded_tag_size-1>min_bitfields(tag_number,BASE128_BITS_COUNT))
     return DER_DECODE_INVALID_ENCODING;
-
   out->number=tag_number;
   out->class=tag_class;
   out->type=tag_type;
@@ -109,52 +110,7 @@ static der_decode_status_t der_element_decode_length(const uint8_t *buf,size_t s
   return DER_DECODE_OK;
 }
 
-static der_decode_status_t der_element_parse(const uint8_t *buf,size_t size,der_element_t *out)
-{
-  if(buf==NULL ||out==NULL)
-    return DER_DECODE_INVALID_ARG;
-  if(size<=1)
-    return DER_DECODE_TRUNCATED;
-  tag_t tag={0};
-  der_decode_status_t tag_decode_status=der_element_decode_tag(buf,size,&tag);
-  if(tag_decode_status!=DER_DECODE_OK)
-    return tag_decode_status;
-  size_t encoded_length_size;
-  uint32_t value_len;
-  der_decode_status_t length_decode_status=der_element_decode_length(buf,size,&tag,&encoded_length_size,&value_len);
-  if(length_decode_status!=DER_DECODE_OK)
-    return length_decode_status;
-  size_t length_offset=tag.encoded_size+DER_LENGTH_INITIAL_OCTETS;
-  size_t header_len=length_offset+encoded_length_size;
-  if(value_len>size-header_len)
-    return DER_DECODE_TRUNCATED;
-  out->tag=tag;
-  out->value_len=value_len;
-  out->value=out->value_len>0?buf+header_len:NULL;
-  out->header_len=header_len;
-  out->encoded_size=header_len+value_len;
-  out->start=buf;
-  return DER_DECODE_OK;
-}
-
-static der_element_t* der_element_node_create(der_element_t element)
-{
-  der_element_t *node=calloc(1,sizeof(*node));
-  if(node==NULL)
-    return NULL;
-  //node->element=element;
-  node->tag=element.tag;
-  node->value_len=element.value_len;
-  node->header_len=element.header_len;
-  node->encoded_size=element.encoded_size;
-  node->count=element.count;
-  node->capacity=element.capacity;
-  node->start=element.start;
-  node->value=element.value;
-  return node;
-}
-
-static bool der_element_node_add_child(der_element_t *parent, der_element_t *child)
+static bool der_element_add_child(der_element_t *parent, der_element_t *child)
 {
   if(parent->count>=parent->capacity){
     size_t new_capacity=0;
@@ -182,58 +138,77 @@ static bool der_element_node_add_child(der_element_t *parent, der_element_t *chi
 }
 
 //TODO:recursive function should have a max depth, otherwise it can be exploited 
-static der_element_t* der_element_tree_build(der_element_t element)
-{
-  der_element_t* node=der_element_node_create(element);
-  if(node==NULL)
-    return NULL;
-  if (element.tag.type == PRIMITIVE) 
-    return node;
-  else if (element.tag.type == CONSTRUCTED) {
-    const uint8_t *value_ptr = element.value;
-    size_t remaining= element.value_len;
-    while(remaining>0) {
-      der_element_t child = {0};
-      der_decode_status_t decode_result= der_element_parse(value_ptr,remaining,&child);
-      if(decode_result!=DER_DECODE_OK) {
-        der_element_destroy(node);
-        return NULL;
-      }
-      der_element_t* child_node=der_element_tree_build(child);
-      if(child_node==NULL) {
-        der_element_destroy(node);
-        return NULL;
-      }
-      bool add_child_res=der_element_node_add_child(node,child_node);
-      if(add_child_res==false){
-        der_element_destroy(child_node);
-        der_element_destroy(node);
-        return NULL;
-      }
-      value_ptr+=child_node->encoded_size;
-      remaining-=(child_node->encoded_size);
-    }
-    return node;
-  } else{
-    der_element_destroy(node);
-    return NULL;
-  }
-}
-
-der_decode_status_t der_element_decode(const uint8_t *buf,size_t size,der_element_t **out)
+/*TODO:currently it supports only single top-level element, but it can also support multiple top-level der elements
+  for instance 
+          DER_INTEGER(1,2),
+          DER_INTEGER(1,2),
+          DER_INTEGER(1,2),
+*/
+static der_decode_status_t der_element_decode_internal(const uint8_t *buf,size_t size,der_element_t **out)
 {
   if(buf==NULL ||out==NULL)
     return DER_DECODE_INVALID_ARG;
   *out=NULL;
-  der_element_t element={0};
-  der_decode_status_t decode_result = der_element_parse(buf,size,&element);
-  if(decode_result!=DER_DECODE_OK) {
+  
+  tag_t tag={0};
+  der_decode_status_t tag_decode_status=der_element_decode_tag(buf,size,&tag);
+  if(tag_decode_status!=DER_DECODE_OK)
+    return tag_decode_status;
+  size_t encoded_length_size;
+  uint32_t value_len;
+  der_decode_status_t length_decode_status=der_element_decode_length(buf,size,&tag,&encoded_length_size,&value_len);
+  if(length_decode_status!=DER_DECODE_OK)
+    return length_decode_status;
+  size_t length_offset=tag.encoded_size+DER_LENGTH_INITIAL_OCTETS;
+  size_t header_len=length_offset+encoded_length_size;
+  if(value_len>size-header_len)
+    return DER_DECODE_TRUNCATED;
+  size_t encoded_size=header_len+value_len;
+  der_element_t *node=calloc(1,sizeof(*node));
+  if(node==NULL)
+    return DER_DECODE_OUT_OF_MEMORY;
+  node->tag=tag;
+  node->value_len=value_len;
+  node->value=value_len>0?buf+header_len:NULL;
+  node->header_len=header_len;
+  node->encoded_size=encoded_size;
+  node->start=buf;
+
+  if (node->tag.type == CONSTRUCTED) {
+    const uint8_t *value_ptr = node->value;
+    size_t remaining= node->value_len;
+    while(remaining>0) {
+      der_element_t *child_node = NULL;
+      der_decode_status_t decode_result= der_element_decode_internal(value_ptr,remaining,&child_node);
+      if(decode_result!=DER_DECODE_OK) {
+        der_element_destroy(node);
+        return decode_result;
+      }
+      bool add_child_res=der_element_add_child(node,child_node);
+      if(add_child_res==false){
+        der_element_destroy(child_node);
+        der_element_destroy(node);
+        return DER_DECODE_OUT_OF_MEMORY;
+      }
+      value_ptr+=child_node->encoded_size;
+      remaining-=(child_node->encoded_size);
+    }
+  } 
+  *out=node;
+  return DER_DECODE_OK;
+}
+
+der_decode_status_t der_element_decode(const uint8_t *buf,size_t size,der_element_t **out)
+{
+  *out=NULL;
+  der_decode_status_t decode_result=der_element_decode_internal(buf,size,out);
+  if(decode_result!=DER_DECODE_OK) 
     return decode_result;
-  }
-  der_element_t *tree = der_element_tree_build(element);
-  if(tree==NULL)
+  if((*out)->encoded_size!=size){
+    der_element_destroy(*out);
+    *out=NULL;
     return DER_DECODE_INVALID_ENCODING;
-  *out=tree;
+  }
   return DER_DECODE_OK;
 }
 

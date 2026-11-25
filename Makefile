@@ -1,5 +1,5 @@
 CFLAGS = -g -Wall -Wextra -Wconversion -Wsign-conversion
-SANITIZER_FLAGS = -fsanitize=address -fno-omit-frame-pointer -g -O1
+#SANITIZER_FLAGS = -fsanitize=address -fno-omit-frame-pointer -g -O1
 all:
 	gcc $(CFLAGS) main.c der.c asn1.c oid.c bigint.c x509.c integer.c der_view.c -o certview
 

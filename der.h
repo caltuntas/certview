@@ -70,6 +70,7 @@ typedef enum der_decode_status_t {
   DER_DECODE_INVALID_ARG,
   DER_DECODE_INVALID_ENCODING,
   DER_DECODE_TRUNCATED,
+  DER_DECODE_OUT_OF_MEMORY,
 } der_decode_status_t;
 
 typedef struct {
