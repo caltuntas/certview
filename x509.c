@@ -8,20 +8,20 @@ ECDSA-Sig-Value ::= SEQUENCE {
     s     INTEGER 
 }
 */
-field_t *x509_ecdsa_sig_value()
+asn1_type_t *x509_ecdsa_sig_value()
 {
-  field_t *field_ecdsa =calloc(1,sizeof(field_t));
+  asn1_type_t *field_ecdsa =calloc(1,sizeof(asn1_type_t));
   field_ecdsa->name = "ECDSA-Sig-Value";
   field_ecdsa->value_type = SEQUENCE;
   field_ecdsa->pc = CONSTRUCTED;
   field_ecdsa->required = true;
 
-  field_t *field_r=calloc(1,sizeof(field_t));
+  asn1_type_t *field_r=calloc(1,sizeof(asn1_type_t));
   field_r->name = "r";
   field_r->value_type = INTEGER;
   field_r->required = true;
 
-  field_t *field_s=calloc(1,sizeof(field_t));
+  asn1_type_t *field_s=calloc(1,sizeof(asn1_type_t));
   field_s->name = "s";
   field_s->value_type = INTEGER;
   field_s->required = true;
@@ -32,14 +32,14 @@ field_t *x509_ecdsa_sig_value()
   return field_ecdsa;
 }
 
-algorithm_identifier_t *x509_create_algorithm_identifier_from_asn1(field_value_t *root)
+algorithm_identifier_t *x509_create_algorithm_identifier_from_asn1(asn1_value_t *root)
 {
   algorithm_identifier_t *alg=malloc(sizeof(*alg));
   alg->algorithm_id=root->children[0]->value.oid;
   return alg;
 }
 
-certificate_t *x509_create_from_asn1(field_value_t *root)
+certificate_t *x509_create_from_asn1(asn1_value_t *root)
 {
   certificate_t *cert=malloc(sizeof(*cert));
   cert->tbsCertificate=malloc(sizeof(tbs_certificate_t));
@@ -50,13 +50,13 @@ certificate_t *x509_create_from_asn1(field_value_t *root)
   //TODO:hard coded extension size 
   cert->tbsCertificate->extensions=malloc(sizeof(extension_t*)*20);
 
-  field_value_t *tbsCertNode=find_child_value(root,"TBSCertificate"); 
-  field_value_t *versionNode=find_child_value(tbsCertNode,"version"); 
-  field_value_t *spkiNode=find_child_value(tbsCertNode,"SubjectPublicKeyInfo"); 
-  field_value_t *algorithmIdentifierNode=find_child_value(spkiNode,"AlgorithmIdentifier"); 
-  field_value_t *algorithmNode=find_child_value(algorithmIdentifierNode,"algorithm"); 
-  field_value_t *paramsNode=find_child_value(algorithmIdentifierNode,"parameters"); 
-  field_value_t *subjectPubKeyNode=find_child_value(spkiNode,"subjectPublicKey"); 
+  asn1_value_t *tbsCertNode=find_child_value(root,"TBSCertificate"); 
+  asn1_value_t *versionNode=find_child_value(tbsCertNode,"version"); 
+  asn1_value_t *spkiNode=find_child_value(tbsCertNode,"SubjectPublicKeyInfo"); 
+  asn1_value_t *algorithmIdentifierNode=find_child_value(spkiNode,"AlgorithmIdentifier"); 
+  asn1_value_t *algorithmNode=find_child_value(algorithmIdentifierNode,"algorithm"); 
+  asn1_value_t *paramsNode=find_child_value(algorithmIdentifierNode,"parameters"); 
+  asn1_value_t *subjectPubKeyNode=find_child_value(spkiNode,"subjectPublicKey"); 
   cert->tbsCertificate->subjectPublicKeyInfo->algorithm->algorithm_id=algorithmNode->value.oid;
   char *spki_alg_id =oid_to_str(cert->tbsCertificate->subjectPublicKeyInfo->algorithm->algorithm_id);
   if(strcmp(spki_alg_id,"1.2.840.10045.2.1")==0) {
@@ -75,12 +75,12 @@ certificate_t *x509_create_from_asn1(field_value_t *root)
     }
   }
 
-  field_value_t *extensionsNode=find_child_value(tbsCertNode,"extensions");
+  asn1_value_t *extensionsNode=find_child_value(tbsCertNode,"extensions");
   for(int i=0; i<extensionsNode->count; i++){
-    field_value_t *childNode=extensionsNode->children[i];
-    field_value_t *extIdNode=find_child_value(childNode,"extnID");
-    field_value_t *criticalNode=find_child_value(childNode,"critical");
-    field_value_t *extValueNode=find_child_value(childNode,"extnValue");
+    asn1_value_t *childNode=extensionsNode->children[i];
+    asn1_value_t *extIdNode=find_child_value(childNode,"extnID");
+    asn1_value_t *criticalNode=find_child_value(childNode,"critical");
+    asn1_value_t *extValueNode=find_child_value(childNode,"extnValue");
 
     extension_t *extension=malloc(sizeof(*extension));
     extension->extnID=extIdNode->value.oid;
@@ -88,20 +88,20 @@ certificate_t *x509_create_from_asn1(field_value_t *root)
     //authorityInfoAccess
     if(strcmp(str_extId,"1.3.6.1.5.5.7.1.1")==0) {
       aia_t *aia=malloc(sizeof(*aia));
-      field_value_t *aiasyntaxNode=find_child_value(extValueNode,"AuthorityInfoAccessSyntax");
+      asn1_value_t *aiasyntaxNode=find_child_value(extValueNode,"AuthorityInfoAccessSyntax");
       for(int k=0; aiasyntaxNode!=NULL && k<aiasyntaxNode->count; k++){
-        //field_value_t *accessDescNode=find_child_value(aiasyntaxNode,"AccessDescription");
-        field_value_t *accessMethodNode=find_child_value(aiasyntaxNode->children[k],"accessMethod");
-        field_value_t *generalNameNode=find_child_value(aiasyntaxNode->children[k],"GeneralName");
+        //asn1_value_t *accessDescNode=find_child_value(aiasyntaxNode,"AccessDescription");
+        asn1_value_t *accessMethodNode=find_child_value(aiasyntaxNode->children[k],"accessMethod");
+        asn1_value_t *generalNameNode=find_child_value(aiasyntaxNode->children[k],"GeneralName");
         oid_t *am_oid=accessMethodNode->value.oid;
         char *str_am_oid=oid_to_str(am_oid);
         if(strcmp(str_am_oid,"1.3.6.1.5.5.7.48.2")==0) {
-          field_value_t *resIdNode=find_child_value(generalNameNode,"uniformResourceIdentifier");
+          asn1_value_t *resIdNode=find_child_value(generalNameNode,"uniformResourceIdentifier");
           char *str=ia5_string_to_str(resIdNode->value.ia5string);
           aia->caIssuers=str;
         }
         else if(strcmp(str_am_oid,"1.3.6.1.5.5.7.48.1")==0) {
-          field_value_t *resIdNode=find_child_value(generalNameNode,"uniformResourceIdentifier");
+          asn1_value_t *resIdNode=find_child_value(generalNameNode,"uniformResourceIdentifier");
           char *str=ia5_string_to_str(resIdNode->value.ia5string);
           aia->ocsp=str;
         }
@@ -115,21 +115,21 @@ certificate_t *x509_create_from_asn1(field_value_t *root)
   cert->tbsCertificate->version=version;
   cert->tbsCertificate->value=tbsCertNode->tlv->start;
   cert->tbsCertificate->value_len=tbsCertNode->tlv->value_len+tbsCertNode->tlv->header_len;
-  field_value_t *signatureAlgorithmNode=find_child_value(root,"AlgorithmIdentifier"); 
-  field_value_t *signatureNode=find_child_value(root,"signatureValue"); 
+  asn1_value_t *signatureAlgorithmNode=find_child_value(root,"AlgorithmIdentifier"); 
+  asn1_value_t *signatureNode=find_child_value(root,"signatureValue"); 
   cert->signatureValue->bitstring=signatureNode->value.bitstring;
   cert->signatureAlgorithm=x509_create_algorithm_identifier_from_asn1(signatureAlgorithmNode);
   char *alg_id =oid_to_str(cert->signatureAlgorithm->algorithm_id);
   if(strcmp(alg_id,"1.2.840.10045.4.3.2")==0) {
-    field_t *field_ecdsa_sig=x509_ecdsa_sig_value();
-    field_value_t *out=NULL;
+    asn1_type_t *field_ecdsa_sig=x509_ecdsa_sig_value();
+    asn1_value_t *out=NULL;
     uint8_t *buf=signatureNode->value.bitstring->data;
 		der_element_t *root = NULL;
 		der_decode_status_t parse_result= der_element_decode(buf+1,signatureNode->tlv->value_len-1,&root);
     bool is_valid=validate_schema(field_ecdsa_sig,root,&out);
     if(is_valid){
-      field_value_t *rfv=find_child_value(out,"r"); 
-      field_value_t *sfv=find_child_value(out,"s"); 
+      asn1_value_t *rfv=find_child_value(out,"r"); 
+      asn1_value_t *sfv=find_child_value(out,"s"); 
       decode(rfv,NULL);
       decode(sfv,NULL);
       cert->signatureValue->signature.ecdsa.r=rfv->value.bigint;

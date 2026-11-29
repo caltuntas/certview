@@ -30,28 +30,28 @@ typedef struct {
   size_t length;
 } ia5_string_t;
 
-typedef struct field_t {
+typedef struct asn1_type_t {
 	char *name;
 	char *reference_type;
 	int value_type;
 	int element_type;
 	bool required;
-  struct field_t *parent;
-	struct field_t **children;
+  struct asn1_type_t *parent;
+	struct asn1_type_t **children;
 	size_t count;
   encoding_type_t encoding_type;
   bool has_default;
   int tag_number;
   int tag_class;
   int pc;
-} field_t;
+} asn1_type_t;
 
-typedef struct field_value_t {
-  field_t *field;
+typedef struct asn1_value_t {
+  asn1_type_t *field;
   der_element_t *tlv;
   size_t count;
-  struct field_value_t *parent;
-  struct field_value_t **children;
+  struct asn1_value_t *parent;
+  struct asn1_value_t **children;
   bool decoded;
   union {
     bigint_t *bigint; 
@@ -60,26 +60,26 @@ typedef struct field_value_t {
     octet_string_t *octetstring; 
     ia5_string_t *ia5string; 
   } value;
-} field_value_t;
+} asn1_value_t;
 
-typedef void (decoder_func_t)(field_value_t*);
+typedef void (decoder_func_t)(asn1_value_t*);
 typedef struct {
   int field_value_type;
   decoder_func_t *decoder_func;
 } decoder_t;
 
-void print_field(field_t *field,int indent);
-void print_field_value(field_value_t *value,int indent);
-void add_field(field_t *parent, field_t *child);
-bool validate_schema(field_t *parent,der_element_t *tlv,field_value_t **out);
-field_t* create_x509_definition();
-void print_debug(bool valid, const uint8_t *data,size_t data_len,der_element_t *node,field_t *field, field_value_t *value);
-void decode(field_value_t *value,decoder_t *decoder);
+void print_field(asn1_type_t *field,int indent);
+void print_field_value(asn1_value_t *value,int indent);
+void add_field(asn1_type_t *parent, asn1_type_t *child);
+bool validate_schema(asn1_type_t *parent,der_element_t *tlv,asn1_value_t **out);
+asn1_type_t* create_x509_definition();
+void print_debug(bool valid, const uint8_t *data,size_t data_len,der_element_t *node,asn1_type_t *field, asn1_value_t *value);
+void decode(asn1_value_t *value,decoder_t *decoder);
 bit_string_t *bit_string_create(const uint8_t *buf,size_t len);
 char *bit_string_to_str(bit_string_t *bitstring);
 char *octet_string_to_str(octet_string_t *octetstring);
 char *ia5_string_to_str(ia5_string_t *ia5string);
-void decode_basic_constraints(field_value_t *value);
-field_value_t *find_child_value(field_value_t *parent,char *child_name);
+void decode_basic_constraints(asn1_value_t *value);
+asn1_value_t *find_child_value(asn1_value_t *parent,char *child_name);
 
 #endif

@@ -78,6 +78,6 @@ typedef struct certificate_t {
 	signature_t *signatureValue;
 } certificate_t;
 
-certificate_t *x509_create_from_asn1(field_value_t *root);
+certificate_t *x509_create_from_asn1(asn1_value_t *root);
 
 #endif

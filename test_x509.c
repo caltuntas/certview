@@ -48,19 +48,19 @@ static void test_create_x509_certificate_from_asn1()
 	uint8_t *leaf_cert_buffer=read_file("example.der",&len);
   der_element_t *root = NULL;
   der_decode_status_t parse_result= der_element_decode(leaf_cert_buffer,len,&root);
-	field_t *parent=create_x509_definition();
+	asn1_type_t *parent=create_x509_definition();
 
   size_t intermediate_len;
 	uint8_t *intermediate_cert_buffer=read_file("cloudflare.der",&intermediate_len);
   der_element_t *inm_root = NULL;
   parse_result= der_element_decode(intermediate_cert_buffer,intermediate_len,&inm_root);
-	field_t *inm_parent=create_x509_definition();
+	asn1_type_t *inm_parent=create_x509_definition();
 
-	field_value_t *mapping=NULL;
+	asn1_value_t *mapping=NULL;
 	bool is_valid=validate_schema(parent,root,&mapping);
 	TEST_ASSERT_TRUE(is_valid);
 
-	field_value_t *inm_mapping=NULL;
+	asn1_value_t *inm_mapping=NULL;
 	is_valid=validate_schema(inm_parent,inm_root,&inm_mapping);
 	TEST_ASSERT_TRUE(is_valid);
 

@@ -6,8 +6,8 @@
 #include "oid.h"
 #include "der_view.h"
 
-field_t *x509_general_names_definition();
-field_t *x509_general_name_definition();
+asn1_type_t *x509_general_names_definition();
+asn1_type_t *x509_general_name_definition();
 
 bit_string_t *bit_string_create(const uint8_t *buf,size_t len)
 {
@@ -38,26 +38,26 @@ ia5_string_t *ia5_string_create(const uint8_t *buf,size_t len)
   return ia5;
 }
 
-void add_field(field_t *parent, field_t *child)
+void add_field(asn1_type_t *parent, asn1_type_t *child)
 {
   size_t cnt=parent->count;
-  parent->children=realloc(parent->children,sizeof(field_t*)*(parent->count+1));
+  parent->children=realloc(parent->children,sizeof(asn1_type_t*)*(parent->count+1));
   parent->children[cnt]=child;
   parent->count+=1;
 }
 
-void add_field_value(field_value_t *parent, field_value_t *child)
+void add_field_value(asn1_value_t *parent, asn1_value_t *child)
 {
   size_t cnt=parent->count;
-  parent->children=realloc(parent->children,sizeof(field_t*)*(parent->count+1));
+  parent->children=realloc(parent->children,sizeof(asn1_type_t*)*(parent->count+1));
   parent->children[cnt]=child;
   parent->count+=1;
   child->parent=parent;
 }
 
-field_value_t* create_field_value(field_t *f, der_element_t *t)
+asn1_value_t* create_field_value(asn1_type_t *f, der_element_t *t)
 {
-  field_value_t *child=calloc(1,sizeof(field_value_t));
+  asn1_value_t *child=calloc(1,sizeof(asn1_value_t));
   if(f->parent && f->parent->value_type==REFERENCE_TYPE)
     child->field=f->parent;
   else
@@ -66,43 +66,43 @@ field_value_t* create_field_value(field_t *f, der_element_t *t)
   return child;
 }
 
-field_t *field_find_child_by_name(field_t *parent,char *child_name)
+asn1_type_t *field_find_child_by_name(asn1_type_t *parent,char *child_name)
 {
   for(int i=0; i<parent->count; i++){
-    field_t *child=parent->children[i];
+    asn1_type_t *child=parent->children[i];
     if(strcmp(child->name,child_name)==0)
       return child;
   }
   return NULL;
 }
 
-field_value_t *find_child_value(field_value_t *parent,char *child_name)
+asn1_value_t *find_child_value(asn1_value_t *parent,char *child_name)
 {
   for(int i=0; i<parent->count; i++){
-    field_value_t *child=parent->children[i];
+    asn1_value_t *child=parent->children[i];
     if(strcmp(child->field->name,child_name)==0)
       return child;
   }
   return NULL;
 }
 
-field_t* create_field()
+asn1_type_t* create_field()
 {
-  field_t *f=calloc(1,sizeof(field_t));
+  asn1_type_t *f=calloc(1,sizeof(asn1_type_t));
   return f;
 }
 
 //TODO:while recursively validating and mapping fields, this function is called multiple time
 //but who should call it is inconsistent, private types or constructed types , ownership check
-void create_add_field_value(field_value_t *parent, field_t *f, der_element_t *t)
+void create_add_field_value(asn1_value_t *parent, asn1_type_t *f, der_element_t *t)
 {
   if(f->value_type!=REFERENCE_TYPE) {
-    field_value_t *cv=create_field_value(f,t);
+    asn1_value_t *cv=create_field_value(f,t);
     add_field_value(parent,cv);
   }
 }
 
-void print_field(field_t *field,int indent) 
+void print_field(asn1_type_t *field,int indent) 
 {
   const char *tag_number_str=tag_number_t_toString(field->value_type);
   char type_name[40]={0};
@@ -138,7 +138,7 @@ void print_field(field_t *field,int indent)
   }
 }
 
-void print_field_value(field_value_t *value,int indent) 
+void print_field_value(asn1_value_t *value,int indent) 
 {
   //printf("\n\n");
   const char *tag_number_str=tag_number_t_toString(value->field->value_type);
@@ -228,9 +228,9 @@ void print_field_value(field_value_t *value,int indent)
     printf("%*s }\n",indent,"");
   }
 }
-field_value_t *set_or_add_field_value(field_t *field,der_element_t *tlv,field_value_t **out)
+asn1_value_t *set_or_add_field_value(asn1_type_t *field,der_element_t *tlv,asn1_value_t **out)
 {
-  field_value_t *parent_value=create_field_value(field,tlv);
+  asn1_value_t *parent_value=create_field_value(field,tlv);
   if(*out==NULL){
     *out=parent_value;
   }else {
@@ -241,7 +241,7 @@ field_value_t *set_or_add_field_value(field_t *field,der_element_t *tlv,field_va
 }
 
 //TODO:handle primitive type mapping, example standalone integer,string etc.
-bool validate_schema(field_t *field,der_element_t *tlv,field_value_t **out)
+bool validate_schema(asn1_type_t *field,der_element_t *tlv,asn1_value_t **out)
 {
   if(field->required && tlv==NULL)
     return false;
@@ -249,7 +249,7 @@ bool validate_schema(field_t *field,der_element_t *tlv,field_value_t **out)
     return true;
 
   if(field->value_type==REFERENCE_TYPE){
-    field_t *f=field->children[0];
+    asn1_type_t *f=field->children[0];
     //TODO:this is a workaround, find a propery model 
     if(field->encoding_type!=NONE) {
       f->parent=field;
@@ -258,9 +258,9 @@ bool validate_schema(field_t *field,der_element_t *tlv,field_value_t **out)
     }
     return validate_schema(f,tlv,out);
   }else if(field->value_type==CHOICE){
-    field_value_t *parent_value=set_or_add_field_value(field,tlv,out);
+    asn1_value_t *parent_value=set_or_add_field_value(field,tlv,out);
     for (int i=0; i<field->count; i++) {
-      field_t *option_field=field->children[i];
+      asn1_type_t *option_field=field->children[i];
       if (validate_schema(option_field,tlv,&parent_value)) {
         create_add_field_value(parent_value,option_field,tlv);
         return true;
@@ -316,7 +316,7 @@ bool validate_schema(field_t *field,der_element_t *tlv,field_value_t **out)
         if(field->value_type!=tlv->tag.number)
           return false;
       }
-      field_value_t *parent_value=set_or_add_field_value(field,tlv,out);
+      asn1_value_t *parent_value=set_or_add_field_value(field,tlv,out);
       if(field->value_type==SEQUENCE) {
         //SEQUENCE OF
         if(field->element_type!=0){
@@ -324,7 +324,7 @@ bool validate_schema(field_t *field,der_element_t *tlv,field_value_t **out)
             return false;
           if(field->value_type!=tlv->tag.number)
             return false;
-          field_t *item_field=field->children[0];
+          asn1_type_t *item_field=field->children[0];
           for (int i=0; i<tlv->count; i++) {
             der_element_t *item=tlv->children[i];
             if (validate_schema(item_field,item,&parent_value)==false){
@@ -339,7 +339,7 @@ bool validate_schema(field_t *field,der_element_t *tlv,field_value_t **out)
         else {
           int tlv_index=0;
           for (int i=0; i<field->count; i++) {
-            field_t *f=field->children[i];
+            asn1_type_t *f=field->children[i];
             der_element_t* tn=NULL;
             if(tlv->count>0 && tlv_index<tlv->count)
               tn=tlv->children[tlv_index];
@@ -388,7 +388,7 @@ bool validate_schema(field_t *field,der_element_t *tlv,field_value_t **out)
             return false;
           if(field->value_type!=tlv->tag.number)
             return false;
-          field_t *item_field=field->children[0];
+          asn1_type_t *item_field=field->children[0];
           for (int i=0; i<tlv->count; i++) {
             der_element_t *item=tlv->children[i];
             if (validate_schema(item_field,item,&parent_value)==false)
@@ -404,16 +404,16 @@ bool validate_schema(field_t *field,der_element_t *tlv,field_value_t **out)
   }
 
   if(*out==NULL){
-    field_value_t *parent_value=create_field_value(field,tlv);
+    asn1_value_t *parent_value=create_field_value(field,tlv);
     *out=parent_value;
   }
   return true;
 }
 
-field_t *x509_name_definition()
+asn1_type_t *x509_name_definition()
 {
   //Name
-  field_t *name =create_field();
+  asn1_type_t *name =create_field();
   name->name = "Name";
   name->value_type = SEQUENCE;
   name->pc = CONSTRUCTED;
@@ -422,7 +422,7 @@ field_t *x509_name_definition()
   name->required = true;
 
   //RelativeDistinguishedName
-  field_t *rdn =create_field();
+  asn1_type_t *rdn =create_field();
   rdn->name = "RelativeDistinguishedName";
   rdn->value_type = SET;
   rdn->pc = CONSTRUCTED;
@@ -433,18 +433,18 @@ field_t *x509_name_definition()
   add_field(name, rdn);
 
   //AttributeTypeAndValue
-  field_t *atv =create_field();
+  asn1_type_t *atv =create_field();
   atv->name = "AttributeTypeAndValue";
   atv->value_type = SEQUENCE;
   atv->pc = CONSTRUCTED;
   atv->required = true;
 
-  field_t *atv_type =create_field();
+  asn1_type_t *atv_type =create_field();
   atv_type->name = "type";
   atv_type->value_type = OBJECT_IDENTIFIER;
   atv_type->required = true;
 
-  field_t *atv_value =create_field();
+  asn1_type_t *atv_value =create_field();
   atv_value->name = "value";
   atv_value->value_type = ANY;
   atv_value->required = true;
@@ -511,15 +511,15 @@ Extension ::= SEQUENCE {
   extnValue  OCTET STRING
 }
 */
-field_t* create_x509_definition()
+asn1_type_t* create_x509_definition()
 {
-  field_t *algorithm_identifier =create_field();
+  asn1_type_t *algorithm_identifier =create_field();
   algorithm_identifier->name = "AlgorithmIdentifier";
   algorithm_identifier->value_type = SEQUENCE;
   algorithm_identifier->pc = CONSTRUCTED;
   algorithm_identifier->required = true;
 
-  field_t *ai_algorithm =create_field();
+  asn1_type_t *ai_algorithm =create_field();
   ai_algorithm->name = "algorithm";
   ai_algorithm->value_type = OBJECT_IDENTIFIER;
   ai_algorithm->required = true;
@@ -533,7 +533,7 @@ field_t* create_x509_definition()
        -- specifiedCurve  SpecifiedEder_print_hexmain
   }
   */
-  field_t *ai_parameters =create_field();
+  asn1_type_t *ai_parameters =create_field();
   ai_parameters->name = "parameters";
   ai_parameters->value_type = ANY;
   ai_parameters->required = false;
@@ -541,20 +541,20 @@ field_t* create_x509_definition()
   add_field(algorithm_identifier, ai_algorithm);
   add_field(algorithm_identifier, ai_parameters);
 
-  field_t *name =x509_name_definition();
+  asn1_type_t *name =x509_name_definition();
 
   //Time
-  field_t *time =create_field();
+  asn1_type_t *time =create_field();
   time->name = "Time";
   time->value_type = CHOICE;
   time->required = true;
 
-  field_t *utc_time =create_field();
+  asn1_type_t *utc_time =create_field();
   utc_time->name = "utcTime";
   utc_time->value_type = UTCTime;
   utc_time->required = true;
 
-  field_t *gen_time =create_field();
+  asn1_type_t *gen_time =create_field();
   gen_time->name = "generalTime";
   gen_time->value_type = GeneralizedTime;
   gen_time->required = true;
@@ -563,19 +563,19 @@ field_t* create_x509_definition()
   add_field(time, gen_time);
 
   //Validity
-  field_t *validity =create_field();
+  asn1_type_t *validity =create_field();
   validity->name = "Validity";
   validity->value_type = SEQUENCE;
   validity->pc = CONSTRUCTED;
   validity->required = true;
 
-  field_t *not_before =create_field();
+  asn1_type_t *not_before =create_field();
   not_before->name = "notBefore";
   not_before->value_type = REFERENCE_TYPE;
   not_before->reference_type = "Time";
   not_before->required = true;
 
-  field_t *not_after =create_field();
+  asn1_type_t *not_after =create_field();
   not_after->name = "notAfter";
   not_after->value_type = REFERENCE_TYPE;
   not_after->reference_type = "Time";
@@ -588,19 +588,19 @@ field_t* create_x509_definition()
   add_field(not_after, time);
 
   //SubjectPublicKeyInfo
-  field_t *spki =create_field();
+  asn1_type_t *spki =create_field();
   spki->name = "SubjectPublicKeyInfo";
   spki->value_type = SEQUENCE;
   spki->pc = CONSTRUCTED;
   spki->required = true;
 
-  field_t *spki_alg =create_field();
+  asn1_type_t *spki_alg =create_field();
   spki_alg->name = "algorithm";
   spki_alg->value_type = REFERENCE_TYPE;
   spki_alg->reference_type = "AlgorithmIdentifier";
   spki_alg->required = true;
 
-  field_t *spki_key =create_field();
+  asn1_type_t *spki_key =create_field();
   spki_key->name = "subjectPublicKey";
   spki_key->value_type = BIT_STRING;
   spki_key->required = true;
@@ -611,13 +611,13 @@ field_t* create_x509_definition()
   add_field(spki_alg, algorithm_identifier);
 
   //TBSCertificate
-  field_t *tbs =create_field();
+  asn1_type_t *tbs =create_field();
   tbs->name = "TBSCertificate";
   tbs->value_type = SEQUENCE;
   tbs->pc = CONSTRUCTED;
   tbs->required = true;
 
-  field_t *tbs_version =create_field();
+  asn1_type_t *tbs_version =create_field();
   tbs_version->name = "version";
   tbs_version->tag_class = CONTEXT_SPECIFIC;
   tbs_version->tag_number = 0;
@@ -626,60 +626,60 @@ field_t* create_x509_definition()
   tbs_version->required = false;
   tbs_version->has_default = true;
 
-  field_t *tbs_serial =create_field();
+  asn1_type_t *tbs_serial =create_field();
   tbs_serial->name = "serialNumber";
   tbs_serial->value_type = INTEGER;
   tbs_serial->required = true;
 
-  field_t *tbs_sig =create_field();
+  asn1_type_t *tbs_sig =create_field();
   tbs_sig->name = "signature";
   tbs_sig->value_type = REFERENCE_TYPE;
   tbs_sig->reference_type = "AlgorithmIdentifier";
   tbs_sig->required = true;
 
-  field_t *tbs_issuer =create_field();
+  asn1_type_t *tbs_issuer =create_field();
   tbs_issuer->name = "issuer";
   tbs_issuer->value_type = REFERENCE_TYPE;
   tbs_issuer->reference_type = "Name";
   tbs_issuer->required = true;
 
-  field_t *tbs_validity =create_field();
+  asn1_type_t *tbs_validity =create_field();
   tbs_validity->name = "validity";
   tbs_validity->value_type = REFERENCE_TYPE;
   tbs_validity->reference_type = "Validity";
   tbs_validity->required = true;
 
-  field_t *tbs_subject =create_field();
+  asn1_type_t *tbs_subject =create_field();
   tbs_subject->name = "subject";
   tbs_subject->value_type = REFERENCE_TYPE;
   tbs_subject->reference_type = "Name";
   tbs_subject->required = true;
 
-  field_t *tbs_spki =create_field();
+  asn1_type_t *tbs_spki =create_field();
   tbs_spki->name = "subjectPublicKeyInfo";
   tbs_spki->value_type = REFERENCE_TYPE;
   tbs_spki->reference_type = "SubjectPublicKeyInfo";
   tbs_spki->required = true;
 
 
-  field_t *extension =create_field();
+  asn1_type_t *extension =create_field();
   extension->name = "Extension";
   extension->value_type = SEQUENCE;
   extension->pc = CONSTRUCTED;
   extension->required = true;
 
-  field_t *extnID =create_field();
+  asn1_type_t *extnID =create_field();
   extnID->name = "extnID";
   extnID->value_type = OBJECT_IDENTIFIER;
   extnID->required = true;
 
-  field_t *critical =create_field();
+  asn1_type_t *critical =create_field();
   critical->name = "critical";
   critical->value_type = BOOLEAN;
   critical->required = false;
   critical->has_default = true;   // DEFAULT FALSE
 
-  field_t *extnValue =create_field();
+  asn1_type_t *extnValue =create_field();
   extnValue->name = "extnValue";
   extnValue->value_type = OCTET_STRING;
   extnValue->required = true;
@@ -689,7 +689,7 @@ field_t* create_x509_definition()
   add_field(extension, extnValue);
 
 
-  field_t *extensions_seq =create_field();
+  asn1_type_t *extensions_seq =create_field();
   extensions_seq->name = "Extensions";
   extensions_seq->value_type = SEQUENCE;
   extensions_seq->pc = CONSTRUCTED;
@@ -699,7 +699,7 @@ field_t* create_x509_definition()
 
   add_field(extensions_seq, extension);
 
-  field_t *tbs_extensions =create_field();
+  asn1_type_t *tbs_extensions =create_field();
   tbs_extensions->name = "extensions";
   tbs_extensions->tag_class = CONTEXT_SPECIFIC;
   tbs_extensions->tag_number = 3;
@@ -726,25 +726,25 @@ field_t* create_x509_definition()
   add_field(tbs_spki, spki);
 
   //Certificate
-  field_t *certificate =create_field();
+  asn1_type_t *certificate =create_field();
   certificate->name = "Certificate";
   certificate->value_type = SEQUENCE;
   certificate->pc = CONSTRUCTED;
   certificate->required = true;
 
-  field_t *cert_tbs =create_field();
+  asn1_type_t *cert_tbs =create_field();
   cert_tbs->name = "tbsCertificate";
   cert_tbs->value_type = REFERENCE_TYPE;
   cert_tbs->reference_type = "TBSCertificate";
   cert_tbs->required = true;
 
-  field_t *cert_alg =create_field();
+  asn1_type_t *cert_alg =create_field();
   cert_alg->name = "signatureAlgorithm";
   cert_alg->value_type = REFERENCE_TYPE;
   cert_alg->reference_type = "AlgorithmIdentifier";
   cert_alg->required = true;
 
-  field_t *cert_sig =create_field();
+  asn1_type_t *cert_sig =create_field();
   cert_sig->name = "signatureValue";
   cert_sig->value_type = BIT_STRING;
   cert_sig->required = true;
@@ -758,7 +758,7 @@ field_t* create_x509_definition()
   return certificate;
 }
 
-void print_debug(bool valid, const uint8_t *data,size_t data_len,der_element_t *node,field_t *field, field_value_t *value)
+void print_debug(bool valid, const uint8_t *data,size_t data_len,der_element_t *node,asn1_type_t *field, asn1_value_t *value)
 {
   if(node==NULL)
     return;
@@ -786,7 +786,7 @@ void print_debug(bool valid, const uint8_t *data,size_t data_len,der_element_t *
 }
 
 //TODO:handle null tlv values
-void decode(field_value_t *value,decoder_t *decoder)
+void decode(asn1_value_t *value,decoder_t *decoder)
 {
   if(value->count<=0){
     if(value->field->value_type==INTEGER) {
@@ -832,7 +832,7 @@ void decode(field_value_t *value,decoder_t *decoder)
   }
 
   for(int i=0; i<value->count; i++){
-    field_value_t *child_val=value->children[i];
+    asn1_value_t *child_val=value->children[i];
     decode(child_val,decoder);
   }
 }
@@ -901,9 +901,9 @@ ExtKeyUsageSyntax ::= SEQUENCE SIZE (1..MAX) OF KeyPurposeId
 
 KeyPurposeId ::= OBJECT IDENTIFIER
  */
-field_t *x509_extensions_extended_key_usage_definition()
+asn1_type_t *x509_extensions_extended_key_usage_definition()
 {
-  field_t *key_usage =create_field();
+  asn1_type_t *key_usage =create_field();
   key_usage->name = "ExtKeyUsageSyntax";
   key_usage->value_type = SEQUENCE;
   key_usage->pc = CONSTRUCTED;
@@ -911,7 +911,7 @@ field_t *x509_extensions_extended_key_usage_definition()
   key_usage->reference_type = "KeyPurposeId";
   key_usage->required = true;
 
-  field_t *purpose =create_field();
+  asn1_type_t *purpose =create_field();
   purpose->name = "KeyPurposeId";
   purpose->value_type = OBJECT_IDENTIFIER;
   purpose->pc = PRIMITIVE;
@@ -930,9 +930,9 @@ AuthorityInfoAccessSyntax  ::=
           accessMethod          OBJECT IDENTIFIER,
           accessLocation        GeneralName  }
 */
-field_t *x509_extensions_authority_info_access()
+asn1_type_t *x509_extensions_authority_info_access()
 {
-  field_t *auth_info_access_syntax =create_field();
+  asn1_type_t *auth_info_access_syntax =create_field();
   auth_info_access_syntax->name = "AuthorityInfoAccessSyntax";
   auth_info_access_syntax->value_type = SEQUENCE;
   auth_info_access_syntax->pc = CONSTRUCTED;
@@ -940,7 +940,7 @@ field_t *x509_extensions_authority_info_access()
   auth_info_access_syntax->reference_type = "AccessDescription";
   auth_info_access_syntax->required = true;
 
-  field_t *access_description =create_field();
+  asn1_type_t *access_description =create_field();
   access_description->name = "AccessDescription";
   access_description->value_type = SEQUENCE;
   access_description->pc = CONSTRUCTED;
@@ -948,19 +948,19 @@ field_t *x509_extensions_authority_info_access()
 
   add_field(auth_info_access_syntax, access_description);
 
-  field_t *access_method =create_field();
+  asn1_type_t *access_method =create_field();
   access_method->name = "accessMethod";
   access_method->value_type = OBJECT_IDENTIFIER;
   access_method->required = true;
 
-  field_t *access_location = create_field();
+  asn1_type_t *access_location = create_field();
   access_location->name = "accessLocation";
   access_location->value_type = REFERENCE_TYPE;
   access_location->pc = CONSTRUCTED;
   access_location->reference_type = "GeneralName";
   access_location->required = true;
 
-  field_t *general_names=x509_general_name_definition();
+  asn1_type_t *general_names=x509_general_name_definition();
 
   add_field(access_location, general_names);
   add_field(access_description, access_method);
@@ -984,9 +984,9 @@ KeyUsage ::= BIT STRING {
     decipherOnly            (8)
 }
 */
-field_t *x509_extensions_key_usage_definition()
+asn1_type_t *x509_extensions_key_usage_definition()
 {
-  field_t *key_usage =create_field();
+  asn1_type_t *key_usage =create_field();
   key_usage->name = "KeyUsage";
   key_usage->value_type = BIT_STRING;
   key_usage->required = true;
@@ -1000,20 +1000,20 @@ BasicConstraints ::= SEQUENCE {
      pathLenConstraint       INTEGER (0..MAX) OPTIONAL
 }
 */
-field_t *x509_extensions_basic_constraints_definition()
+asn1_type_t *x509_extensions_basic_constraints_definition()
 {
-  field_t *field_basic_constraints =create_field();
+  asn1_type_t *field_basic_constraints =create_field();
   field_basic_constraints->name = "BasicConstraints";
   field_basic_constraints->value_type = SEQUENCE;
   field_basic_constraints->pc = CONSTRUCTED;
   field_basic_constraints->required = true;
 
-  field_t *field_ca =create_field();
+  asn1_type_t *field_ca =create_field();
   field_ca->name = "cA";
   field_ca->value_type = BOOLEAN;
   field_ca->has_default = true;
 
-  field_t *field_path_len =create_field();
+  asn1_type_t *field_path_len =create_field();
   field_path_len->name = "pathLenConstraint";
   field_path_len->value_type = INTEGER;
   field_path_len->required = false;
@@ -1045,20 +1045,20 @@ GeneralName ::= CHOICE {
      registeredID                    [8]     OBJECT IDENTIFIER
 }
 */
-field_t *x509_general_name_definition()
+asn1_type_t *x509_general_name_definition()
 {
-  field_t *another_name = create_field();
+  asn1_type_t *another_name = create_field();
   another_name->name = "AnotherName";
   another_name->value_type = SEQUENCE;
   another_name->pc = CONSTRUCTED;
   another_name->required = true;
 
-  field_t *an_type_id = create_field();
+  asn1_type_t *an_type_id = create_field();
   an_type_id->name = "type-id";
   an_type_id->value_type = OBJECT_IDENTIFIER;
   an_type_id->required = true;
 
-  field_t *an_value = create_field();
+  asn1_type_t *an_value = create_field();
   an_value->name = "value";
   an_value->tag_class = CONTEXT_SPECIFIC;
   an_value->tag_number = 0;
@@ -1069,7 +1069,7 @@ field_t *x509_general_name_definition()
   add_field(another_name, an_type_id);
   add_field(another_name, an_value);
 
-  field_t *gn_edi = create_field();
+  asn1_type_t *gn_edi = create_field();
   gn_edi->name = "ediPartyName";
   gn_edi->tag_class = CONTEXT_SPECIFIC;
   gn_edi->tag_number = 5;
@@ -1079,14 +1079,14 @@ field_t *x509_general_name_definition()
   gn_edi->pc = CONSTRUCTED;
   gn_edi->required = true;
 
-  field_t *edi_name_assigner = create_field();
+  asn1_type_t *edi_name_assigner = create_field();
   edi_name_assigner->name = "nameAssigner";
   edi_name_assigner->tag_class = CONTEXT_SPECIFIC;
   edi_name_assigner->tag_number = 0;
   edi_name_assigner->value_type = ANY;   // DirectoryString
   edi_name_assigner->required = false;
 
-  field_t *edi_party = create_field();
+  asn1_type_t *edi_party = create_field();
   edi_party->name = "partyName";
   edi_party->tag_class = CONTEXT_SPECIFIC;
   edi_party->tag_number = 1;
@@ -1094,7 +1094,7 @@ field_t *x509_general_name_definition()
   edi_party->required = true;
 
 
-  field_t *edi_party_name = create_field();
+  asn1_type_t *edi_party_name = create_field();
   edi_party_name->name = "EDIPartyName";
   edi_party_name->value_type = SEQUENCE;
   edi_party_name->pc = CONSTRUCTED;
@@ -1104,12 +1104,12 @@ field_t *x509_general_name_definition()
   add_field(edi_party_name, edi_name_assigner);
   add_field(edi_party_name, edi_party);
 
-  field_t *general_name= create_field();
+  asn1_type_t *general_name= create_field();
   general_name->name = "GeneralName";
   general_name->value_type = CHOICE;
   general_name->required = true;
 
-  field_t *gn_other = create_field();
+  asn1_type_t *gn_other = create_field();
   gn_other->name = "otherName";
   gn_other->tag_class = CONTEXT_SPECIFIC;
   gn_other->tag_number = 0;
@@ -1120,7 +1120,7 @@ field_t *x509_general_name_definition()
 
   add_field(gn_other, another_name);
 
-  field_t *gn_rfc822 = create_field();
+  asn1_type_t *gn_rfc822 = create_field();
   gn_rfc822->name = "rfc822Name";
   gn_rfc822->tag_class = CONTEXT_SPECIFIC;
   gn_rfc822->tag_number = 1;
@@ -1128,7 +1128,7 @@ field_t *x509_general_name_definition()
   gn_rfc822->value_type = IA5String;
   gn_rfc822->required = true;
 
-  field_t *gn_dns = create_field();
+  asn1_type_t *gn_dns = create_field();
   gn_dns->name = "dNSName";
   gn_dns->tag_class = CONTEXT_SPECIFIC;
   gn_dns->tag_number = 2;
@@ -1136,7 +1136,7 @@ field_t *x509_general_name_definition()
   gn_dns->value_type = IA5String;
   gn_dns->required = true;
 
-  field_t *gn_x400 = create_field();
+  asn1_type_t *gn_x400 = create_field();
   gn_x400->name = "x400Address";
   gn_x400->tag_class = CONTEXT_SPECIFIC;
   gn_x400->tag_number = 3;
@@ -1144,7 +1144,7 @@ field_t *x509_general_name_definition()
   gn_x400->value_type = ANY;   // ORAddress
   gn_x400->required = true;
 
-  field_t *gn_dir = create_field();
+  asn1_type_t *gn_dir = create_field();
   gn_dir->name = "directoryName";
   gn_dir->tag_class = CONTEXT_SPECIFIC;
   gn_dir->tag_number = 4;
@@ -1154,13 +1154,13 @@ field_t *x509_general_name_definition()
   gn_dir->pc = CONSTRUCTED;
   gn_dir->required = true;
 
-  field_t *name =x509_name_definition();
+  asn1_type_t *name =x509_name_definition();
 
   add_field(gn_dir,name);
 
 
 
-  field_t *gn_uri = create_field();
+  asn1_type_t *gn_uri = create_field();
   gn_uri->name = "uniformResourceIdentifier";
   gn_uri->tag_class = CONTEXT_SPECIFIC;
   gn_uri->tag_number = 6;
@@ -1168,7 +1168,7 @@ field_t *x509_general_name_definition()
   gn_uri->value_type = IA5String;
   gn_uri->required = true;
 
-  field_t *gn_ip = create_field();
+  asn1_type_t *gn_ip = create_field();
   gn_ip->name = "iPAddress";
   gn_ip->tag_class = CONTEXT_SPECIFIC;
   gn_ip->tag_number = 7;
@@ -1176,7 +1176,7 @@ field_t *x509_general_name_definition()
   gn_ip->value_type = OCTET_STRING;
   gn_ip->required = true;
 
-  field_t *gn_regid = create_field();
+  asn1_type_t *gn_regid = create_field();
   gn_regid->name = "registeredID";
   gn_regid->tag_class = CONTEXT_SPECIFIC;
   gn_regid->tag_number = 8;
@@ -1221,9 +1221,9 @@ GeneralName ::= CHOICE {
      registeredID                    [8]     OBJECT IDENTIFIER
 }
 */
-field_t *x509_general_names_definition()
+asn1_type_t *x509_general_names_definition()
 {
-  field_t *general_names = create_field();
+  asn1_type_t *general_names = create_field();
   general_names->name = "GeneralNames";
   general_names->value_type = SEQUENCE;
   general_names->pc = CONSTRUCTED;
@@ -1231,7 +1231,7 @@ field_t *x509_general_names_definition()
   general_names->reference_type = "GeneralName";
   general_names->required = true;
 
-  field_t *general_name=x509_general_name_definition();
+  asn1_type_t *general_name=x509_general_name_definition();
   add_field(general_names, general_name);
 
   return general_names;
@@ -1242,16 +1242,16 @@ id-ce-subjectAltName OBJECT IDENTIFIER ::= { id-ce 17 }
 
 SubjectAltName ::= GeneralNames
  */
-field_t *x509_san_definition()
+asn1_type_t *x509_san_definition()
 {
-  field_t *san = create_field();
+  asn1_type_t *san = create_field();
   san->name = "SubjectAltName";
   san->value_type = REFERENCE_TYPE;
   san->pc = CONSTRUCTED;
   san->reference_type = "GeneralNames";
   san->required = true;
 
-  field_t *general_names=x509_general_names_definition();
+  asn1_type_t *general_names=x509_general_names_definition();
 
   add_field(san, general_names);
 
@@ -1267,15 +1267,15 @@ AuthorityKeyIdentifier ::= SEQUENCE {
 }
 KeyIdentifier ::= OCTET STRING
 */
-field_t *x509_extensions_key_identifier_definition()
+asn1_type_t *x509_extensions_key_identifier_definition()
 {
-  field_t *authority_key_identifier = create_field();
+  asn1_type_t *authority_key_identifier = create_field();
   authority_key_identifier->name = "AuthorityKeyIdentifier";
   authority_key_identifier->value_type = SEQUENCE;
   authority_key_identifier->pc = CONSTRUCTED;
   authority_key_identifier->required = true;
 
-  field_t *aki_keyid = create_field();
+  asn1_type_t *aki_keyid = create_field();
   aki_keyid->name = "keyIdentifier";
   aki_keyid->tag_class = CONTEXT_SPECIFIC;
   aki_keyid->tag_number = 0;
@@ -1283,7 +1283,7 @@ field_t *x509_extensions_key_identifier_definition()
   aki_keyid->value_type = OCTET_STRING;
   aki_keyid->required = false;
 
-  field_t *aki_issuer = create_field();
+  asn1_type_t *aki_issuer = create_field();
   aki_issuer->name = "authorityCertIssuer";
   aki_issuer->tag_class = CONTEXT_SPECIFIC;
   aki_issuer->tag_number = 1;
@@ -1293,10 +1293,10 @@ field_t *x509_extensions_key_identifier_definition()
   aki_issuer->pc = CONSTRUCTED;
   aki_issuer->required = false;
 
-  field_t *general_names=x509_general_names_definition();
+  asn1_type_t *general_names=x509_general_names_definition();
   add_field(aki_issuer, general_names);
 
-  field_t *aki_serial = create_field();
+  asn1_type_t *aki_serial = create_field();
   aki_serial->name = "authorityCertSerialNumber";
   aki_serial->tag_class = CONTEXT_SPECIFIC;
   aki_serial->tag_number = 2;
@@ -1312,20 +1312,20 @@ field_t *x509_extensions_key_identifier_definition()
   return authority_key_identifier;
 }
 
-void decode_basic_constraints(field_value_t *fv)
+void decode_basic_constraints(asn1_value_t *fv)
 {
-  field_t *field_basic_constraints=x509_extensions_basic_constraints_definition();
-  field_t *field_key_identifier=x509_extensions_key_identifier_definition();
-  field_value_t *extnID=NULL;
-  field_value_t *parent=fv->parent;
+  asn1_type_t *field_basic_constraints=x509_extensions_basic_constraints_definition();
+  asn1_type_t *field_key_identifier=x509_extensions_key_identifier_definition();
+  asn1_value_t *extnID=NULL;
+  asn1_value_t *parent=fv->parent;
   for(int i=0; i<parent->count; i++){
-    field_value_t *child_val=parent->children[i];
-    field_t *child_field=child_val->field;
+    asn1_value_t *child_val=parent->children[i];
+    asn1_type_t *child_field=child_val->field;
     if(strcmp(child_field->name,"extnID")==0){
       oid_t *oid=child_val->value.oid;
       char *oid_str =oid_to_str(oid);
       if(strcmp(oid_str,"2.5.29.19")==0) {
-        field_value_t *out=NULL;
+        asn1_value_t *out=NULL;
         der_element_t *root = NULL;
         der_decode_status_t parse_result= der_element_decode(fv->tlv->value,fv->tlv->value_len,&root);
         bool is_valid=validate_schema(field_basic_constraints,root,&out);
@@ -1334,7 +1334,7 @@ void decode_basic_constraints(field_value_t *fv)
         }
       }
       if(strcmp(oid_str,"2.5.29.35")==0) {
-        field_value_t *out=NULL;
+        asn1_value_t *out=NULL;
         der_element_t *root = NULL;
         der_decode_status_t parse_result= der_element_decode(fv->tlv->value,fv->tlv->value_len,&root);
         bool is_valid=validate_schema(field_key_identifier,root,&out);
@@ -1344,8 +1344,8 @@ void decode_basic_constraints(field_value_t *fv)
         }
       }
       if(strcmp(oid_str,"2.5.29.15")==0) {
-        field_t *field_key_usage=x509_extensions_key_usage_definition();
-        field_value_t *out=NULL;
+        asn1_type_t *field_key_usage=x509_extensions_key_usage_definition();
+        asn1_value_t *out=NULL;
         der_element_t *root = NULL;
         der_decode_status_t parse_result= der_element_decode(fv->tlv->value,fv->tlv->value_len,&root);
         bool is_valid=validate_schema(field_key_usage,root,&out);
@@ -1355,8 +1355,8 @@ void decode_basic_constraints(field_value_t *fv)
         }
       }
       if(strcmp(oid_str,"2.5.29.37")==0) {
-        field_t *field_ext_key_usage=x509_extensions_extended_key_usage_definition();
-        field_value_t *out=NULL;
+        asn1_type_t *field_ext_key_usage=x509_extensions_extended_key_usage_definition();
+        asn1_value_t *out=NULL;
         der_element_t *root = NULL;
         der_decode_status_t parse_result= der_element_decode(fv->tlv->value,fv->tlv->value_len,&root);
         bool is_valid=validate_schema(field_ext_key_usage,root,&out);
@@ -1366,8 +1366,8 @@ void decode_basic_constraints(field_value_t *fv)
         }
       }
       if(strcmp(oid_str,"2.5.29.17")==0) {
-        field_t *field_san=x509_san_definition();
-        field_value_t *out=NULL;
+        asn1_type_t *field_san=x509_san_definition();
+        asn1_value_t *out=NULL;
         der_element_t *root = NULL;
         der_decode_status_t parse_result= der_element_decode(fv->tlv->value,fv->tlv->value_len,&root);
         bool is_valid=validate_schema(field_san,root,&out);
@@ -1377,8 +1377,8 @@ void decode_basic_constraints(field_value_t *fv)
         }
       }
       if(strcmp(oid_str,"1.3.6.1.5.5.7.1.1")==0) {
-        field_t *field_auth_info_access=x509_extensions_authority_info_access();
-        field_value_t *out=NULL;
+        asn1_type_t *field_auth_info_access=x509_extensions_authority_info_access();
+        asn1_value_t *out=NULL;
         der_element_t *root = NULL;
         der_decode_status_t parse_result= der_element_decode(fv->tlv->value,fv->tlv->value_len,&root);
         bool is_valid=validate_schema(field_auth_info_access,root,&out);

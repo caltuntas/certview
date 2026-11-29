@@ -24,13 +24,13 @@ void tearDown(void)
 
 static void test_decode_integer()
 {
-  field_t parent = {0};
+  asn1_type_t parent = {0};
   parent.name = "TestSeq";
   parent.value_type = SEQUENCE;
   parent.pc = CONSTRUCTED;
   parent.required = true;
 
-  field_t id = {0};
+  asn1_type_t id = {0};
   id.name = "id";
   id.value_type = INTEGER;
   id.required = true;
@@ -41,7 +41,7 @@ static void test_decode_integer()
   int len = ARRAY_LEN(buf);
   der_element_t *root = NULL;
   der_decode_status_t parse_result= der_element_decode(buf,len,&root);
-  field_value_t *out=NULL;
+  asn1_value_t *out=NULL;
   bool is_valid = validate_schema(&parent, root,&out);
   TEST_ASSERT_TRUE(is_valid);
   decode(out,NULL);
@@ -53,13 +53,13 @@ static void test_decode_integer()
 
 static void test_decode_oid()
 {
-  field_t parent = {0};
+  asn1_type_t parent = {0};
   parent.name = "TestSeq";
   parent.value_type = SEQUENCE;
   parent.pc = CONSTRUCTED;
   parent.required = true;
 
-  field_t id = {0};
+  asn1_type_t id = {0};
   id.name = "oid";
   id.value_type = OBJECT_IDENTIFIER;
   id.pc = PRIMITIVE;
@@ -71,7 +71,7 @@ static void test_decode_oid()
   int len = ARRAY_LEN(buf);
   der_element_t *root = NULL;
   der_decode_status_t parse_result= der_element_decode(buf,len,&root);
-  field_value_t *out=NULL;
+  asn1_value_t *out=NULL;
   bool is_valid = validate_schema(&parent, root,&out);
   print_debug(is_valid,buf,len,root,&parent,out);
   TEST_ASSERT_TRUE(is_valid);
@@ -83,13 +83,13 @@ static void test_decode_oid()
 
 static void test_decode_bit_string()
 {
-  field_t parent = {0};
+  asn1_type_t parent = {0};
   parent.name = "TestSeq";
   parent.value_type = SEQUENCE;
   parent.pc = CONSTRUCTED;
   parent.required = true;
 
-  field_t id = {0};
+  asn1_type_t id = {0};
   id.name = "bitstring";
   id.value_type = BIT_STRING;
   id.pc = PRIMITIVE;
@@ -101,7 +101,7 @@ static void test_decode_bit_string()
   int len = ARRAY_LEN(buf);
   der_element_t *root = NULL;
   der_decode_status_t parse_result= der_element_decode(buf,len,&root);
-  field_value_t *out=NULL;
+  asn1_value_t *out=NULL;
   bool is_valid = validate_schema(&parent, root,&out);
   print_debug(is_valid,buf,len,root,&parent,out);
   TEST_ASSERT_TRUE(is_valid);
@@ -116,13 +116,13 @@ static void test_decode_bit_string()
 
 static void test_decode_octet_string()
 {
-  field_t parent = {0};
+  asn1_type_t parent = {0};
   parent.name = "TestSeq";
   parent.value_type = SEQUENCE;
   parent.pc = CONSTRUCTED;
   parent.required = true;
 
-  field_t id = {0};
+  asn1_type_t id = {0};
   id.name = "octetstring";
   id.value_type = OCTET_STRING;
   id.pc = PRIMITIVE;
@@ -134,7 +134,7 @@ static void test_decode_octet_string()
   int len = ARRAY_LEN(buf);
   der_element_t *root = NULL;
   der_decode_status_t parse_result= der_element_decode(buf,len,&root);
-  field_value_t *out=NULL;
+  asn1_value_t *out=NULL;
   bool is_valid = validate_schema(&parent, root,&out);
   print_debug(is_valid,buf,len,root,&parent,out);
   TEST_ASSERT_TRUE(is_valid);
@@ -147,24 +147,24 @@ static void test_decode_octet_string()
 
 static void test_decode_custom_octet_string()
 {
-  field_t extension ={0};
+  asn1_type_t extension ={0};
   extension.name = "Extension";
   extension.value_type = SEQUENCE;
   extension.pc = CONSTRUCTED;
   extension.required = true;
 
-  field_t extnID ={0};
+  asn1_type_t extnID ={0};
   extnID.name = "extnID";
   extnID.value_type = OBJECT_IDENTIFIER;
   extnID.required = true;
 
-  field_t critical ={0};
+  asn1_type_t critical ={0};
   critical.name = "critical";
   critical.value_type = BOOLEAN;
   critical.required = false;
   critical.has_default = true;
 
-  field_t extnValue ={0};
+  asn1_type_t extnValue ={0};
   extnValue.name = "extnValue";
   extnValue.value_type = OCTET_STRING;
   extnValue.required = true;
@@ -177,7 +177,7 @@ static void test_decode_custom_octet_string()
   int len = ARRAY_LEN(buf);
   der_element_t *root = NULL;
   der_decode_status_t parse_result= der_element_decode(buf,len,&root);
-  field_value_t *out=NULL;
+  asn1_value_t *out=NULL;
   bool is_valid = validate_schema(&extension, root,&out);
   TEST_ASSERT_TRUE(is_valid);
   decoder_t basic_const_decoder={0};
@@ -185,7 +185,7 @@ static void test_decode_custom_octet_string()
   basic_const_decoder.decoder_func=decode_basic_constraints;
   decode(out,&basic_const_decoder);
   print_debug(is_valid,buf,len,root,&extension,out);
-  field_value_t *bc_fv=out->children[2]->children[0];
+  asn1_value_t *bc_fv=out->children[2]->children[0];
   TEST_ASSERT_EQUAL_STRING("BasicConstraints",bc_fv->field->name);
 }
 
