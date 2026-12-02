@@ -36,10 +36,10 @@ ia5_string_t *ia5_string_create(const uint8_t *buf,size_t len)
   return ia5;
 }
 
-void add_field(asn1_type_t *parent, asn1_type_t *child)
+void add_field(asn1_type_definition_t *parent, asn1_type_definition_t *child)
 {
   size_t cnt=parent->count;
-  parent->children=realloc(parent->children,sizeof(asn1_type_t*)*(parent->count+1));
+  parent->children=realloc(parent->children,sizeof(asn1_type_definition_t*)*(parent->count+1));
   parent->children[cnt]=child;
   parent->count+=1;
 }
@@ -47,16 +47,16 @@ void add_field(asn1_type_t *parent, asn1_type_t *child)
 void add_field_value(asn1_value_t *parent, asn1_value_t *child)
 {
   size_t cnt=parent->count;
-  parent->children=realloc(parent->children,sizeof(asn1_type_t*)*(parent->count+1));
+  parent->children=realloc(parent->children,sizeof(asn1_type_definition_t*)*(parent->count+1));
   parent->children[cnt]=child;
   parent->count+=1;
   child->parent=parent;
 }
 
-asn1_value_t* create_field_value(asn1_type_t *f, der_element_t *t)
+asn1_value_t* create_field_value(asn1_type_definition_t *f, der_element_t *t)
 {
   asn1_value_t *child=calloc(1,sizeof(asn1_value_t));
-  if(f->parent && f->parent->value_type==REFERENCE_TYPE)
+  if(f->parent && f->parent->value_type==ASN1_REFERENCE_TYPE)
     child->field=f->parent;
   else
     child->field=f;
@@ -64,10 +64,10 @@ asn1_value_t* create_field_value(asn1_type_t *f, der_element_t *t)
   return child;
 }
 
-asn1_type_t *field_find_child_by_name(asn1_type_t *parent,char *child_name)
+asn1_type_definition_t *field_find_child_by_name(asn1_type_definition_t *parent,char *child_name)
 {
   for(int i=0; i<parent->count; i++){
-    asn1_type_t *child=parent->children[i];
+    asn1_type_definition_t *child=parent->children[i];
     if(strcmp(child->name,child_name)==0)
       return child;
   }
@@ -86,31 +86,31 @@ asn1_value_t *find_child_value(asn1_value_t *parent,char *child_name)
 
 //TODO:while recursively validating and mapping fields, this function is called multiple time
 //but who should call it is inconsistent, private types or constructed types , ownership check
-void create_add_field_value(asn1_value_t *parent, asn1_type_t *f, der_element_t *t)
+void create_add_field_value(asn1_value_t *parent, asn1_type_definition_t *f, der_element_t *t)
 {
-  if(f->value_type!=REFERENCE_TYPE) {
+  if(f->value_type!=ASN1_REFERENCE_TYPE) {
     asn1_value_t *cv=create_field_value(f,t);
     add_field_value(parent,cv);
   }
 }
 
-void print_field(asn1_type_t *field,int indent) 
+void print_field(asn1_type_definition_t *field,int indent) 
 {
   const char *tag_number_str=tag_number_t_toString(field->value_type);
   char type_name[40]={0};
-  if(field->value_type==REFERENCE_TYPE) 
+  if(field->value_type==ASN1_REFERENCE_TYPE) 
     sprintf(type_name,"%s",field->children[0]->name);
   else
     sprintf(type_name,"%s",tag_number_str);
   char str[100]={0};
-  if(field->tag_class==CONTEXT_SPECIFIC && field->encoding_type==EXPLICIT)
+  if(field->encoding_type==EXPLICIT)
     sprintf(str,"[%d] EXPLICIT %s",field->tag_number,type_name);
-  else if(field->tag_class ==CONTEXT_SPECIFIC && field->encoding_type==IMPLICIT)
+  else if(field->encoding_type==IMPLICIT)
     sprintf(str,"[%d] IMPLICIT %s",field->tag_number,type_name);
   else
     sprintf(str,"%s",type_name);
 
-  if(field->element_type==REFERENCE_TYPE){
+  if(field->element_type==ASN1_REFERENCE_TYPE){
     strcat(str," OF");
   }
   if(field->required==false){
@@ -135,20 +135,20 @@ void print_field_value(asn1_value_t *value,int indent)
   //printf("\n\n");
   const char *tag_number_str=tag_number_t_toString(value->field->value_type);
   char type_name[40]={0};
-  if(value->field->value_type==REFERENCE_TYPE) 
+  if(value->field->value_type==ASN1_REFERENCE_TYPE) 
     sprintf(type_name,"%s",value->field->children[0]->name);
   else
     sprintf(type_name,"%s",tag_number_str);
   char str[40]={0};
-  if(value->field->tag_class==CONTEXT_SPECIFIC && value->field->encoding_type==EXPLICIT){
+  if(value->field->encoding_type==EXPLICIT){
     sprintf(str,"[%d] EXPLICIT %s",value->field->tag_number,type_name);
   }
-  else if(value->field->tag_class ==CONTEXT_SPECIFIC && value->field->encoding_type==IMPLICIT)
+  else if(value->field->encoding_type==IMPLICIT)
     sprintf(str,"[%d] IMPLICIT %s",value->field->tag_number,type_name);
   else
     sprintf(str,"%s",type_name);
 
-  if(value->field->element_type==REFERENCE_TYPE){
+  if(value->field->element_type==ASN1_REFERENCE_TYPE){
     strcat(str," OF");
   }
   if(value->field->required==false){
@@ -173,7 +173,7 @@ void print_field_value(asn1_value_t *value,int indent)
       for(int i=0; i<value->tlv->value_len; i++) {
         printf("%02X,",*(value->tlv->value+i));
       }
-    } else if(value->field->value_type!=CHOICE && value->field->pc!=CONSTRUCTED && value->tlv && value->tlv->count>0){
+    } else if(value->field->value_type!=CHOICE && value->field->value_type!=ASN1_SEQUENCE && value->field->value_type!=ASN1_SET && value->tlv && value->tlv->count>0){
       der_element_t *node=value->tlv->children[0];
       for(int i=0; i<node->value_len; i++) {
         printf("%02X,",*(node->value+i));
@@ -220,7 +220,7 @@ void print_field_value(asn1_value_t *value,int indent)
     printf("%*s }\n",indent,"");
   }
 }
-asn1_value_t *set_or_add_field_value(asn1_type_t *field,der_element_t *tlv,asn1_value_t **out)
+asn1_value_t *set_or_add_field_value(asn1_type_definition_t *field,der_element_t *tlv,asn1_value_t **out)
 {
   asn1_value_t *parent_value=create_field_value(field,tlv);
   if(*out==NULL){
@@ -233,15 +233,15 @@ asn1_value_t *set_or_add_field_value(asn1_type_t *field,der_element_t *tlv,asn1_
 }
 
 //TODO:handle primitive type mapping, example standalone integer,string etc.
-bool validate_schema(asn1_type_t *field,der_element_t *tlv,asn1_value_t **out)
+bool validate_schema(asn1_type_definition_t *field,der_element_t *tlv,asn1_value_t **out)
 {
   if(field->required && tlv==NULL)
     return false;
   else if(field->required==false && tlv==NULL)
     return true;
 
-  if(field->value_type==REFERENCE_TYPE){
-    asn1_type_t *f=field->children[0];
+  if(field->value_type==ASN1_REFERENCE_TYPE){
+    asn1_type_definition_t *f=field->children[0];
     //TODO:this is a workaround, find a propery model 
     if(field->encoding_type!=NONE) {
       f->parent=field;
@@ -249,17 +249,17 @@ bool validate_schema(asn1_type_t *field,der_element_t *tlv,asn1_value_t **out)
       f->tag_number=field->tag_number;
     }
     return validate_schema(f,tlv,out);
-  }else if(field->value_type==CHOICE){
+  }else if(field->value_type==ASN1_CHOICE){
     asn1_value_t *parent_value=set_or_add_field_value(field,tlv,out);
     for (int i=0; i<field->count; i++) {
-      asn1_type_t *option_field=field->children[i];
+      asn1_type_definition_t *option_field=field->children[i];
       if (validate_schema(option_field,tlv,&parent_value)) {
         create_add_field_value(parent_value,option_field,tlv);
         return true;
       }
     }
     return false;
-  }else if(field->value_type==ANY){
+  }else if(field->value_type==ASN1_ANY){
     //TODO:duplicated implicit and explicit checks are everywhere
     if(field->encoding_type==IMPLICIT || field->encoding_type==EXPLICIT) {
       if(field->tag_number!=tlv->tag.number)
@@ -267,7 +267,7 @@ bool validate_schema(asn1_type_t *field,der_element_t *tlv,asn1_value_t **out)
     }
   }else {
     tag_t t=tlv->tag;
-    if(field->pc==PRIMITIVE){
+    if(field->value_type!=ASN1_SEQUENCE && field->value_type!=ASN1_SET){
       if(field->encoding_type==EXPLICIT) {
 
         if(tlv->count<=0) 
@@ -276,8 +276,6 @@ bool validate_schema(asn1_type_t *field,der_element_t *tlv,asn1_value_t **out)
         if(child->tag.number!=field->value_type)
           return false;
         if(field->tag_number!=t.number)
-          return false;
-        if (field->tag_class!=t.class)
           return false;
 
       }else if(field->encoding_type==IMPLICIT) {
@@ -288,12 +286,8 @@ bool validate_schema(asn1_type_t *field,der_element_t *tlv,asn1_value_t **out)
       }else {
         if(field->value_type!=t.number)
           return false;
-        if (field->tag_class!=t.class)
-          return false;
-        if (t.type!=PRIMITIVE)
-          return false;
       }
-    }else if(field->pc==CONSTRUCTED) {
+    }else if(field->value_type==ASN1_SEQUENCE || field->value_type==ASN1_SET) {
       //validate outer tag of constructed types
       if (field->encoding_type==IMPLICIT){
         if(field->tag_number!=t.number)
@@ -309,14 +303,14 @@ bool validate_schema(asn1_type_t *field,der_element_t *tlv,asn1_value_t **out)
           return false;
       }
       asn1_value_t *parent_value=set_or_add_field_value(field,tlv,out);
-      if(field->value_type==SEQUENCE) {
+      if(field->value_type==ASN1_SEQUENCE) {
         //SEQUENCE OF
         if(field->element_type!=0){
           if(tlv->count<=0)
             return false;
           if(field->value_type!=tlv->tag.number)
             return false;
-          asn1_type_t *item_field=field->children[0];
+          asn1_type_definition_t *item_field=field->children[0];
           for (int i=0; i<tlv->count; i++) {
             der_element_t *item=tlv->children[i];
             if (validate_schema(item_field,item,&parent_value)==false){
@@ -331,7 +325,7 @@ bool validate_schema(asn1_type_t *field,der_element_t *tlv,asn1_value_t **out)
         else {
           int tlv_index=0;
           for (int i=0; i<field->count; i++) {
-            asn1_type_t *f=field->children[i];
+            asn1_type_definition_t *f=field->children[i];
             der_element_t* tn=NULL;
             if(tlv->count>0 && tlv_index<tlv->count)
               tn=tlv->children[tlv_index];
@@ -380,7 +374,7 @@ bool validate_schema(asn1_type_t *field,der_element_t *tlv,asn1_value_t **out)
             return false;
           if(field->value_type!=tlv->tag.number)
             return false;
-          asn1_type_t *item_field=field->children[0];
+          asn1_type_definition_t *item_field=field->children[0];
           for (int i=0; i<tlv->count; i++) {
             der_element_t *item=tlv->children[i];
             if (validate_schema(item_field,item,&parent_value)==false)
@@ -402,7 +396,7 @@ bool validate_schema(asn1_type_t *field,der_element_t *tlv,asn1_value_t **out)
   return true;
 }
 
-void print_debug(bool valid, const uint8_t *data,size_t data_len,der_element_t *node,asn1_type_t *field, asn1_value_t *value)
+void print_debug(bool valid, const uint8_t *data,size_t data_len,der_element_t *node,asn1_type_definition_t *field, asn1_value_t *value)
 {
   if(node==NULL)
     return;

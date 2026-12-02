@@ -5,8 +5,6 @@
 #include "bigint.h"
 #include "oid.h"
 
-#define REFERENCE_TYPE 777
-
 typedef enum encoding_type_t {
   NONE,
 	EXPLICIT,
@@ -30,24 +28,41 @@ typedef struct {
   size_t length;
 } ia5_string_t;
 
-typedef struct asn1_type_t {
+typedef enum asn1_type_t {
+  ASN1_BOOLEAN = 1,
+  ASN1_INTEGER = 2,
+  ASN1_BIT_STRING = 3,
+  ASN1_OCTET_STRING = 4,
+  ASN1_NULL_VALUE = 5,
+  ASN1_OBJECT_IDENTIFIER = 6,
+  ASN1_UTF8String = 12,
+  ASN1_SEQUENCE = 16,
+  ASN1_SET = 17,
+  ASN1_PrintableString = 19,
+  ASN1_IA5String = 22,
+  ASN1_UTCTime = 23,
+  ASN1_GeneralizedTime = 24,
+  ASN1_REFERENCE_TYPE = 777,
+  ASN1_ANY = 888,
+  ASN1_CHOICE = 999
+} asn1_type_t;
+
+typedef struct asn1_type_definition_t {
 	char *name;
 	char *reference_type;
-	int value_type;
+	asn1_type_t value_type;
 	int element_type;
 	bool required;
-  struct asn1_type_t *parent;
-	struct asn1_type_t **children;
+  struct asn1_type_definition_t *parent;
+	struct asn1_type_definition_t **children;
 	size_t count;
   encoding_type_t encoding_type;
   bool has_default;
   int tag_number;
-  int tag_class;
-  int pc;
-} asn1_type_t;
+} asn1_type_definition_t;
 
 typedef struct asn1_value_t {
-  asn1_type_t *field;
+  asn1_type_definition_t *field;
   der_element_t *tlv;
   size_t count;
   struct asn1_value_t *parent;
@@ -68,12 +83,12 @@ typedef struct {
   decoder_func_t *decoder_func;
 } decoder_t;
 
-void print_field(asn1_type_t *field,int indent);
+void print_field(asn1_type_definition_t *field,int indent);
 void print_field_value(asn1_value_t *value,int indent);
-void add_field(asn1_type_t *parent, asn1_type_t *child);
-bool validate_schema(asn1_type_t *parent,der_element_t *tlv,asn1_value_t **out);
-asn1_type_t* create_x509_definition();
-void print_debug(bool valid, const uint8_t *data,size_t data_len,der_element_t *node,asn1_type_t *field, asn1_value_t *value);
+void add_field(asn1_type_definition_t *parent, asn1_type_definition_t *child);
+bool validate_schema(asn1_type_definition_t *parent,der_element_t *tlv,asn1_value_t **out);
+asn1_type_definition_t* create_x509_definition();
+void print_debug(bool valid, const uint8_t *data,size_t data_len,der_element_t *node,asn1_type_definition_t *field, asn1_value_t *value);
 void decode(asn1_value_t *value,decoder_t *decoder);
 bit_string_t *bit_string_create(const uint8_t *buf,size_t len);
 char *bit_string_to_str(bit_string_t *bitstring);

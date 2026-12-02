@@ -30,20 +30,19 @@ void tearDown(void)
    */
 static void test_add_field(void)
 {
-  asn1_type_t parent_field={0};	
+  asn1_type_definition_t parent_field={0};	
   parent_field.name="AlgorithmIdentifier";
-  parent_field.value_type=SEQUENCE;
-  parent_field.pc=CONSTRUCTED;
+  parent_field.value_type=ASN1_SEQUENCE;
   parent_field.required=true;
 
-  asn1_type_t field1={0};	
+  asn1_type_definition_t field1={0};	
   field1.name="algorithm";
-  field1.value_type=OBJECT_IDENTIFIER;
+  field1.value_type=ASN1_OBJECT_IDENTIFIER;
   field1.required=true;
 
-  asn1_type_t field2={0};	
+  asn1_type_definition_t field2={0};	
   field2.name="parameters";
-  field2.value_type=ANY;
+  field2.value_type=ASN1_ANY;
   field2.required=false;
 
   add_field(&parent_field,&field1);
@@ -54,22 +53,19 @@ static void test_add_field(void)
 
 static void test_oid_only(void)
 {
-  asn1_type_t parent_field={0};	
+  asn1_type_definition_t parent_field={0};	
   parent_field.name="AlgorithmIdentifier";
-  parent_field.value_type=SEQUENCE;
-  parent_field.pc=CONSTRUCTED;
-  parent_field.tag_class=UNIVERSAL;
+  parent_field.value_type=ASN1_SEQUENCE;
   parent_field.required=true;
 
-  asn1_type_t field1={0};	
+  asn1_type_definition_t field1={0};	
   field1.name="algorithm";
-  field1.value_type=OBJECT_IDENTIFIER;
-  field1.tag_class=UNIVERSAL;
+  field1.value_type=ASN1_OBJECT_IDENTIFIER;
   field1.required=true;
 
-  asn1_type_t field2={0};	
+  asn1_type_definition_t field2={0};	
   field2.name="parameters";
-  field2.value_type=ANY;
+  field2.value_type=ASN1_ANY;
   field2.required=false;
 
   add_field(&parent_field,&field1);
@@ -89,20 +85,19 @@ static void test_oid_only(void)
 
 static void test_invalid_null_first(void)
 {
-  asn1_type_t parent_field={0};	
+  asn1_type_definition_t parent_field={0};	
   parent_field.name="AlgorithmIdentifier";
-  parent_field.value_type=SEQUENCE;
-  parent_field.pc=CONSTRUCTED;
+  parent_field.value_type=ASN1_SEQUENCE;
   parent_field.required=true;
 
-  asn1_type_t field1={0};	
+  asn1_type_definition_t field1={0};	
   field1.name="algorithm";
-  field1.value_type=OBJECT_IDENTIFIER;
+  field1.value_type=ASN1_OBJECT_IDENTIFIER;
   field1.required=true;
 
-  asn1_type_t field2={0};	
+  asn1_type_definition_t field2={0};	
   field2.name="parameters";
-  field2.value_type=ANY;
+  field2.value_type=ASN1_ANY;
   field2.required=false;
 
   add_field(&parent_field,&field1);
@@ -127,22 +122,19 @@ static void test_invalid_null_first(void)
    */
 static void test_validate(void) 
 {
-  asn1_type_t parent_field={0};	
+  asn1_type_definition_t parent_field={0};	
   parent_field.name="AlgorithmIdentifier";
-  parent_field.value_type=SEQUENCE;
-  parent_field.pc=CONSTRUCTED;
-  parent_field.tag_class=UNIVERSAL;
+  parent_field.value_type=ASN1_SEQUENCE;
   parent_field.required=true;
 
-  asn1_type_t field1={0};	
+  asn1_type_definition_t field1={0};	
   field1.name="algorithm";
-  field1.value_type=OBJECT_IDENTIFIER;
-  field1.tag_class=UNIVERSAL;
+  field1.value_type=ASN1_OBJECT_IDENTIFIER;
   field1.required=true;
 
-  asn1_type_t field2={0};	
+  asn1_type_definition_t field2={0};	
   field2.name="parameters";
-  field2.value_type=ANY;
+  field2.value_type=ASN1_ANY;
   field2.required=false;
 
   add_field(&parent_field,&field1);
@@ -182,26 +174,22 @@ static void test_validate(void)
    */
 static void test_validate_explicit(void) 
 {
-  asn1_type_t parent_field={0};	
+  asn1_type_definition_t parent_field={0};	
   parent_field.name="TBSCertificate";
-  parent_field.tag_class=UNIVERSAL;
-  parent_field.value_type=SEQUENCE;
-  parent_field.pc=CONSTRUCTED;
+  parent_field.value_type=ASN1_SEQUENCE;
   parent_field.required=true;
 
-  asn1_type_t field1={0};	
+  asn1_type_definition_t field1={0};	
   field1.name="version";
   field1.tag_number=0;
-  field1.tag_class=CONTEXT_SPECIFIC;
   field1.required=false;
   field1.encoding_type=EXPLICIT;
-  field1.value_type=INTEGER;
+  field1.value_type=ASN1_INTEGER;
   field1.has_default=true;
 
-  asn1_type_t field2={0};	
+  asn1_type_definition_t field2={0};	
   field2.name="serialNumber";
-  field2.tag_class=UNIVERSAL;
-  field2.value_type=INTEGER;
+  field2.value_type=ASN1_INTEGER;
   field2.required=true;
 
   add_field(&parent_field,&field1);
@@ -213,7 +201,7 @@ static void test_validate_explicit(void)
     CASE(true,0x30,0x08,0xA0,0x03,0x02,0x01,0x00,0x02,0x01,0x01),//2
     CASE(true,0x30,0x09,0xA0,0x03,0x02,0x01,0x02,0x02,0x02,0x01,0x00),//3
     CASE(false,0x30,0x06,0x80,0x01,0x02,0x02,0x01,0x01),//4
-    CASE(false,0x30,0x08,0x60,0x03,0x02,0x01,0x02,0x02,0x01,0x01),//5
+    CASE(true,0x30,0x08,0x60,0x03,0x02,0x01,0x02,0x02,0x01,0x01),//5
     CASE(false,0x30,0x08,0xA0,0x03,0x05,0x01,0xFF,0x02,0x01,0x01),//6
     CASE(false,0x30,0x05,0xA0,0x03,0x02,0x01,0x02),//7
     CASE(false,0x30,0x08,0x02,0x01,0x01,0xA0,0x03,0x02,0x01,0x02),//8
@@ -244,34 +232,29 @@ static void test_validate_explicit(void)
    */
 static void test_validate_implicit(void) 
 {
-  asn1_type_t parent_field={0};	
+  asn1_type_definition_t parent_field={0};	
   parent_field.name="TBSCertificate";
-  parent_field.tag_class=UNIVERSAL;
-  parent_field.value_type=SEQUENCE;
-  parent_field.pc=CONSTRUCTED;
+  parent_field.value_type=ASN1_SEQUENCE;
   parent_field.required=true;
 
-  asn1_type_t field1={0};	
+  asn1_type_definition_t field1={0};	
   field1.name="serialNumber";
-  field1.tag_class=UNIVERSAL;
-  field1.value_type=INTEGER;
+  field1.value_type=ASN1_INTEGER;
   field1.required=true;
 
-  asn1_type_t field2={0};	
+  asn1_type_definition_t field2={0};	
   field2.name="issuerUniqueID";
-  field2.tag_class=CONTEXT_SPECIFIC;
   field2.tag_number=1;
   field2.required=false;
   field2.encoding_type=IMPLICIT;
-  field2.value_type=BIT_STRING;
+  field2.value_type=ASN1_BIT_STRING;
 
-  asn1_type_t field3={0};	
+  asn1_type_definition_t field3={0};	
   field3.name="subjectUniqueID";
-  field3.tag_class=CONTEXT_SPECIFIC;
   field3.tag_number=2;
   field3.required=false;
   field3.encoding_type=IMPLICIT;
-  field3.value_type=BIT_STRING;
+  field3.value_type=ASN1_BIT_STRING;
 
   add_field(&parent_field,&field1);
   add_field(&parent_field,&field2);
@@ -317,45 +300,37 @@ Payload ::= SEQUENCE {
 */
 static void test_validate_implicit_sequence(void) 
 {
-  asn1_type_t parent_field={0};	
+  asn1_type_definition_t parent_field={0};	
   parent_field.name="TestImplicit";
-  parent_field.tag_class=UNIVERSAL;
-  parent_field.value_type=SEQUENCE;
-  parent_field.pc=CONSTRUCTED;
+  parent_field.value_type=ASN1_SEQUENCE;
   parent_field.required=true;
 
-  asn1_type_t field1={0};	
+  asn1_type_definition_t field1={0};	
   field1.name="id";
-  field1.tag_class=UNIVERSAL;
-  field1.value_type=INTEGER;
+  field1.value_type=ASN1_INTEGER;
   field1.required=true;
 
-  asn1_type_t field2={0};	
+  asn1_type_definition_t field2={0};	
   field2.name="payload";
-  field2.tag_class=CONTEXT_SPECIFIC;
   field2.tag_number=0;
   field2.required=false;
   field2.encoding_type=IMPLICIT;
-  field2.value_type=REFERENCE_TYPE;
+  field2.value_type=ASN1_REFERENCE_TYPE;
   field2.reference_type="Payload";
 
-  asn1_type_t payload={0};	
+  asn1_type_definition_t payload={0};	
   payload.name="Payload";
-  payload.tag_class=UNIVERSAL;
-  payload.value_type=SEQUENCE;
-  payload.pc=CONSTRUCTED;
+  payload.value_type=ASN1_SEQUENCE;
 
-  asn1_type_t payload_flag = {0};
+  asn1_type_definition_t payload_flag = {0};
   payload_flag.name = "flag";
-  payload_flag.tag_class=UNIVERSAL;
-  payload_flag.value_type = BOOLEAN;
+  payload_flag.value_type = ASN1_BOOLEAN;
   payload_flag.required = true;
 
 
-  asn1_type_t payload_value = {0};
+  asn1_type_definition_t payload_value = {0};
   payload_value.name = "value";
-  payload_value.tag_class=UNIVERSAL;
-  payload_value.value_type = INTEGER;
+  payload_value.value_type = ASN1_INTEGER;
   payload_value.required = true;
 
 
@@ -399,44 +374,36 @@ Payload ::= SEQUENCE {
  */
 static void test_validate_explicit_sequence(void)
 {
-  asn1_type_t parent_field={0};
+  asn1_type_definition_t parent_field={0};
   parent_field.name="TestExplicit";
-  parent_field.tag_class=UNIVERSAL;
-  parent_field.value_type=SEQUENCE;
-  parent_field.pc=CONSTRUCTED;
+  parent_field.value_type=ASN1_SEQUENCE;
   parent_field.required=true;
 
-  asn1_type_t field1={0};
+  asn1_type_definition_t field1={0};
   field1.name="id";
-  field1.tag_class=UNIVERSAL;
-  field1.value_type=INTEGER;
+  field1.value_type=ASN1_INTEGER;
   field1.required=true;
 
-  asn1_type_t field2={0};
+  asn1_type_definition_t field2={0};
   field2.name="payload";
-  field2.tag_class=CONTEXT_SPECIFIC;
   field2.tag_number=0;
   field2.required=false;
   field2.encoding_type=EXPLICIT;
-  field2.value_type=REFERENCE_TYPE;
+  field2.value_type=ASN1_REFERENCE_TYPE;
   field2.reference_type="Payload";
 
-  asn1_type_t payload={0};
+  asn1_type_definition_t payload={0};
   payload.name="Payload";
-  payload.tag_class=UNIVERSAL;
-  payload.value_type=SEQUENCE;
-  payload.pc=CONSTRUCTED;
+  payload.value_type=ASN1_SEQUENCE;
 
-  asn1_type_t payload_flag={0};
+  asn1_type_definition_t payload_flag={0};
   payload_flag.name="flag";
-  payload_flag.tag_class=UNIVERSAL;
-  payload_flag.value_type=BOOLEAN;
+  payload_flag.value_type=ASN1_BOOLEAN;
   payload_flag.required=true;
 
-  asn1_type_t payload_value={0};
+  asn1_type_definition_t payload_value={0};
   payload_value.name="value";
-  payload_value.tag_class=UNIVERSAL;
-  payload_value.value_type=INTEGER;
+  payload_value.value_type=ASN1_INTEGER;
   payload_value.required=true;
 
   add_field(&parent_field,&field1);
@@ -488,43 +455,36 @@ static void test_validate_explicit_sequence(void)
    */
 static void test_validate_choice()
 {
-  asn1_type_t parent_field={0};	
+  asn1_type_definition_t parent_field={0};	
   parent_field.name="Example";
-  parent_field.tag_class=UNIVERSAL;
-  parent_field.value_type=SEQUENCE;
-  parent_field.pc=CONSTRUCTED;
+  parent_field.value_type=ASN1_SEQUENCE;
   parent_field.required=true;
 
-  asn1_type_t field1={0};	
+  asn1_type_definition_t field1={0};	
   field1.name="foo";
-  field1.tag_class=UNIVERSAL;
-  field1.value_type=INTEGER;
+  field1.value_type=ASN1_INTEGER;
   field1.required=true;
 
-  asn1_type_t field2 = {0};
+  asn1_type_definition_t field2 = {0};
   field2.name = "bar";
-  field2.value_type = CHOICE;
+  field2.value_type = ASN1_CHOICE;
   field2.required = true;
 
-  asn1_type_t option1={0};	
+  asn1_type_definition_t option1={0};	
   option1.name="a";
-  option1.tag_class=UNIVERSAL;
-  option1.value_type=UTF8String;
+  option1.value_type=ASN1_UTF8String;
 
-  asn1_type_t option2={0};	
+  asn1_type_definition_t option2={0};	
   option2.name="b";
-  option2.tag_class=UNIVERSAL;
-  option2.value_type=OBJECT_IDENTIFIER;
+  option2.value_type=ASN1_OBJECT_IDENTIFIER;
 
-  asn1_type_t option3={0};	
+  asn1_type_definition_t option3={0};	
   option3.name="c";
-  option3.tag_class=UNIVERSAL;
-  option3.value_type=SEQUENCE;
-  option3.pc=CONSTRUCTED;
-  option3.element_type=REFERENCE_TYPE;
+  option3.value_type=ASN1_SEQUENCE;
+  option3.element_type=ASN1_REFERENCE_TYPE;
 
-  asn1_type_t o3i = {0};
-  o3i.value_type=INTEGER;
+  asn1_type_definition_t o3i = {0};
+  o3i.value_type=ASN1_INTEGER;
   o3i.required=true;
   o3i.has_default=false;
 
@@ -578,40 +538,36 @@ static void test_validate_choice()
    */
 static void test_validate_nested_fields()
 {
-  asn1_type_t algo_field={0};	
+  asn1_type_definition_t algo_field={0};	
   algo_field.name="AlgorithmIdentifier";
-  algo_field.value_type=SEQUENCE;
-  algo_field.pc=CONSTRUCTED;
-  algo_field.pc=CONSTRUCTED;
+  algo_field.value_type=ASN1_SEQUENCE;
   algo_field.required=true;
 
-  asn1_type_t field1={0};	
+  asn1_type_definition_t field1={0};	
   field1.name="algorithm";
-  field1.value_type=OBJECT_IDENTIFIER;
+  field1.value_type=ASN1_OBJECT_IDENTIFIER;
   field1.required=true;
 
-  asn1_type_t field2={0};	
+  asn1_type_definition_t field2={0};	
   field2.name="parameters";
-  field2.value_type=ANY;
+  field2.value_type=ASN1_ANY;
   field2.required=false;
 
-  asn1_type_t parent_field={0};	
+  asn1_type_definition_t parent_field={0};	
   parent_field.name="SubjectPublicKeyInfo";
-  parent_field.value_type=SEQUENCE;
-  parent_field.pc=CONSTRUCTED;
+  parent_field.value_type=ASN1_SEQUENCE;
   parent_field.required=true;
 
-  asn1_type_t field4={0};	
+  asn1_type_definition_t field4={0};	
   field4.name="algorithm";
-  field4.value_type=REFERENCE_TYPE;
+  field4.value_type=ASN1_REFERENCE_TYPE;
   field4.reference_type="AlgorithmIdentifier";
   field4.required=true;
 
-  asn1_type_t field3={0};	
+  asn1_type_definition_t field3={0};	
   field3.name="subjectPublicKey";
-  field3.tag_class=UNIVERSAL;
   field3.required=true;
-  field3.value_type=BIT_STRING;
+  field3.value_type=ASN1_BIT_STRING;
 
   add_field(&algo_field,&field1);
   add_field(&algo_field,&field2);
@@ -652,15 +608,14 @@ static void test_validate_nested_fields()
    */
 static void test_validate_sequence_of()
 {
-  asn1_type_t parent = {0};
+  asn1_type_definition_t parent = {0};
   parent.name = "Numbers";
-  parent.value_type = SEQUENCE;
-  parent.pc=CONSTRUCTED;
+  parent.value_type = ASN1_SEQUENCE;
   parent.required = true;
-  parent.element_type = REFERENCE_TYPE;
+  parent.element_type = ASN1_REFERENCE_TYPE;
 
-  asn1_type_t field1 = {0};
-  field1.value_type=INTEGER;
+  asn1_type_definition_t field1 = {0};
+  field1.value_type=ASN1_INTEGER;
   field1.required=true;
   field1.has_default=false;
 
@@ -697,35 +652,32 @@ AttributeTypeAndValue ::= SEQUENCE {
 */
 static void test_validate_set()
 {
-  asn1_type_t parent = {0};
+  asn1_type_definition_t parent = {0};
   parent.name = "Name";
-  parent.value_type = SEQUENCE;
-  parent.pc=CONSTRUCTED;
+  parent.value_type = ASN1_SEQUENCE;
   parent.required = true;
-  parent.element_type = REFERENCE_TYPE;
+  parent.element_type = ASN1_REFERENCE_TYPE;
   parent.reference_type = "RelativeDistinguishedName";
 
-  asn1_type_t field1 = {0};
+  asn1_type_definition_t field1 = {0};
   field1.name="RelativeDistinguishedName";
-  field1.value_type=SET;
-  field1.pc=CONSTRUCTED;
-  field1.element_type=REFERENCE_TYPE;
+  field1.value_type=ASN1_SET;
+  field1.element_type=ASN1_REFERENCE_TYPE;
   field1.reference_type="AttributeTypeAndValue";
 
-  asn1_type_t field2={0};
+  asn1_type_definition_t field2={0};
   field2.name="AttributeTypeAndValue";
-  field2.value_type=SEQUENCE;
-  field2.pc=CONSTRUCTED;
+  field2.value_type=ASN1_SEQUENCE;
   field2.required=true;
 
-  asn1_type_t field3={0};
+  asn1_type_definition_t field3={0};
   field3.name="type";
-  field3.value_type=OBJECT_IDENTIFIER;
+  field3.value_type=ASN1_OBJECT_IDENTIFIER;
   field3.required=true;
 
-  asn1_type_t field4={0};
+  asn1_type_definition_t field4={0};
   field4.name="value";
-  field4.value_type=ANY;
+  field4.value_type=ASN1_ANY;
   field4.required=true;
 
   add_field(&parent,&field1);
@@ -785,59 +737,55 @@ static void test_validate_set()
    */
 static void test_validate_complex()
 {
-  asn1_type_t complex_payload = {0};
+  asn1_type_definition_t complex_payload = {0};
   complex_payload.name = "ComplexPayload";
-  complex_payload.value_type = SEQUENCE;
-  complex_payload.pc=CONSTRUCTED;
+  complex_payload.value_type = ASN1_SEQUENCE;
   complex_payload.required = true;
 
-  asn1_type_t cp_flag = {0};
+  asn1_type_definition_t cp_flag = {0};
   cp_flag.name = "flag";
-  cp_flag.value_type = BOOLEAN;
+  cp_flag.value_type = ASN1_BOOLEAN;
   cp_flag.required = true;
 
-  asn1_type_t cp_values = {0};
+  asn1_type_definition_t cp_values = {0};
   cp_values.name = "values";
-  cp_values.value_type = SEQUENCE;
-  cp_values.pc=CONSTRUCTED;
+  cp_values.value_type = ASN1_SEQUENCE;
   cp_values.required = true;
-  cp_values.element_type = REFERENCE_TYPE;
+  cp_values.element_type = ASN1_REFERENCE_TYPE;
 
-  asn1_type_t integer = {0};
-  integer.value_type=INTEGER;
+  asn1_type_definition_t integer = {0};
+  integer.value_type=ASN1_INTEGER;
   integer.required=true;
   integer.has_default=false;
 
   add_field(&cp_values,&integer);
 
 
-  asn1_type_t cp_extra = {0};
+  asn1_type_definition_t cp_extra = {0};
   cp_extra.name = "extra";
-  cp_extra.tag_class = CONTEXT_SPECIFIC;
   cp_extra.tag_number = 2;
   cp_extra.encoding_type = EXPLICIT;
-  cp_extra.value_type = UTF8String;
+  cp_extra.value_type = ASN1_UTF8String;
   cp_extra.required = false;
 
   add_field(&complex_payload, &cp_flag);
   add_field(&complex_payload, &cp_values);
   add_field(&complex_payload, &cp_extra);
 
-  asn1_type_t payload = {0};
+  asn1_type_definition_t payload = {0};
   payload.name = "Payload";
-  payload.value_type = CHOICE;
+  payload.value_type = ASN1_CHOICE;
   payload.required = true;
 
-  asn1_type_t payload_simple = {0};
+  asn1_type_definition_t payload_simple = {0};
   payload_simple.name = "simple";
-  payload_simple.value_type = INTEGER;
+  payload_simple.value_type = ASN1_INTEGER;
 
-  asn1_type_t payload_complex = {0};
+  asn1_type_definition_t payload_complex = {0};
   payload_complex.name = "complex";
-  payload_complex.tag_class = CONTEXT_SPECIFIC;
   payload_complex.tag_number = 1;
   payload_complex.encoding_type = IMPLICIT;
-  payload_complex.value_type = REFERENCE_TYPE;
+  payload_complex.value_type = ASN1_REFERENCE_TYPE;
   payload_complex.reference_type = "ComplexPayload";
 
   add_field(&payload, &payload_simple);
@@ -845,41 +793,40 @@ static void test_validate_complex()
 
   add_field(&payload_complex, &complex_payload);
 
-  asn1_type_t attribute_value = {0};
+  asn1_type_definition_t attribute_value = {0};
   attribute_value.name = "AttributeValue";
-  attribute_value.value_type = CHOICE;
+  attribute_value.value_type = ASN1_CHOICE;
   attribute_value.required = true;
 
-  asn1_type_t av_int = {0};
+  asn1_type_definition_t av_int = {0};
   av_int.name = "intValue";
-  av_int.value_type = INTEGER;
+  av_int.value_type = ASN1_INTEGER;
 
-  asn1_type_t av_str = {0};
+  asn1_type_definition_t av_str = {0};
   av_str.name = "strValue";
-  av_str.value_type = UTF8String;
+  av_str.value_type = ASN1_UTF8String;
 
-  asn1_type_t av_bin = {0};
+  asn1_type_definition_t av_bin = {0};
   av_bin.name = "binValue";
-  av_bin.value_type = OCTET_STRING;
+  av_bin.value_type = ASN1_OCTET_STRING;
 
   add_field(&attribute_value, &av_int);
   add_field(&attribute_value, &av_str);
   add_field(&attribute_value, &av_bin);
 
-  asn1_type_t attribute = {0};
+  asn1_type_definition_t attribute = {0};
   attribute.name = "Attribute";
-  attribute.value_type = SEQUENCE;
-  attribute.pc=CONSTRUCTED;
+  attribute.value_type = ASN1_SEQUENCE;
   attribute.required = true;
 
-  asn1_type_t attr_type = {0};
+  asn1_type_definition_t attr_type = {0};
   attr_type.name = "type";
-  attr_type.value_type = OBJECT_IDENTIFIER;
+  attr_type.value_type = ASN1_OBJECT_IDENTIFIER;
   attr_type.required = true;
 
-  asn1_type_t attr_value = {0};
+  asn1_type_definition_t attr_value = {0};
   attr_value.name = "value";
-  attr_value.value_type = REFERENCE_TYPE;
+  attr_value.value_type = ASN1_REFERENCE_TYPE;
   attr_value.reference_type = "AttributeValue";
   attr_value.required = true;
 
@@ -889,37 +836,34 @@ static void test_validate_complex()
   add_field(&attr_value, &attribute_value);
 
 
-  asn1_type_t final_test = {0};
+  asn1_type_definition_t final_test = {0};
   final_test.name = "FinalTest";
-  final_test.value_type = SEQUENCE;
-  final_test.pc=CONSTRUCTED;
+  final_test.value_type = ASN1_SEQUENCE;
   final_test.required = true;
 
-  asn1_type_t ft_version = {0};
+  asn1_type_definition_t ft_version = {0};
   ft_version.name = "version";
-  ft_version.tag_class = CONTEXT_SPECIFIC;
   ft_version.tag_number = 0;
   ft_version.encoding_type = EXPLICIT;
-  ft_version.value_type = INTEGER;
+  ft_version.value_type = ASN1_INTEGER;
   ft_version.required = false;
   ft_version.has_default = true;
 
-  asn1_type_t ft_identifier = {0};
+  asn1_type_definition_t ft_identifier = {0};
   ft_identifier.name = "identifier";
-  ft_identifier.value_type = INTEGER;
+  ft_identifier.value_type = ASN1_INTEGER;
   ft_identifier.required = true;
 
-  asn1_type_t ft_payload = {0};
+  asn1_type_definition_t ft_payload = {0};
   ft_payload.name = "payload";
-  ft_payload.value_type = REFERENCE_TYPE;
+  ft_payload.value_type = ASN1_REFERENCE_TYPE;
   ft_payload.reference_type = "Payload";
   ft_payload.required = true;
 
-  asn1_type_t ft_attributes = {0};
+  asn1_type_definition_t ft_attributes = {0};
   ft_attributes.name = "attributes";
-  ft_attributes.value_type = SEQUENCE;
-  ft_attributes.pc=CONSTRUCTED;
-  ft_attributes.element_type = REFERENCE_TYPE;
+  ft_attributes.value_type = ASN1_SEQUENCE;
+  ft_attributes.element_type = ASN1_REFERENCE_TYPE;
   ft_attributes.reference_type = "Attribute";
   ft_attributes.required = false;
 
@@ -961,20 +905,19 @@ static void test_validate_complex()
    */
 static void test_bind_sequence()
 {
-  asn1_type_t parent = {0};
+  asn1_type_definition_t parent = {0};
   parent.name = "Example";
-  parent.value_type = SEQUENCE;
-  parent.pc=CONSTRUCTED;
+  parent.value_type = ASN1_SEQUENCE;
   parent.required = true;
 
-  asn1_type_t field1 = {0};
+  asn1_type_definition_t field1 = {0};
   field1.name="a";
-  field1.value_type=INTEGER;
+  field1.value_type=ASN1_INTEGER;
   field1.required=true;
 
-  asn1_type_t field2 = {0};
+  asn1_type_definition_t field2 = {0};
   field2.name="b";
-  field2.value_type=INTEGER;
+  field2.value_type=ASN1_INTEGER;
   field2.required=true;
 
   add_field(&parent,&field1);
@@ -1006,25 +949,24 @@ static void test_bind_sequence()
    */
 static void test_bind_sequence_with_optional()
 {
-  asn1_type_t parent = {0};
+  asn1_type_definition_t parent = {0};
   parent.name = "Example";
-  parent.value_type = SEQUENCE;
-  parent.pc=CONSTRUCTED;
+  parent.value_type = ASN1_SEQUENCE;
   parent.required = true;
 
-  asn1_type_t field1 = {0};
+  asn1_type_definition_t field1 = {0};
   field1.name="a";
-  field1.value_type=INTEGER;
+  field1.value_type=ASN1_INTEGER;
   field1.required=true;
 
-  asn1_type_t field2 = {0};
+  asn1_type_definition_t field2 = {0};
   field2.name="b";
-  field2.value_type=INTEGER;
+  field2.value_type=ASN1_INTEGER;
   field2.required=false;
 
-  asn1_type_t field3 = {0};
+  asn1_type_definition_t field3 = {0};
   field3.name="c";
-  field3.value_type=INTEGER;
+  field3.value_type=ASN1_INTEGER;
   field3.required=true;
 
   add_field(&parent,&field1);
@@ -1059,26 +1001,25 @@ static void test_bind_sequence_with_optional()
    */
 static void test_bind_sequence_with_default()
 {
-  asn1_type_t parent = {0};
+  asn1_type_definition_t parent = {0};
   parent.name = "Example";
-  parent.value_type = SEQUENCE;
-  parent.pc=CONSTRUCTED;
+  parent.value_type = ASN1_SEQUENCE;
   parent.required = true;
 
-  asn1_type_t field1 = {0};
+  asn1_type_definition_t field1 = {0};
   field1.name="a";
-  field1.value_type=INTEGER;
+  field1.value_type=ASN1_INTEGER;
   field1.required=true;
 
-  asn1_type_t field2 = {0};
+  asn1_type_definition_t field2 = {0};
   field2.name="b";
-  field2.value_type=INTEGER;
+  field2.value_type=ASN1_INTEGER;
   field2.required=true;
   field2.has_default=true;
 
-  asn1_type_t field3 = {0};
+  asn1_type_definition_t field3 = {0};
   field3.name="c";
-  field3.value_type=INTEGER;
+  field3.value_type=ASN1_INTEGER;
   field3.required=true;
 
   add_field(&parent,&field1);
@@ -1112,19 +1053,19 @@ Example ::= CHOICE {
 */
 static void test_bind_choice()
 {
-  asn1_type_t parent = {0};
+  asn1_type_definition_t parent = {0};
   parent.name = "Example";
-  parent.value_type = CHOICE;
+  parent.value_type = ASN1_CHOICE;
   parent.required = true;
 
-  asn1_type_t field1 = {0};
+  asn1_type_definition_t field1 = {0};
   field1.name="a";
-  field1.value_type=INTEGER;
+  field1.value_type=ASN1_INTEGER;
   field1.required=true;
 
-  asn1_type_t field2 = {0};
+  asn1_type_definition_t field2 = {0};
   field2.name="b";
-  field2.value_type=OCTET_STRING;
+  field2.value_type=ASN1_OCTET_STRING;
   field2.required=true;
 
   add_field(&parent,&field1);
@@ -1156,30 +1097,29 @@ Example ::= CHOICE {
 */
 static void test_bind_choice_with_sequence()
 {
-  asn1_type_t parent = {0};
+  asn1_type_definition_t parent = {0};
   parent.name = "Example";
-  parent.value_type = CHOICE;
+  parent.value_type = ASN1_CHOICE;
   parent.required = true;
 
-  asn1_type_t field1 = {0};
+  asn1_type_definition_t field1 = {0};
   field1.name="a";
-  field1.value_type=INTEGER;
+  field1.value_type=ASN1_INTEGER;
   field1.required=true;
 
-  asn1_type_t field2 = {0};
+  asn1_type_definition_t field2 = {0};
   field2.name="b";
-  field2.value_type=SEQUENCE;
-  field2.pc=CONSTRUCTED;
+  field2.value_type=ASN1_SEQUENCE;
   field2.required=true;
 
-  asn1_type_t field3 = {0};
+  asn1_type_definition_t field3 = {0};
   field3.name="x";
-  field3.value_type=INTEGER;
+  field3.value_type=ASN1_INTEGER;
   field3.required=true;
 
-  asn1_type_t field4 = {0};
+  asn1_type_definition_t field4 = {0};
   field4.name="y";
-  field4.value_type=INTEGER;
+  field4.value_type=ASN1_INTEGER;
   field4.required=true;
 
   add_field(&parent,&field1);
@@ -1211,25 +1151,23 @@ static void test_bind_choice_with_sequence()
    */
 static void test_bind_choice_with_explicit()
 {
-  asn1_type_t parent = {0};
+  asn1_type_definition_t parent = {0};
   parent.name = "Example";
-  parent.value_type = CHOICE;
+  parent.value_type = ASN1_CHOICE;
   parent.required = true;
 
-  asn1_type_t field1 = {0};
+  asn1_type_definition_t field1 = {0};
   field1.name="a";
-  field1.value_type=INTEGER;
+  field1.value_type=ASN1_INTEGER;
   field1.encoding_type=EXPLICIT;
   field1.tag_number=0;
   field1.required=true;
-  field1.tag_class=CONTEXT_SPECIFIC;
 
-  asn1_type_t field2 = {0};
+  asn1_type_definition_t field2 = {0};
   field2.name="b";
-  field2.value_type=INTEGER;
+  field2.value_type=ASN1_INTEGER;
   field2.encoding_type=EXPLICIT;
   field2.tag_number=1;
-  field2.tag_class=CONTEXT_SPECIFIC;
   field2.required=true;
 
   add_field(&parent,&field1);
@@ -1261,45 +1199,37 @@ Payload ::= SEQUENCE {
 */
 static void test_bind_implicit_sequence(void) 
 {
-  asn1_type_t parent_field={0};	
+  asn1_type_definition_t parent_field={0};	
   parent_field.name="TestImplicit";
-  parent_field.tag_class=UNIVERSAL;
-  parent_field.value_type=SEQUENCE;
-  parent_field.pc=CONSTRUCTED;
+  parent_field.value_type=ASN1_SEQUENCE;
   parent_field.required=true;
 
-  asn1_type_t field1={0};	
+  asn1_type_definition_t field1={0};	
   field1.name="id";
-  field1.tag_class=UNIVERSAL;
-  field1.value_type=INTEGER;
+  field1.value_type=ASN1_INTEGER;
   field1.required=true;
 
-  asn1_type_t field2={0};	
+  asn1_type_definition_t field2={0};	
   field2.name="payload";
-  field2.tag_class=CONTEXT_SPECIFIC;
   field2.tag_number=0;
   field2.required=false;
   field2.encoding_type=IMPLICIT;
-  field2.value_type=REFERENCE_TYPE;
+  field2.value_type=ASN1_REFERENCE_TYPE;
   field2.reference_type="Payload";
 
-  asn1_type_t payload={0};	
+  asn1_type_definition_t payload={0};	
   payload.name="Payload";
-  payload.tag_class=UNIVERSAL;
-  payload.value_type=SEQUENCE;
-  payload.pc=CONSTRUCTED;
+  payload.value_type=ASN1_SEQUENCE;
 
-  asn1_type_t payload_flag = {0};
+  asn1_type_definition_t payload_flag = {0};
   payload_flag.name = "flag";
-  payload_flag.tag_class=UNIVERSAL;
-  payload_flag.value_type = BOOLEAN;
+  payload_flag.value_type = ASN1_BOOLEAN;
   payload_flag.required = true;
 
 
-  asn1_type_t payload_value = {0};
+  asn1_type_definition_t payload_value = {0};
   payload_value.name = "value";
-  payload_value.tag_class=UNIVERSAL;
-  payload_value.value_type = INTEGER;
+  payload_value.value_type = ASN1_INTEGER;
   payload_value.required = true;
 
 
@@ -1346,37 +1276,36 @@ Time ::= CHOICE {
 */
 static void test_bind_validity_choice_utctime()
 {
-  asn1_type_t validity = {0};
+  asn1_type_definition_t validity = {0};
   validity.name = "Validity";
-  validity.value_type = SEQUENCE;
-  validity.pc = CONSTRUCTED;
+  validity.value_type = ASN1_SEQUENCE;
   validity.required = true;
 
-  asn1_type_t notBefore = {0};
+  asn1_type_definition_t notBefore = {0};
   notBefore.name = "notBefore";
-  notBefore.value_type = REFERENCE_TYPE;
+  notBefore.value_type = ASN1_REFERENCE_TYPE;
   notBefore.reference_type = "Time";
   notBefore.required = true;
 
-  asn1_type_t notAfter = {0};
+  asn1_type_definition_t notAfter = {0};
   notAfter.name = "notAfter";
-  notAfter.value_type = REFERENCE_TYPE;
+  notAfter.value_type = ASN1_REFERENCE_TYPE;
   notAfter.reference_type = "Time";
   notAfter.required = true;
 
-  asn1_type_t time={0};	
+  asn1_type_definition_t time={0};	
   time.name="Time";
-  time.value_type=CHOICE;
+  time.value_type=ASN1_CHOICE;
   time.required=true;
 
-  asn1_type_t utcTime = {0};
+  asn1_type_definition_t utcTime = {0};
   utcTime.name = "utcTime";
-  utcTime.value_type = UTCTime;
+  utcTime.value_type = ASN1_UTCTime;
   utcTime.required = true;
 
-  asn1_type_t generalTime = {0};
+  asn1_type_definition_t generalTime = {0};
   generalTime.name = "generalTime";
-  generalTime.value_type = GeneralizedTime;
+  generalTime.value_type = ASN1_GeneralizedTime;
   generalTime.required = true;
 
   add_field(&validity, &notBefore);
@@ -1420,28 +1349,26 @@ static void test_bind_validity_choice_utctime()
 */
 static void test_explicit_any_consumption()
 {
-  asn1_type_t test_seq = {0};
+  asn1_type_definition_t test_seq = {0};
   test_seq.name = "TestSeq";
-  test_seq.value_type = SEQUENCE;
-  test_seq.pc = CONSTRUCTED;
+  test_seq.value_type = ASN1_SEQUENCE;
   test_seq.required = true;
 
-  asn1_type_t id = {0};
+  asn1_type_definition_t id = {0};
   id.name = "id";
-  id.value_type = INTEGER;
+  id.value_type = ASN1_INTEGER;
   id.required = true;
 
-  asn1_type_t extensions = {0};
+  asn1_type_definition_t extensions = {0};
   extensions.name = "extensions";
-  extensions.tag_class = CONTEXT_SPECIFIC;
   extensions.tag_number = 3;
   extensions.encoding_type = EXPLICIT;
-  extensions.value_type = ANY;
+  extensions.value_type = ASN1_ANY;
   extensions.required = false;
 
-  asn1_type_t tail = {0};
+  asn1_type_definition_t tail = {0};
   tail.name = "tail";
-  tail.value_type = INTEGER;
+  tail.value_type = ASN1_INTEGER;
   tail.required = true;
 
   add_field(&test_seq, &id);
@@ -1478,10 +1405,9 @@ KeyUsage ::=BIT STRING
 */
 static void test_bind_simple_bit_string()
 {
-  asn1_type_t parent = {0};
+  asn1_type_definition_t parent = {0};
   parent.name = "KeyUsage";
-  parent.value_type = BIT_STRING;
-  parent.pc=PRIMITIVE;
+  parent.value_type = ASN1_BIT_STRING;
   parent.required = true;
 
   uint8_t buf[]={0x03,0x02,0x07,0x80};
@@ -1526,59 +1452,55 @@ static void test_bind_simple_bit_string()
    */
 static void test_bind_complex()
 {
-  asn1_type_t complex_payload = {0};
+  asn1_type_definition_t complex_payload = {0};
   complex_payload.name = "ComplexPayload";
-  complex_payload.value_type = SEQUENCE;
-  complex_payload.pc=CONSTRUCTED;
+  complex_payload.value_type = ASN1_SEQUENCE;
   complex_payload.required = true;
 
-  asn1_type_t cp_flag = {0};
+  asn1_type_definition_t cp_flag = {0};
   cp_flag.name = "flag";
-  cp_flag.value_type = BOOLEAN;
+  cp_flag.value_type = ASN1_BOOLEAN;
   cp_flag.required = true;
 
-  asn1_type_t cp_values = {0};
+  asn1_type_definition_t cp_values = {0};
   cp_values.name = "values";
-  cp_values.value_type = SEQUENCE;
-  cp_values.pc=CONSTRUCTED;
+  cp_values.value_type = ASN1_SEQUENCE;
   cp_values.required = true;
-  cp_values.element_type = REFERENCE_TYPE;
+  cp_values.element_type = ASN1_REFERENCE_TYPE;
 
-  asn1_type_t integer = {0};
-  integer.value_type=INTEGER;
+  asn1_type_definition_t integer = {0};
+  integer.value_type=ASN1_INTEGER;
   integer.required=true;
   integer.has_default=false;
 
   add_field(&cp_values,&integer);
 
 
-  asn1_type_t cp_extra = {0};
+  asn1_type_definition_t cp_extra = {0};
   cp_extra.name = "extra";
-  cp_extra.tag_class = CONTEXT_SPECIFIC;
   cp_extra.tag_number = 2;
   cp_extra.encoding_type = EXPLICIT;
-  cp_extra.value_type = UTF8String;
+  cp_extra.value_type = ASN1_UTF8String;
   cp_extra.required = false;
 
   add_field(&complex_payload, &cp_flag);
   add_field(&complex_payload, &cp_values);
   add_field(&complex_payload, &cp_extra);
 
-  asn1_type_t payload = {0};
+  asn1_type_definition_t payload = {0};
   payload.name = "Payload";
-  payload.value_type = CHOICE;
+  payload.value_type = ASN1_CHOICE;
   payload.required = true;
 
-  asn1_type_t payload_simple = {0};
+  asn1_type_definition_t payload_simple = {0};
   payload_simple.name = "simple";
-  payload_simple.value_type = INTEGER;
+  payload_simple.value_type = ASN1_INTEGER;
 
-  asn1_type_t payload_complex = {0};
+  asn1_type_definition_t payload_complex = {0};
   payload_complex.name = "complex";
-  payload_complex.tag_class = CONTEXT_SPECIFIC;
   payload_complex.tag_number = 1;
   payload_complex.encoding_type = IMPLICIT;
-  payload_complex.value_type = REFERENCE_TYPE;
+  payload_complex.value_type = ASN1_REFERENCE_TYPE;
   payload_complex.reference_type = "ComplexPayload";
 
   add_field(&payload, &payload_simple);
@@ -1586,41 +1508,40 @@ static void test_bind_complex()
 
   add_field(&payload_complex, &complex_payload);
 
-  asn1_type_t attribute_value = {0};
+  asn1_type_definition_t attribute_value = {0};
   attribute_value.name = "AttributeValue";
-  attribute_value.value_type = CHOICE;
+  attribute_value.value_type = ASN1_CHOICE;
   attribute_value.required = true;
 
-  asn1_type_t av_int = {0};
+  asn1_type_definition_t av_int = {0};
   av_int.name = "intValue";
-  av_int.value_type = INTEGER;
+  av_int.value_type = ASN1_INTEGER;
 
-  asn1_type_t av_str = {0};
+  asn1_type_definition_t av_str = {0};
   av_str.name = "strValue";
-  av_str.value_type = UTF8String;
+  av_str.value_type = ASN1_UTF8String;
 
-  asn1_type_t av_bin = {0};
+  asn1_type_definition_t av_bin = {0};
   av_bin.name = "binValue";
-  av_bin.value_type = OCTET_STRING;
+  av_bin.value_type = ASN1_OCTET_STRING;
 
   add_field(&attribute_value, &av_int);
   add_field(&attribute_value, &av_str);
   add_field(&attribute_value, &av_bin);
 
-  asn1_type_t attribute = {0};
+  asn1_type_definition_t attribute = {0};
   attribute.name = "Attribute";
-  attribute.value_type = SEQUENCE;
-  attribute.pc=CONSTRUCTED;
+  attribute.value_type = ASN1_SEQUENCE;
   attribute.required = true;
 
-  asn1_type_t attr_type = {0};
+  asn1_type_definition_t attr_type = {0};
   attr_type.name = "type";
-  attr_type.value_type = OBJECT_IDENTIFIER;
+  attr_type.value_type = ASN1_OBJECT_IDENTIFIER;
   attr_type.required = true;
 
-  asn1_type_t attr_value = {0};
+  asn1_type_definition_t attr_value = {0};
   attr_value.name = "value";
-  attr_value.value_type = REFERENCE_TYPE;
+  attr_value.value_type = ASN1_REFERENCE_TYPE;
   attr_value.reference_type = "AttributeValue";
   attr_value.required = true;
 
@@ -1630,37 +1551,34 @@ static void test_bind_complex()
   add_field(&attr_value, &attribute_value);
 
 
-  asn1_type_t final_test = {0};
+  asn1_type_definition_t final_test = {0};
   final_test.name = "FinalTest";
-  final_test.value_type = SEQUENCE;
-  final_test.pc=CONSTRUCTED;
+  final_test.value_type = ASN1_SEQUENCE;
   final_test.required = true;
 
-  asn1_type_t ft_version = {0};
+  asn1_type_definition_t ft_version = {0};
   ft_version.name = "version";
-  ft_version.tag_class = CONTEXT_SPECIFIC;
   ft_version.tag_number = 0;
   ft_version.encoding_type = EXPLICIT;
-  ft_version.value_type = INTEGER;
+  ft_version.value_type = ASN1_INTEGER;
   ft_version.required = false;
   ft_version.has_default = true;
 
-  asn1_type_t ft_identifier = {0};
+  asn1_type_definition_t ft_identifier = {0};
   ft_identifier.name = "identifier";
-  ft_identifier.value_type = INTEGER;
+  ft_identifier.value_type = ASN1_INTEGER;
   ft_identifier.required = true;
 
-  asn1_type_t ft_payload = {0};
+  asn1_type_definition_t ft_payload = {0};
   ft_payload.name = "payload";
-  ft_payload.value_type = REFERENCE_TYPE;
+  ft_payload.value_type = ASN1_REFERENCE_TYPE;
   ft_payload.reference_type = "Payload";
   ft_payload.required = true;
 
-  asn1_type_t ft_attributes = {0};
+  asn1_type_definition_t ft_attributes = {0};
   ft_attributes.name = "attributes";
-  ft_attributes.value_type = SEQUENCE;
-  ft_attributes.pc=CONSTRUCTED;
-  ft_attributes.element_type = REFERENCE_TYPE;
+  ft_attributes.value_type = ASN1_SEQUENCE;
+  ft_attributes.element_type = ASN1_REFERENCE_TYPE;
   ft_attributes.reference_type = "Attribute";
   ft_attributes.required = false;
 

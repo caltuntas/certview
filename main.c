@@ -172,7 +172,7 @@ int main(int argc, char **argv) {
   der_element_t tlv = {0};
   der_element_t *root = NULL;
   der_decode_status_t parse_result = der_element_decode(buffer, len, &root);
-  asn1_type_t *parent = create_x509_definition();
+  asn1_type_definition_t *parent = create_x509_definition();
 
   asn1_value_t *mapping = NULL;
   bool is_valid = validate_schema(parent, root, &mapping);
