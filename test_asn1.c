@@ -316,7 +316,6 @@ static void test_validate_implicit_sequence(void)
   field2.required=false;
   field2.encoding_type=IMPLICIT;
   field2.value_type=ASN1_REFERENCE_TYPE;
-  field2.reference_type="Payload";
 
   asn1_type_definition_t payload={0};	
   payload.name="Payload";
@@ -390,7 +389,6 @@ static void test_validate_explicit_sequence(void)
   field2.required=false;
   field2.encoding_type=EXPLICIT;
   field2.value_type=ASN1_REFERENCE_TYPE;
-  field2.reference_type="Payload";
 
   asn1_type_definition_t payload={0};
   payload.name="Payload";
@@ -561,7 +559,6 @@ static void test_validate_nested_fields()
   asn1_type_definition_t field4={0};	
   field4.name="algorithm";
   field4.value_type=ASN1_REFERENCE_TYPE;
-  field4.reference_type="AlgorithmIdentifier";
   field4.required=true;
 
   asn1_type_definition_t field3={0};	
@@ -657,13 +654,11 @@ static void test_validate_set()
   parent.value_type = ASN1_SEQUENCE;
   parent.required = true;
   parent.element_type = ASN1_REFERENCE_TYPE;
-  parent.reference_type = "RelativeDistinguishedName";
 
   asn1_type_definition_t field1 = {0};
   field1.name="RelativeDistinguishedName";
   field1.value_type=ASN1_SET;
   field1.element_type=ASN1_REFERENCE_TYPE;
-  field1.reference_type="AttributeTypeAndValue";
 
   asn1_type_definition_t field2={0};
   field2.name="AttributeTypeAndValue";
@@ -786,7 +781,6 @@ static void test_validate_complex()
   payload_complex.tag_number = 1;
   payload_complex.encoding_type = IMPLICIT;
   payload_complex.value_type = ASN1_REFERENCE_TYPE;
-  payload_complex.reference_type = "ComplexPayload";
 
   add_field(&payload, &payload_simple);
   add_field(&payload, &payload_complex);
@@ -827,7 +821,6 @@ static void test_validate_complex()
   asn1_type_definition_t attr_value = {0};
   attr_value.name = "value";
   attr_value.value_type = ASN1_REFERENCE_TYPE;
-  attr_value.reference_type = "AttributeValue";
   attr_value.required = true;
 
   add_field(&attribute, &attr_type);
@@ -857,14 +850,12 @@ static void test_validate_complex()
   asn1_type_definition_t ft_payload = {0};
   ft_payload.name = "payload";
   ft_payload.value_type = ASN1_REFERENCE_TYPE;
-  ft_payload.reference_type = "Payload";
   ft_payload.required = true;
 
   asn1_type_definition_t ft_attributes = {0};
   ft_attributes.name = "attributes";
   ft_attributes.value_type = ASN1_SEQUENCE;
   ft_attributes.element_type = ASN1_REFERENCE_TYPE;
-  ft_attributes.reference_type = "Attribute";
   ft_attributes.required = false;
 
   add_field(&final_test, &ft_version);
@@ -1215,7 +1206,6 @@ static void test_bind_implicit_sequence(void)
   field2.required=false;
   field2.encoding_type=IMPLICIT;
   field2.value_type=ASN1_REFERENCE_TYPE;
-  field2.reference_type="Payload";
 
   asn1_type_definition_t payload={0};	
   payload.name="Payload";
@@ -1284,13 +1274,11 @@ static void test_bind_validity_choice_utctime()
   asn1_type_definition_t notBefore = {0};
   notBefore.name = "notBefore";
   notBefore.value_type = ASN1_REFERENCE_TYPE;
-  notBefore.reference_type = "Time";
   notBefore.required = true;
 
   asn1_type_definition_t notAfter = {0};
   notAfter.name = "notAfter";
   notAfter.value_type = ASN1_REFERENCE_TYPE;
-  notAfter.reference_type = "Time";
   notAfter.required = true;
 
   asn1_type_definition_t time={0};	
@@ -1501,7 +1489,6 @@ static void test_bind_complex()
   payload_complex.tag_number = 1;
   payload_complex.encoding_type = IMPLICIT;
   payload_complex.value_type = ASN1_REFERENCE_TYPE;
-  payload_complex.reference_type = "ComplexPayload";
 
   add_field(&payload, &payload_simple);
   add_field(&payload, &payload_complex);
@@ -1542,7 +1529,6 @@ static void test_bind_complex()
   asn1_type_definition_t attr_value = {0};
   attr_value.name = "value";
   attr_value.value_type = ASN1_REFERENCE_TYPE;
-  attr_value.reference_type = "AttributeValue";
   attr_value.required = true;
 
   add_field(&attribute, &attr_type);
@@ -1572,14 +1558,12 @@ static void test_bind_complex()
   asn1_type_definition_t ft_payload = {0};
   ft_payload.name = "payload";
   ft_payload.value_type = ASN1_REFERENCE_TYPE;
-  ft_payload.reference_type = "Payload";
   ft_payload.required = true;
 
   asn1_type_definition_t ft_attributes = {0};
   ft_attributes.name = "attributes";
   ft_attributes.value_type = ASN1_SEQUENCE;
   ft_attributes.element_type = ASN1_REFERENCE_TYPE;
-  ft_attributes.reference_type = "Attribute";
   ft_attributes.required = false;
 
   add_field(&final_test, &ft_version);

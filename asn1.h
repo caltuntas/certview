@@ -49,7 +49,6 @@ typedef enum asn1_type_t {
 
 typedef struct asn1_type_definition_t {
 	char *name;
-	char *reference_type;
 	asn1_type_t value_type;
 	int element_type;
 	bool required;

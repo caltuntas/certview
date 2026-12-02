@@ -17,7 +17,6 @@ asn1_type_definition_t *x509_name_definition()
   name->name = "Name";
   name->value_type = ASN1_SEQUENCE;
   name->element_type = ASN1_REFERENCE_TYPE;
-  name->reference_type = "RelativeDistinguishedName";
   name->required = true;
 
   //RelativeDistinguishedName
@@ -25,7 +24,6 @@ asn1_type_definition_t *x509_name_definition()
   rdn->name = "RelativeDistinguishedName";
   rdn->value_type = ASN1_SET;
   rdn->element_type = ASN1_REFERENCE_TYPE;
-  rdn->reference_type = "AttributeTypeAndValue";
   rdn->required = true;
 
   add_field(name, rdn);
@@ -167,13 +165,11 @@ asn1_type_definition_t* create_x509_definition()
   asn1_type_definition_t *not_before =create_field();
   not_before->name = "notBefore";
   not_before->value_type = ASN1_REFERENCE_TYPE;
-  not_before->reference_type = "Time";
   not_before->required = true;
 
   asn1_type_definition_t *not_after =create_field();
   not_after->name = "notAfter";
   not_after->value_type = ASN1_REFERENCE_TYPE;
-  not_after->reference_type = "Time";
   not_after->required = true;
 
   add_field(validity, not_before);
@@ -191,7 +187,6 @@ asn1_type_definition_t* create_x509_definition()
   asn1_type_definition_t *spki_alg =create_field();
   spki_alg->name = "algorithm";
   spki_alg->value_type = ASN1_REFERENCE_TYPE;
-  spki_alg->reference_type = "AlgorithmIdentifier";
   spki_alg->required = true;
 
   asn1_type_definition_t *spki_key =create_field();
@@ -226,31 +221,26 @@ asn1_type_definition_t* create_x509_definition()
   asn1_type_definition_t *tbs_sig =create_field();
   tbs_sig->name = "signature";
   tbs_sig->value_type = ASN1_REFERENCE_TYPE;
-  tbs_sig->reference_type = "AlgorithmIdentifier";
   tbs_sig->required = true;
 
   asn1_type_definition_t *tbs_issuer =create_field();
   tbs_issuer->name = "issuer";
   tbs_issuer->value_type = ASN1_REFERENCE_TYPE;
-  tbs_issuer->reference_type = "Name";
   tbs_issuer->required = true;
 
   asn1_type_definition_t *tbs_validity =create_field();
   tbs_validity->name = "validity";
   tbs_validity->value_type = ASN1_REFERENCE_TYPE;
-  tbs_validity->reference_type = "Validity";
   tbs_validity->required = true;
 
   asn1_type_definition_t *tbs_subject =create_field();
   tbs_subject->name = "subject";
   tbs_subject->value_type = ASN1_REFERENCE_TYPE;
-  tbs_subject->reference_type = "Name";
   tbs_subject->required = true;
 
   asn1_type_definition_t *tbs_spki =create_field();
   tbs_spki->name = "subjectPublicKeyInfo";
   tbs_spki->value_type = ASN1_REFERENCE_TYPE;
-  tbs_spki->reference_type = "SubjectPublicKeyInfo";
   tbs_spki->required = true;
 
 
@@ -284,7 +274,6 @@ asn1_type_definition_t* create_x509_definition()
   extensions_seq->name = "Extensions";
   extensions_seq->value_type = ASN1_SEQUENCE;
   extensions_seq->element_type = ASN1_REFERENCE_TYPE;
-  extensions_seq->reference_type = "Extension";
   extensions_seq->required = true;
 
   add_field(extensions_seq, extension);
@@ -294,7 +283,6 @@ asn1_type_definition_t* create_x509_definition()
   tbs_extensions->tag_number = 3;
   tbs_extensions->encoding_type = EXPLICIT;
   tbs_extensions->value_type = ASN1_REFERENCE_TYPE;
-  tbs_extensions->reference_type = "Extensions";
   tbs_extensions->required = false;
 
   add_field(tbs_extensions, extensions_seq);
@@ -323,13 +311,11 @@ asn1_type_definition_t* create_x509_definition()
   asn1_type_definition_t *cert_tbs =create_field();
   cert_tbs->name = "tbsCertificate";
   cert_tbs->value_type = ASN1_REFERENCE_TYPE;
-  cert_tbs->reference_type = "TBSCertificate";
   cert_tbs->required = true;
 
   asn1_type_definition_t *cert_alg =create_field();
   cert_alg->name = "signatureAlgorithm";
   cert_alg->value_type = ASN1_REFERENCE_TYPE;
-  cert_alg->reference_type = "AlgorithmIdentifier";
   cert_alg->required = true;
 
   asn1_type_definition_t *cert_sig =create_field();
@@ -396,7 +382,6 @@ asn1_type_definition_t *x509_extensions_extended_key_usage_definition()
   key_usage->name = "ExtKeyUsageSyntax";
   key_usage->value_type = ASN1_SEQUENCE;
   key_usage->element_type = ASN1_REFERENCE_TYPE;
-  key_usage->reference_type = "KeyPurposeId";
   key_usage->required = true;
 
   asn1_type_definition_t *purpose =create_field();
@@ -443,7 +428,6 @@ asn1_type_definition_t *x509_extensions_authority_info_access()
   auth_info_access_syntax->name = "AuthorityInfoAccessSyntax";
   auth_info_access_syntax->value_type = ASN1_SEQUENCE;
   auth_info_access_syntax->element_type = ASN1_REFERENCE_TYPE;
-  auth_info_access_syntax->reference_type = "AccessDescription";
   auth_info_access_syntax->required = true;
 
   asn1_type_definition_t *access_description =create_field();
@@ -461,7 +445,6 @@ asn1_type_definition_t *x509_extensions_authority_info_access()
   asn1_type_definition_t *access_location = create_field();
   access_location->name = "accessLocation";
   access_location->value_type = ASN1_REFERENCE_TYPE;
-  access_location->reference_type = "GeneralName";
   access_location->required = true;
 
   asn1_type_definition_t *general_names=x509_general_name_definition();
@@ -575,7 +558,6 @@ asn1_type_definition_t *x509_general_name_definition()
   gn_edi->tag_number = 5;
   gn_edi->value_type = ASN1_REFERENCE_TYPE;
   gn_edi->encoding_type = IMPLICIT;
-  gn_edi->reference_type = "EDIPartyName";
   gn_edi->required = true;
 
   asn1_type_definition_t *edi_name_assigner = create_field();
@@ -610,7 +592,6 @@ asn1_type_definition_t *x509_general_name_definition()
   gn_other->tag_number = 0;
   gn_other->encoding_type = IMPLICIT;
   gn_other->value_type = ASN1_REFERENCE_TYPE;
-  gn_other->reference_type = "AnotherName";
   gn_other->required = true;
 
   add_field(gn_other, another_name);
@@ -641,7 +622,6 @@ asn1_type_definition_t *x509_general_name_definition()
   gn_dir->tag_number = 4;
   gn_dir->value_type = ASN1_REFERENCE_TYPE;
   gn_dir->encoding_type = IMPLICIT;
-  gn_dir->reference_type = "Name";
   gn_dir->required = true;
 
   asn1_type_definition_t *name =x509_name_definition();
@@ -714,7 +694,6 @@ asn1_type_definition_t *x509_general_names_definition()
   general_names->name = "GeneralNames";
   general_names->value_type = ASN1_SEQUENCE;
   general_names->element_type = ASN1_REFERENCE_TYPE;
-  general_names->reference_type = "GeneralName";
   general_names->required = true;
 
   asn1_type_definition_t *general_name=x509_general_name_definition();
@@ -733,7 +712,6 @@ asn1_type_definition_t *x509_san_definition()
   asn1_type_definition_t *san = create_field();
   san->name = "SubjectAltName";
   san->value_type = ASN1_REFERENCE_TYPE;
-  san->reference_type = "GeneralNames";
   san->required = true;
 
   asn1_type_definition_t *general_names=x509_general_names_definition();
@@ -771,7 +749,6 @@ asn1_type_definition_t *x509_extensions_key_identifier_definition()
   aki_issuer->tag_number = 1;
   aki_issuer->encoding_type = IMPLICIT;
   aki_issuer->value_type = ASN1_REFERENCE_TYPE;
-  aki_issuer->reference_type = "GeneralNames";
   aki_issuer->required = false;
 
   asn1_type_definition_t *general_names=x509_general_names_definition();
