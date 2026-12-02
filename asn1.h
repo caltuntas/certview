@@ -79,7 +79,7 @@ bit_string_t *bit_string_create(const uint8_t *buf,size_t len);
 char *bit_string_to_str(bit_string_t *bitstring);
 char *octet_string_to_str(octet_string_t *octetstring);
 char *ia5_string_to_str(ia5_string_t *ia5string);
-void decode_basic_constraints(asn1_value_t *value);
 asn1_value_t *find_child_value(asn1_value_t *parent,char *child_name);
+void add_field_value(asn1_value_t *parent, asn1_value_t *child);
 
 #endif

@@ -79,5 +79,6 @@ typedef struct certificate_t {
 } certificate_t;
 
 certificate_t *x509_create_from_asn1(asn1_value_t *root);
+void decode_basic_constraints(asn1_value_t *value);
 
 #endif

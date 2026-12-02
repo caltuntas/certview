@@ -16,7 +16,7 @@ test:
 	gcc $(CFLAGS) test-framework/unity.c bigint.c test_custom_assertions.c test_bigint.c -o test_bigint.out
 	./test_bigint.out
 
-	gcc $(CFLAGS) test-framework/unity.c der.c der_view.c integer.c asn1.c bigint.c oid.c test_decode.c -o test_decode.out
+	gcc $(CFLAGS) test-framework/unity.c der.c der_view.c integer.c asn1.c x509.c bigint.c oid.c test_decode.c -o test_decode.out
 	./test_decode.out
 
 	gcc $(CFLAGS) test-framework/unity.c oid.c test_oid.c -o test_oid.out
