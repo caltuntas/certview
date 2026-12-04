@@ -1,12 +1,13 @@
-#include "test-framework/unity.h"
-#include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
 #include "asn1.h"
 #include "der.h"
 #include "der_view.h"
-#define ARRAY_LEN(arr) (sizeof(arr)/sizeof(arr[0]))
-#define CASE(result,...) {(uint8_t[]){__VA_ARGS__}, sizeof((uint8_t[]){__VA_ARGS__}), result}
+#include "test-framework/unity.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#define ARRAY_LEN(arr) (sizeof(arr) / sizeof(arr[0]))
+#define CASE(result, ...)                                                      \
+  {(uint8_t[]){__VA_ARGS__}, sizeof((uint8_t[]){__VA_ARGS__}), result}
 
 typedef struct {
   uint8_t *data;
@@ -14,13 +15,9 @@ typedef struct {
   bool result;
 } test_case;
 
-void setUp(void)
-{
-}
+void setUp(void) {}
 
-void tearDown(void)
-{
-}
+void tearDown(void) {}
 
 /*
    AlgorithmIdentifier ::= SEQUENCE {
@@ -28,89 +25,88 @@ void tearDown(void)
    parameters  ANY DEFINED BY algorithm OPTIONAL
    }
    */
-static void test_add_field(void)
-{
-  asn1_type_definition_t parent_field={0};	
-  parent_field.name="AlgorithmIdentifier";
-  parent_field.value_type=ASN1_SEQUENCE;
-  parent_field.required=true;
+static void test_add_field(void) {
+  asn1_type_definition_t parent_field = {0};
+  parent_field.name = "AlgorithmIdentifier";
+  parent_field.value_type = ASN1_SEQUENCE;
+  parent_field.required = true;
 
-  asn1_type_definition_t field1={0};	
-  field1.name="algorithm";
-  field1.value_type=ASN1_OBJECT_IDENTIFIER;
-  field1.required=true;
+  asn1_type_definition_t field1 = {0};
+  field1.name = "algorithm";
+  field1.value_type = ASN1_OBJECT_IDENTIFIER;
+  field1.required = true;
 
-  asn1_type_definition_t field2={0};	
-  field2.name="parameters";
-  field2.value_type=ASN1_ANY;
-  field2.required=false;
+  asn1_type_definition_t field2 = {0};
+  field2.name = "parameters";
+  field2.value_type = ASN1_ANY;
+  field2.required = false;
 
-  add_field(&parent_field,&field1);
-  add_field(&parent_field,&field2);
+  add_field(&parent_field, &field1);
+  add_field(&parent_field, &field2);
 
-  TEST_ASSERT_EQUAL_INT(2,parent_field.count);
+  TEST_ASSERT_EQUAL_INT(2, parent_field.count);
 }
 
-static void test_oid_only(void)
-{
-  asn1_type_definition_t parent_field={0};	
-  parent_field.name="AlgorithmIdentifier";
-  parent_field.value_type=ASN1_SEQUENCE;
-  parent_field.required=true;
+static void test_oid_only(void) {
+  asn1_type_definition_t parent_field = {0};
+  parent_field.name = "AlgorithmIdentifier";
+  parent_field.value_type = ASN1_SEQUENCE;
+  parent_field.required = true;
 
-  asn1_type_definition_t field1={0};	
-  field1.name="algorithm";
-  field1.value_type=ASN1_OBJECT_IDENTIFIER;
-  field1.required=true;
+  asn1_type_definition_t field1 = {0};
+  field1.name = "algorithm";
+  field1.value_type = ASN1_OBJECT_IDENTIFIER;
+  field1.required = true;
 
-  asn1_type_definition_t field2={0};	
-  field2.name="parameters";
-  field2.value_type=ASN1_ANY;
-  field2.required=false;
+  asn1_type_definition_t field2 = {0};
+  field2.name = "parameters";
+  field2.value_type = ASN1_ANY;
+  field2.required = false;
 
-  add_field(&parent_field,&field1);
-  add_field(&parent_field,&field2);
+  add_field(&parent_field, &field1);
+  add_field(&parent_field, &field2);
 
-  uint8_t buf[]={0x30,0x0A,0x06,0x08,0x2A,0x86,0x48,0xCE,0x3D,0x04,0x03,0x02};
-  size_t len=ARRAY_LEN(buf);
+  uint8_t buf[] = {0x30, 0x0A, 0x06, 0x08, 0x2A, 0x86,
+                   0x48, 0xCE, 0x3D, 0x04, 0x03, 0x02};
+  size_t len = ARRAY_LEN(buf);
   der_element_t *root = NULL;
-  der_decode_status_t parse_result= der_element_decode(buf,len,&root);
+  der_decode_status_t parse_result = der_element_decode(buf, len, &root);
 
-  asn1_value_t *out=NULL;
-  bool is_valid=validate_schema(&parent_field,root,&out);
-  print_debug(is_valid,buf,len,root,&parent_field,out);
+  asn1_value_t *out = NULL;
+  bool is_valid = validate_schema(&parent_field, root, &out);
+  print_debug(is_valid, buf, len, root, &parent_field, out);
 
   TEST_ASSERT_TRUE(is_valid);
 }
 
-static void test_invalid_null_first(void)
-{
-  asn1_type_definition_t parent_field={0};	
-  parent_field.name="AlgorithmIdentifier";
-  parent_field.value_type=ASN1_SEQUENCE;
-  parent_field.required=true;
+static void test_invalid_null_first(void) {
+  asn1_type_definition_t parent_field = {0};
+  parent_field.name = "AlgorithmIdentifier";
+  parent_field.value_type = ASN1_SEQUENCE;
+  parent_field.required = true;
 
-  asn1_type_definition_t field1={0};	
-  field1.name="algorithm";
-  field1.value_type=ASN1_OBJECT_IDENTIFIER;
-  field1.required=true;
+  asn1_type_definition_t field1 = {0};
+  field1.name = "algorithm";
+  field1.value_type = ASN1_OBJECT_IDENTIFIER;
+  field1.required = true;
 
-  asn1_type_definition_t field2={0};	
-  field2.name="parameters";
-  field2.value_type=ASN1_ANY;
-  field2.required=false;
+  asn1_type_definition_t field2 = {0};
+  field2.name = "parameters";
+  field2.value_type = ASN1_ANY;
+  field2.required = false;
 
-  add_field(&parent_field,&field1);
-  add_field(&parent_field,&field2);
+  add_field(&parent_field, &field1);
+  add_field(&parent_field, &field2);
 
-  uint8_t buf[]={0x30,0x0C,0x05,0x00,0x06,0x08,0x2A,0x86,0x48,0xCE,0x3D,0x04,0x03,0x02};
-  size_t len=ARRAY_LEN(buf);
+  uint8_t buf[] = {0x30, 0x0C, 0x05, 0x00, 0x06, 0x08, 0x2A,
+                   0x86, 0x48, 0xCE, 0x3D, 0x04, 0x03, 0x02};
+  size_t len = ARRAY_LEN(buf);
   der_element_t *root = NULL;
-  der_decode_status_t parse_result= der_element_decode(buf,len,&root);
+  der_decode_status_t parse_result = der_element_decode(buf, len, &root);
 
-  asn1_value_t *out=NULL;
-  bool is_valid=validate_schema(&parent_field,root,&out);
-  print_debug(is_valid,buf,len,root,&parent_field,out);
+  asn1_value_t *out = NULL;
+  bool is_valid = validate_schema(&parent_field, root, &out);
+  print_debug(is_valid, buf, len, root, &parent_field, out);
 
   TEST_ASSERT_FALSE(is_valid);
 }
@@ -120,48 +116,53 @@ static void test_invalid_null_first(void)
    algorithm               OBJECT IDENTIFIER,
    parameters              ANY DEFINED BY algorithm OPTIONAL
    */
-static void test_validate(void) 
-{
-  asn1_type_definition_t parent_field={0};	
-  parent_field.name="AlgorithmIdentifier";
-  parent_field.value_type=ASN1_SEQUENCE;
-  parent_field.required=true;
+static void test_validate(void) {
+  asn1_type_definition_t parent_field = {0};
+  parent_field.name = "AlgorithmIdentifier";
+  parent_field.value_type = ASN1_SEQUENCE;
+  parent_field.required = true;
 
-  asn1_type_definition_t field1={0};	
-  field1.name="algorithm";
-  field1.value_type=ASN1_OBJECT_IDENTIFIER;
-  field1.required=true;
+  asn1_type_definition_t field1 = {0};
+  field1.name = "algorithm";
+  field1.value_type = ASN1_OBJECT_IDENTIFIER;
+  field1.required = true;
 
-  asn1_type_definition_t field2={0};	
-  field2.name="parameters";
-  field2.value_type=ASN1_ANY;
-  field2.required=false;
+  asn1_type_definition_t field2 = {0};
+  field2.name = "parameters";
+  field2.value_type = ASN1_ANY;
+  field2.required = false;
 
-  add_field(&parent_field,&field1);
-  add_field(&parent_field,&field2);
+  add_field(&parent_field, &field1);
+  add_field(&parent_field, &field2);
 
-  test_case cases[]={
-    CASE(true,0x30,0x0A,0x06,0x08,0x2A,0x86,0x48,0xCE,0x3D,0x04,0x03,0x02),
-    CASE(true,0x30,0x0D,0x06,0x09,0x2A,0x86,0x48,0x86,0xF7,0x0D,0x01,0x01,0x01,0x05,0x00),
-    CASE(true,0x30,0x13,0x06,0x07,0x2A,0x86,0x48,0xCE,0x3D,0x02,0x01,0x06,0x08,0x2A,0x86,0x48,0xCE,0x3D,0x03,0x01,0x07),
-    CASE(false,0x30,0x0C,0x05,0x00,0x06,0x08,0x2A,0x86,0x48,0xCE,0x3D,0x04,0x03,0x02),
-    CASE(false,0x30,0x0E,0x06,0x08,0x2A,0x86,0x48,0xCE,0x3D,0x04,0x03,0x02,0x05,0x00,0x05,0x00),
-    CASE(false,0x30,0x03,0x02,0x01,0x01),
-    CASE(true,0x30,0x0C,0x06,0x08,0x2A,0x86,0x48,0xCE,0x3D,0x04,0x03,0x02,0x30,0x00)
-  };
+  test_case cases[] = {
+      CASE(true, 0x30, 0x0A, 0x06, 0x08, 0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x04,
+           0x03, 0x02),
+      CASE(true, 0x30, 0x0D, 0x06, 0x09, 0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D,
+           0x01, 0x01, 0x01, 0x05, 0x00),
+      CASE(true, 0x30, 0x13, 0x06, 0x07, 0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x02,
+           0x01, 0x06, 0x08, 0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x03, 0x01, 0x07),
+      CASE(false, 0x30, 0x0C, 0x05, 0x00, 0x06, 0x08, 0x2A, 0x86, 0x48, 0xCE,
+           0x3D, 0x04, 0x03, 0x02),
+      CASE(false, 0x30, 0x0E, 0x06, 0x08, 0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x04,
+           0x03, 0x02, 0x05, 0x00, 0x05, 0x00),
+      CASE(false, 0x30, 0x03, 0x02, 0x01, 0x01),
+      CASE(true, 0x30, 0x0C, 0x06, 0x08, 0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x04,
+           0x03, 0x02, 0x30, 0x00)};
 
   int len = ARRAY_LEN(cases);
-  for (int i=0; i<len; i++) {
-    test_case tc=cases[i];
+  for (int i = 0; i < len; i++) {
+    test_case tc = cases[i];
     der_element_t *root = NULL;
-    der_decode_status_t parse_result= der_element_decode(tc.data,tc.len,&root);
+    der_decode_status_t parse_result =
+        der_element_decode(tc.data, tc.len, &root);
 
     char msg[40];
-    snprintf(msg,20,"case=%d\n",i);
-    asn1_value_t *out=NULL;
-    bool is_valid=validate_schema(&parent_field,root,&out);
-    print_debug(is_valid,tc.data,tc.len,root,&parent_field,out);
-    TEST_ASSERT_EQUAL_MESSAGE(tc.result,is_valid,msg);
+    snprintf(msg, 20, "case=%d\n", i);
+    asn1_value_t *out = NULL;
+    bool is_valid = validate_schema(&parent_field, root, &out);
+    print_debug(is_valid, tc.data, tc.len, root, &parent_field, out);
+    TEST_ASSERT_EQUAL_MESSAGE(tc.result, is_valid, msg);
   }
 }
 
@@ -172,53 +173,60 @@ static void test_validate(void)
    ....
    ....
    */
-static void test_validate_explicit(void) 
-{
-  asn1_type_definition_t parent_field={0};	
-  parent_field.name="TBSCertificate";
-  parent_field.value_type=ASN1_SEQUENCE;
-  parent_field.required=true;
+static void test_validate_explicit(void) {
+  asn1_type_definition_t parent_field = {0};
+  parent_field.name = "TBSCertificate";
+  parent_field.value_type = ASN1_SEQUENCE;
+  parent_field.required = true;
 
-  asn1_type_definition_t field1={0};	
-  field1.name="version";
-  field1.tag_number=0;
-  field1.required=false;
-  field1.encoding_type=EXPLICIT;
-  field1.value_type=ASN1_INTEGER;
-  field1.has_default=true;
+  asn1_type_definition_t field1 = {0};
+  field1.name = "version";
+  field1.tag_number = 0;
+  field1.required = false;
+  field1.encoding_type = EXPLICIT;
+  field1.value_type = ASN1_INTEGER;
+  field1.has_default = true;
 
-  asn1_type_definition_t field2={0};	
-  field2.name="serialNumber";
-  field2.value_type=ASN1_INTEGER;
-  field2.required=true;
+  asn1_type_definition_t field2 = {0};
+  field2.name = "serialNumber";
+  field2.value_type = ASN1_INTEGER;
+  field2.required = true;
 
-  add_field(&parent_field,&field1);
-  add_field(&parent_field,&field2);
+  add_field(&parent_field, &field1);
+  add_field(&parent_field, &field2);
 
-  test_case cases[]={
-    CASE(true,0x30,0x03,0x02,0x01,0x01),//0
-    CASE(true,0x30,0x08,0xA0,0x03,0x02,0x01,0x02,0x02,0x01,0x05),//1
-    CASE(true,0x30,0x08,0xA0,0x03,0x02,0x01,0x00,0x02,0x01,0x01),//2
-    CASE(true,0x30,0x09,0xA0,0x03,0x02,0x01,0x02,0x02,0x02,0x01,0x00),//3
-    CASE(false,0x30,0x06,0x80,0x01,0x02,0x02,0x01,0x01),//4
-    CASE(true,0x30,0x08,0x60,0x03,0x02,0x01,0x02,0x02,0x01,0x01),//5
-    CASE(false,0x30,0x08,0xA0,0x03,0x05,0x01,0xFF,0x02,0x01,0x01),//6
-    CASE(false,0x30,0x05,0xA0,0x03,0x02,0x01,0x02),//7
-    CASE(false,0x30,0x08,0x02,0x01,0x01,0xA0,0x03,0x02,0x01,0x02),//8
-    CASE(false,0x30,0x0D,0xA0,0x03,0x02,0x01,0x02,0xA0,0x03,0x02,0x01,0x02,0x02,0x01,0x01),//9
+  test_case cases[] = {
+      CASE(true, 0x30, 0x03, 0x02, 0x01, 0x01), // 0
+      CASE(true, 0x30, 0x08, 0xA0, 0x03, 0x02, 0x01, 0x02, 0x02, 0x01,
+           0x05), // 1
+      CASE(true, 0x30, 0x08, 0xA0, 0x03, 0x02, 0x01, 0x00, 0x02, 0x01,
+           0x01), // 2
+      CASE(true, 0x30, 0x09, 0xA0, 0x03, 0x02, 0x01, 0x02, 0x02, 0x02, 0x01,
+           0x00),                                                  // 3
+      CASE(false, 0x30, 0x06, 0x80, 0x01, 0x02, 0x02, 0x01, 0x01), // 4
+      CASE(true, 0x30, 0x08, 0x60, 0x03, 0x02, 0x01, 0x02, 0x02, 0x01,
+           0x01), // 5
+      CASE(false, 0x30, 0x08, 0xA0, 0x03, 0x05, 0x01, 0xFF, 0x02, 0x01,
+           0x01),                                            // 6
+      CASE(false, 0x30, 0x05, 0xA0, 0x03, 0x02, 0x01, 0x02), // 7
+      CASE(false, 0x30, 0x08, 0x02, 0x01, 0x01, 0xA0, 0x03, 0x02, 0x01,
+           0x02), // 8
+      CASE(false, 0x30, 0x0D, 0xA0, 0x03, 0x02, 0x01, 0x02, 0xA0, 0x03, 0x02,
+           0x01, 0x02, 0x02, 0x01, 0x01), // 9
   };
 
   int len = ARRAY_LEN(cases);
-  for (int i=0; i<len; i++) {
-    test_case tc=cases[i];
+  for (int i = 0; i < len; i++) {
+    test_case tc = cases[i];
     der_element_t *root = NULL;
-    der_decode_status_t parse_result= der_element_decode(tc.data,tc.len,&root);
-    char msg[40]={0};
-    snprintf(msg,20,"case=%d\n",i);
-    asn1_value_t *out=NULL;
-    bool is_valid=validate_schema(&parent_field,root,&out);
-    print_debug(is_valid,tc.data,tc.len,root,&parent_field,out);
-    TEST_ASSERT_EQUAL_MESSAGE(tc.result,is_valid,msg);
+    der_decode_status_t parse_result =
+        der_element_decode(tc.data, tc.len, &root);
+    char msg[40] = {0};
+    snprintf(msg, 20, "case=%d\n", i);
+    asn1_value_t *out = NULL;
+    bool is_valid = validate_schema(&parent_field, root, &out);
+    print_debug(is_valid, tc.data, tc.len, root, &parent_field, out);
+    TEST_ASSERT_EQUAL_MESSAGE(tc.result, is_valid, msg);
   }
 }
 
@@ -230,61 +238,67 @@ static void test_validate_explicit(void)
    subjectUniqueID [2]  IMPLICIT UniqueIdentifier OPTIONAL,
    -- If present, version MUST be v2 or v3
    */
-static void test_validate_implicit(void) 
-{
-  asn1_type_definition_t parent_field={0};	
-  parent_field.name="TBSCertificate";
-  parent_field.value_type=ASN1_SEQUENCE;
-  parent_field.required=true;
+static void test_validate_implicit(void) {
+  asn1_type_definition_t parent_field = {0};
+  parent_field.name = "TBSCertificate";
+  parent_field.value_type = ASN1_SEQUENCE;
+  parent_field.required = true;
 
-  asn1_type_definition_t field1={0};	
-  field1.name="serialNumber";
-  field1.value_type=ASN1_INTEGER;
-  field1.required=true;
+  asn1_type_definition_t field1 = {0};
+  field1.name = "serialNumber";
+  field1.value_type = ASN1_INTEGER;
+  field1.required = true;
 
-  asn1_type_definition_t field2={0};	
-  field2.name="issuerUniqueID";
-  field2.tag_number=1;
-  field2.required=false;
-  field2.encoding_type=IMPLICIT;
-  field2.value_type=ASN1_BIT_STRING;
+  asn1_type_definition_t field2 = {0};
+  field2.name = "issuerUniqueID";
+  field2.tag_number = 1;
+  field2.required = false;
+  field2.encoding_type = IMPLICIT;
+  field2.value_type = ASN1_BIT_STRING;
 
-  asn1_type_definition_t field3={0};	
-  field3.name="subjectUniqueID";
-  field3.tag_number=2;
-  field3.required=false;
-  field3.encoding_type=IMPLICIT;
-  field3.value_type=ASN1_BIT_STRING;
+  asn1_type_definition_t field3 = {0};
+  field3.name = "subjectUniqueID";
+  field3.tag_number = 2;
+  field3.required = false;
+  field3.encoding_type = IMPLICIT;
+  field3.value_type = ASN1_BIT_STRING;
 
-  add_field(&parent_field,&field1);
-  add_field(&parent_field,&field2);
-  add_field(&parent_field,&field3);
+  add_field(&parent_field, &field1);
+  add_field(&parent_field, &field2);
+  add_field(&parent_field, &field3);
 
-  test_case cases[]={
-    CASE(true,0x30,0x0B,0x02,0x01,0x64,0x81,0x02,0x04,0xC0,0x82,0x02,0x04,0xA0),//0
-    CASE(true,0x30,0x07,0x02,0x01,0x64,0x81,0x02,0x04,0xC0),//1
-    CASE(true,0x30,0x07,0x02,0x01,0x64,0x81,0x02,0x04,0xC0),//2
-    CASE(false,0x30,0x0F,0x02,0x01,0x64,0xA1,0x04,0x03,0x02,0x04,0xC0,0xA2,0x04,0x03,0x02,0x04,0xA0),//3
-    CASE(false,0x30,0x0B,0x02,0x01,0x64,0x83,0x02,0x04,0xC0,0x82,0x02,0x04,0xA0),//4
-    CASE(false,0x30,0x0B,0x02,0x01,0x64,0x82,0x02,0x04,0xA0,0x81,0x02,0x04,0xC0),//5
-    CASE(false,0x30,0x0B,0x02,0x01,0x64,0x81,0x02,0x04,0xC0,0x81,0x02,0x04,0xC0),//6
-    CASE(false,0x30,0x07,0x02,0x01,0x64,0xA1,0x02,0x04,0xC0),//7
-    CASE(true,0x30,0x07,0x02,0x01,0x64,0x81,0x02,0x08,0xFF),//8
-    CASE(true,0x30,0x06,0x02,0x01,0x64,0x81,0x01,0xFF),//9
-    CASE(false,0x30,0x0B,0x02,0x01,0x64,0x81,0x02,0x04,0xC0,0x83,0x02,0x04,0xA0)//10
+  test_case cases[] = {
+      CASE(true, 0x30, 0x0B, 0x02, 0x01, 0x64, 0x81, 0x02, 0x04, 0xC0, 0x82,
+           0x02, 0x04, 0xA0),                                           // 0
+      CASE(true, 0x30, 0x07, 0x02, 0x01, 0x64, 0x81, 0x02, 0x04, 0xC0), // 1
+      CASE(true, 0x30, 0x07, 0x02, 0x01, 0x64, 0x81, 0x02, 0x04, 0xC0), // 2
+      CASE(false, 0x30, 0x0F, 0x02, 0x01, 0x64, 0xA1, 0x04, 0x03, 0x02, 0x04,
+           0xC0, 0xA2, 0x04, 0x03, 0x02, 0x04, 0xA0), // 3
+      CASE(false, 0x30, 0x0B, 0x02, 0x01, 0x64, 0x83, 0x02, 0x04, 0xC0, 0x82,
+           0x02, 0x04, 0xA0), // 4
+      CASE(false, 0x30, 0x0B, 0x02, 0x01, 0x64, 0x82, 0x02, 0x04, 0xA0, 0x81,
+           0x02, 0x04, 0xC0), // 5
+      CASE(false, 0x30, 0x0B, 0x02, 0x01, 0x64, 0x81, 0x02, 0x04, 0xC0, 0x81,
+           0x02, 0x04, 0xC0),                                            // 6
+      CASE(false, 0x30, 0x07, 0x02, 0x01, 0x64, 0xA1, 0x02, 0x04, 0xC0), // 7
+      CASE(true, 0x30, 0x07, 0x02, 0x01, 0x64, 0x81, 0x02, 0x08, 0xFF),  // 8
+      CASE(true, 0x30, 0x06, 0x02, 0x01, 0x64, 0x81, 0x01, 0xFF),        // 9
+      CASE(false, 0x30, 0x0B, 0x02, 0x01, 0x64, 0x81, 0x02, 0x04, 0xC0, 0x83,
+           0x02, 0x04, 0xA0) // 10
   };
 
   int len = ARRAY_LEN(cases);
-  for (int i=0; i<len; i++) {
-    test_case tc=cases[i];
+  for (int i = 0; i < len; i++) {
+    test_case tc = cases[i];
     der_element_t *root = NULL;
-    der_decode_status_t parse_result= der_element_decode(tc.data,tc.len,&root);
-    char msg[40]={0};
-    snprintf(msg,20,"case=%d\n",i);
-    asn1_value_t *out=NULL;
-    bool is_valid=validate_schema(&parent_field,root,&out);
-    print_debug(is_valid,tc.data,tc.len,root,&parent_field,out);
-    TEST_ASSERT_EQUAL_MESSAGE(tc.result,is_valid,msg);
+    der_decode_status_t parse_result =
+        der_element_decode(tc.data, tc.len, &root);
+    char msg[40] = {0};
+    snprintf(msg, 20, "case=%d\n", i);
+    asn1_value_t *out = NULL;
+    bool is_valid = validate_schema(&parent_field, root, &out);
+    print_debug(is_valid, tc.data, tc.len, root, &parent_field, out);
+    TEST_ASSERT_EQUAL_MESSAGE(tc.result, is_valid, msg);
   }
 }
 
@@ -298,65 +312,64 @@ Payload ::= SEQUENCE {
   value     INTEGER
 }
 */
-static void test_validate_implicit_sequence(void) 
-{
-  asn1_type_definition_t parent_field={0};	
-  parent_field.name="TestImplicit";
-  parent_field.value_type=ASN1_SEQUENCE;
-  parent_field.required=true;
+static void test_validate_implicit_sequence(void) {
+  asn1_type_definition_t parent_field = {0};
+  parent_field.name = "TestImplicit";
+  parent_field.value_type = ASN1_SEQUENCE;
+  parent_field.required = true;
 
-  asn1_type_definition_t field1={0};	
-  field1.name="id";
-  field1.value_type=ASN1_INTEGER;
-  field1.required=true;
+  asn1_type_definition_t field1 = {0};
+  field1.name = "id";
+  field1.value_type = ASN1_INTEGER;
+  field1.required = true;
 
-  asn1_type_definition_t field2={0};	
-  field2.name="payload";
-  field2.tag_number=0;
-  field2.required=false;
-  field2.encoding_type=IMPLICIT;
-  field2.value_type=ASN1_REFERENCE_TYPE;
+  asn1_type_definition_t field2 = {0};
+  field2.name = "payload";
+  field2.tag_number = 0;
+  field2.required = false;
+  field2.encoding_type = IMPLICIT;
+  field2.value_type = ASN1_REFERENCE_TYPE;
 
-  asn1_type_definition_t payload={0};	
-  payload.name="Payload";
-  payload.value_type=ASN1_SEQUENCE;
+  asn1_type_definition_t payload = {0};
+  payload.name = "Payload";
+  payload.value_type = ASN1_SEQUENCE;
 
   asn1_type_definition_t payload_flag = {0};
   payload_flag.name = "flag";
   payload_flag.value_type = ASN1_BOOLEAN;
   payload_flag.required = true;
 
-
   asn1_type_definition_t payload_value = {0};
   payload_value.name = "value";
   payload_value.value_type = ASN1_INTEGER;
   payload_value.required = true;
 
+  add_field(&parent_field, &field1);
+  add_field(&parent_field, &field2);
 
-  add_field(&parent_field,&field1);
-  add_field(&parent_field,&field2);
+  add_field(&payload, &payload_flag);
+  add_field(&payload, &payload_value);
 
-  add_field(&payload,&payload_flag);
-  add_field(&payload,&payload_value);
+  add_field(&field2, &payload);
 
-  add_field(&field2,&payload);
-
-  test_case cases[]={
-    CASE(true,0x30,0x03,0x02,0x01,0x05),
-    CASE(true,0x30,0x0B,0x02,0x01,0x05,0xA0,0x06,0x01,0x01,0xFF,0x02,0x01,0x2A),
+  test_case cases[] = {
+      CASE(true, 0x30, 0x03, 0x02, 0x01, 0x05),
+      CASE(true, 0x30, 0x0B, 0x02, 0x01, 0x05, 0xA0, 0x06, 0x01, 0x01, 0xFF,
+           0x02, 0x01, 0x2A),
   };
 
   int len = ARRAY_LEN(cases);
-  for (int i=0; i<len; i++) {
-    test_case tc=cases[i];
+  for (int i = 0; i < len; i++) {
+    test_case tc = cases[i];
     der_element_t *root = NULL;
-    der_decode_status_t parse_result= der_element_decode(tc.data,tc.len,&root);
-    char msg[40]={0};
-    snprintf(msg,20,"case=%d\n",i);
-    asn1_value_t *out=NULL;
-    bool is_valid=validate_schema(&parent_field,root,&out);
-    print_debug(is_valid,tc.data,tc.len,root,&parent_field,out);
-    TEST_ASSERT_EQUAL_MESSAGE(tc.result,is_valid,msg);
+    der_decode_status_t parse_result =
+        der_element_decode(tc.data, tc.len, &root);
+    char msg[40] = {0};
+    snprintf(msg, 20, "case=%d\n", i);
+    asn1_value_t *out = NULL;
+    bool is_valid = validate_schema(&parent_field, root, &out);
+    print_debug(is_valid, tc.data, tc.len, root, &parent_field, out);
+    TEST_ASSERT_EQUAL_MESSAGE(tc.result, is_valid, msg);
   }
 }
 
@@ -371,73 +384,79 @@ Payload ::= SEQUENCE {
   value     INTEGER
 }
  */
-static void test_validate_explicit_sequence(void)
-{
-  asn1_type_definition_t parent_field={0};
-  parent_field.name="TestExplicit";
-  parent_field.value_type=ASN1_SEQUENCE;
-  parent_field.required=true;
+static void test_validate_explicit_sequence(void) {
+  asn1_type_definition_t parent_field = {0};
+  parent_field.name = "TestExplicit";
+  parent_field.value_type = ASN1_SEQUENCE;
+  parent_field.required = true;
 
-  asn1_type_definition_t field1={0};
-  field1.name="id";
-  field1.value_type=ASN1_INTEGER;
-  field1.required=true;
+  asn1_type_definition_t field1 = {0};
+  field1.name = "id";
+  field1.value_type = ASN1_INTEGER;
+  field1.required = true;
 
-  asn1_type_definition_t field2={0};
-  field2.name="payload";
-  field2.tag_number=0;
-  field2.required=false;
-  field2.encoding_type=EXPLICIT;
-  field2.value_type=ASN1_REFERENCE_TYPE;
+  asn1_type_definition_t field2 = {0};
+  field2.name = "payload";
+  field2.tag_number = 0;
+  field2.required = false;
+  field2.encoding_type = EXPLICIT;
+  field2.value_type = ASN1_REFERENCE_TYPE;
 
-  asn1_type_definition_t payload={0};
-  payload.name="Payload";
-  payload.value_type=ASN1_SEQUENCE;
+  asn1_type_definition_t payload = {0};
+  payload.name = "Payload";
+  payload.value_type = ASN1_SEQUENCE;
 
-  asn1_type_definition_t payload_flag={0};
-  payload_flag.name="flag";
-  payload_flag.value_type=ASN1_BOOLEAN;
-  payload_flag.required=true;
+  asn1_type_definition_t payload_flag = {0};
+  payload_flag.name = "flag";
+  payload_flag.value_type = ASN1_BOOLEAN;
+  payload_flag.required = true;
 
-  asn1_type_definition_t payload_value={0};
-  payload_value.name="value";
-  payload_value.value_type=ASN1_INTEGER;
-  payload_value.required=true;
+  asn1_type_definition_t payload_value = {0};
+  payload_value.name = "value";
+  payload_value.value_type = ASN1_INTEGER;
+  payload_value.required = true;
 
-  add_field(&parent_field,&field1);
-  add_field(&parent_field,&field2);
+  add_field(&parent_field, &field1);
+  add_field(&parent_field, &field2);
 
-  add_field(&payload,&payload_flag);
-  add_field(&payload,&payload_value);
+  add_field(&payload, &payload_flag);
+  add_field(&payload, &payload_value);
 
-  add_field(&field2,&payload);
+  add_field(&field2, &payload);
 
-  test_case cases[]={
-    CASE(true,0x30,0x03,0x02,0x01,0x05),
-    CASE(true,0x30,0x0D,0x02,0x01,0x05,0xA0,0x08,0x30,0x06,0x01,0x01,0xFF,0x02,0x01,0x2A),
-    CASE(false,0x30,0x0A,0x02,0x01,0x05,0x80,0x05,0x30,0x03,0x01,0x01,0xFF),
-    CASE(false,0x30,0x08,0x02,0x01,0x05,0xA0,0x03,0x02,0x01,0x2A),
-    CASE(false,0x30,0x0B,0x02,0x01,0x05,0xA0,0x06,0x01,0x01,0xFF,0x02,0x01,0x2A),
-    CASE(false,0x30,0x0A,0x02,0x01,0x05,0xA0,0x05,0x30,0x04,0x01,0x01,0xFF),
-    CASE(false,0x30,0x0D,0x02,0x01,0x05,0xA0,0x08,0x30,0x06,0x02,0x01,0x2A,0x01,0x01,0xFF),
-    CASE(false,0x30,0x0D,0x02,0x01,0x05,0xA1,0x08,0x30,0x06,0x01,0x01,0xFF,0x02,0x01,0x2A),
+  test_case cases[] = {
+      CASE(true, 0x30, 0x03, 0x02, 0x01, 0x05),
+      CASE(true, 0x30, 0x0D, 0x02, 0x01, 0x05, 0xA0, 0x08, 0x30, 0x06, 0x01,
+           0x01, 0xFF, 0x02, 0x01, 0x2A),
+      CASE(false, 0x30, 0x0A, 0x02, 0x01, 0x05, 0x80, 0x05, 0x30, 0x03, 0x01,
+           0x01, 0xFF),
+      CASE(false, 0x30, 0x08, 0x02, 0x01, 0x05, 0xA0, 0x03, 0x02, 0x01, 0x2A),
+      CASE(false, 0x30, 0x0B, 0x02, 0x01, 0x05, 0xA0, 0x06, 0x01, 0x01, 0xFF,
+           0x02, 0x01, 0x2A),
+      CASE(false, 0x30, 0x0A, 0x02, 0x01, 0x05, 0xA0, 0x05, 0x30, 0x04, 0x01,
+           0x01, 0xFF),
+      CASE(false, 0x30, 0x0D, 0x02, 0x01, 0x05, 0xA0, 0x08, 0x30, 0x06, 0x02,
+           0x01, 0x2A, 0x01, 0x01, 0xFF),
+      CASE(false, 0x30, 0x0D, 0x02, 0x01, 0x05, 0xA1, 0x08, 0x30, 0x06, 0x01,
+           0x01, 0xFF, 0x02, 0x01, 0x2A),
   };
 
   int len = ARRAY_LEN(cases);
-  for (int i=0; i<len; i++) {
-    test_case tc=cases[i];
+  for (int i = 0; i < len; i++) {
+    test_case tc = cases[i];
     der_element_t *root = NULL;
-    der_decode_status_t parse_result= der_element_decode(tc.data,tc.len,&root);
-    char msg[40]={0};
-    snprintf(msg,20,"case=%d\n",i);
+    der_decode_status_t parse_result =
+        der_element_decode(tc.data, tc.len, &root);
+    char msg[40] = {0};
+    snprintf(msg, 20, "case=%d\n", i);
 
-    asn1_value_t *out=NULL;
-    bool is_valid=validate_schema(&parent_field,root,&out);
-    if(is_valid!=tc.result){
-      print_field(&parent_field,0);
+    asn1_value_t *out = NULL;
+    bool is_valid = validate_schema(&parent_field, root, &out);
+    if (is_valid != tc.result) {
+      print_field(&parent_field, 0);
       der_print_element_tree(root);
     }
-    TEST_ASSERT_EQUAL_MESSAGE(tc.result,is_valid,msg);
+    TEST_ASSERT_EQUAL_MESSAGE(tc.result, is_valid, msg);
   }
 }
 
@@ -451,76 +470,77 @@ static void test_validate_explicit_sequence(void)
    }
    }
    */
-static void test_validate_choice()
-{
-  asn1_type_definition_t parent_field={0};	
-  parent_field.name="Example";
-  parent_field.value_type=ASN1_SEQUENCE;
-  parent_field.required=true;
+static void test_validate_choice() {
+  asn1_type_definition_t parent_field = {0};
+  parent_field.name = "Example";
+  parent_field.value_type = ASN1_SEQUENCE;
+  parent_field.required = true;
 
-  asn1_type_definition_t field1={0};	
-  field1.name="foo";
-  field1.value_type=ASN1_INTEGER;
-  field1.required=true;
+  asn1_type_definition_t field1 = {0};
+  field1.name = "foo";
+  field1.value_type = ASN1_INTEGER;
+  field1.required = true;
 
   asn1_type_definition_t field2 = {0};
   field2.name = "bar";
   field2.value_type = ASN1_CHOICE;
   field2.required = true;
 
-  asn1_type_definition_t option1={0};	
-  option1.name="a";
-  option1.value_type=ASN1_UTF8String;
+  asn1_type_definition_t option1 = {0};
+  option1.name = "a";
+  option1.value_type = ASN1_UTF8String;
 
-  asn1_type_definition_t option2={0};	
-  option2.name="b";
-  option2.value_type=ASN1_OBJECT_IDENTIFIER;
+  asn1_type_definition_t option2 = {0};
+  option2.name = "b";
+  option2.value_type = ASN1_OBJECT_IDENTIFIER;
 
-  asn1_type_definition_t option3={0};	
-  option3.name="c";
-  option3.value_type=ASN1_SEQUENCE_OF;
+  asn1_type_definition_t option3 = {0};
+  option3.name = "c";
+  option3.value_type = ASN1_SEQUENCE_OF;
 
   asn1_type_definition_t o3i = {0};
-  o3i.value_type=ASN1_INTEGER;
-  o3i.required=true;
-  o3i.has_default=false;
+  o3i.value_type = ASN1_INTEGER;
+  o3i.required = true;
+  o3i.has_default = false;
 
+  add_field(&parent_field, &field1);
+  add_field(&parent_field, &field2);
 
-  add_field(&parent_field,&field1);
-  add_field(&parent_field,&field2);
+  add_field(&field2, &option1);
+  add_field(&field2, &option2);
+  add_field(&field2, &option3);
 
-  add_field(&field2,&option1);
-  add_field(&field2,&option2);
-  add_field(&field2,&option3);
+  add_field(&option3, &o3i);
 
-  add_field(&option3,&o3i);
-
-  test_case cases[]={
-    CASE(true,0x30,0x08,0x02,0x01,0x01,0x0C,0x03,0x66,0x6F,0x6F),
-    CASE(true,0x30,0x0A,0x02,0x01,0x01,0x06,0x05,0x2A,0x86,0x48,0x86,0xF7),
-    CASE(true,0x30,0x08,0x02,0x01,0x01,0x30,0x03,0x02,0x01,0x01),
-    CASE(true,0x30,0x0C,0x02,0x01,0x2A,0x30,0x07,0x02,0x01,0x00,0x02,0x02,0xFF,0x9C),
-    CASE(false,0x30,0x03,0x02,0x01,0x01),
-    CASE(false,0x30,0x07,0x02,0x01,0x01,0x01,0x01,0x01,0x01),
-    CASE(false,0x30,0x10,0x02,0x01,0x01,0x06,0x06,0x2A,0x86,0x48,0x86,0xF7,0x0D,0x0C,0x03,0x66,0x6F,0x6F),
+  test_case cases[] = {
+      CASE(true, 0x30, 0x08, 0x02, 0x01, 0x01, 0x0C, 0x03, 0x66, 0x6F, 0x6F),
+      CASE(true, 0x30, 0x0A, 0x02, 0x01, 0x01, 0x06, 0x05, 0x2A, 0x86, 0x48,
+           0x86, 0xF7),
+      CASE(true, 0x30, 0x08, 0x02, 0x01, 0x01, 0x30, 0x03, 0x02, 0x01, 0x01),
+      CASE(true, 0x30, 0x0C, 0x02, 0x01, 0x2A, 0x30, 0x07, 0x02, 0x01, 0x00,
+           0x02, 0x02, 0xFF, 0x9C),
+      CASE(false, 0x30, 0x03, 0x02, 0x01, 0x01),
+      CASE(false, 0x30, 0x07, 0x02, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01),
+      CASE(false, 0x30, 0x10, 0x02, 0x01, 0x01, 0x06, 0x06, 0x2A, 0x86, 0x48,
+           0x86, 0xF7, 0x0D, 0x0C, 0x03, 0x66, 0x6F, 0x6F),
   };
 
   int len = ARRAY_LEN(cases);
-  for (int i=0; i<len; i++) {
-    test_case tc=cases[i];
+  for (int i = 0; i < len; i++) {
+    test_case tc = cases[i];
     der_element_t *root = NULL;
-    der_decode_status_t parse_result= der_element_decode(tc.data,tc.len,&root);
-    char msg[40]={0};
-    snprintf(msg,20,"case=%d\n",i);
-    asn1_value_t *out=NULL;
-    bool is_valid=validate_schema(&parent_field,root,&out);
-    if(is_valid!=tc.result){
-      print_field(&parent_field,0);
+    der_decode_status_t parse_result =
+        der_element_decode(tc.data, tc.len, &root);
+    char msg[40] = {0};
+    snprintf(msg, 20, "case=%d\n", i);
+    asn1_value_t *out = NULL;
+    bool is_valid = validate_schema(&parent_field, root, &out);
+    if (is_valid != tc.result) {
+      print_field(&parent_field, 0);
       der_print_element_tree(root);
     }
-    TEST_ASSERT_EQUAL_MESSAGE(tc.result,is_valid,msg);
+    TEST_ASSERT_EQUAL_MESSAGE(tc.result, is_valid, msg);
   }
-
 }
 
 /*
@@ -533,106 +553,113 @@ static void test_validate_choice()
    subjectPublicKey     BIT STRING
    }
    */
-static void test_validate_nested_fields()
-{
-  asn1_type_definition_t algo_field={0};	
-  algo_field.name="AlgorithmIdentifier";
-  algo_field.value_type=ASN1_SEQUENCE;
-  algo_field.required=true;
-
-  asn1_type_definition_t field1={0};	
-  field1.name="algorithm";
-  field1.value_type=ASN1_OBJECT_IDENTIFIER;
-  field1.required=true;
-
-  asn1_type_definition_t field2={0};	
-  field2.name="parameters";
-  field2.value_type=ASN1_ANY;
-  field2.required=false;
-
-  asn1_type_definition_t parent_field={0};	
-  parent_field.name="SubjectPublicKeyInfo";
-  parent_field.value_type=ASN1_SEQUENCE;
-  parent_field.required=true;
-
-  asn1_type_definition_t field4={0};	
-  field4.name="algorithm";
-  field4.value_type=ASN1_REFERENCE_TYPE;
-  field4.required=true;
-
-  asn1_type_definition_t field3={0};	
-  field3.name="subjectPublicKey";
-  field3.required=true;
-  field3.value_type=ASN1_BIT_STRING;
-
-  add_field(&algo_field,&field1);
-  add_field(&algo_field,&field2);
-
-  add_field(&field4,&algo_field);
-
-  add_field(&parent_field,&field4);
-  add_field(&parent_field,&field3);
-
-  test_case cases[]={
-    CASE(true,0x30,0x11,0x30,0x0D,0x06,0x09,0x2A,0x86,0x48,0x86,0xF7,0x0D,0x01,0x01,0x01,0x05,0x00,0x03,0x00),
-    CASE(true,0x30,0x12,0x30,0x0D,0x06,0x09,0x2A,0x86,0x48,0x86,0xF7,0x0D,0x01,0x01,0x01,0x05,0x00,0x03,0x01,0x00),
-    CASE(false,0x30,0x03,0x03,0x01,0x00,0x00),
-    CASE(false,0x30,0x11,0x03,0x00,0x30,0x0D,0x06,0x09,0x2A,0x86,0x48,0x86,0xF7,0x0D,0x01,0x01,0x01,0x05,0x00),
-    CASE(false,0x30,0x0B,0x06,0x09,0x2A,0x86,0x48,0x86,0xF7,0x0D,0x01,0x01,0x01,0x03,0x00),
-    CASE(false,0x30,0x09,0x30,0x03,0x05,0x01,0x00,0x03,0x01,0x00,0x00),
-  };
-
-  int len = ARRAY_LEN(cases);
-  for (int i=0; i<len; i++) {
-    test_case tc=cases[i];
-    der_element_t *root = NULL;
-    der_decode_status_t parse_result= der_element_decode(tc.data,tc.len,&root);
-    char msg[40]={0};
-    snprintf(msg,20,"case=%d\n",i);
-    asn1_value_t *out=NULL;
-    bool is_valid=validate_schema(&parent_field,root,&out);
-    if(is_valid!=tc.result){
-      print_field(&parent_field,0);
-      der_print_element_tree(root);
-    }
-    TEST_ASSERT_EQUAL_MESSAGE(tc.result,is_valid,msg);
-  }
-}
-
-/*
-   Numbers ::= SEQUENCE OF INTEGER
-   */
-static void test_validate_sequence_of()
-{
-  asn1_type_definition_t parent = {0};
-  parent.name = "Numbers";
-  parent.value_type = ASN1_SEQUENCE_OF;
-  parent.required = true;
+static void test_validate_nested_fields() {
+  asn1_type_definition_t algo_field = {0};
+  algo_field.name = "AlgorithmIdentifier";
+  algo_field.value_type = ASN1_SEQUENCE;
+  algo_field.required = true;
 
   asn1_type_definition_t field1 = {0};
-  field1.value_type=ASN1_INTEGER;
-  field1.required=true;
-  field1.has_default=false;
+  field1.name = "algorithm";
+  field1.value_type = ASN1_OBJECT_IDENTIFIER;
+  field1.required = true;
 
-  add_field(&parent,&field1);
+  asn1_type_definition_t field2 = {0};
+  field2.name = "parameters";
+  field2.value_type = ASN1_ANY;
+  field2.required = false;
+
+  asn1_type_definition_t parent_field = {0};
+  parent_field.name = "SubjectPublicKeyInfo";
+  parent_field.value_type = ASN1_SEQUENCE;
+  parent_field.required = true;
+
+  asn1_type_definition_t field4 = {0};
+  field4.name = "algorithm";
+  field4.value_type = ASN1_REFERENCE_TYPE;
+  field4.required = true;
+
+  asn1_type_definition_t field3 = {0};
+  field3.name = "subjectPublicKey";
+  field3.required = true;
+  field3.value_type = ASN1_BIT_STRING;
+
+  add_field(&algo_field, &field1);
+  add_field(&algo_field, &field2);
+
+  add_field(&field4, &algo_field);
+
+  add_field(&parent_field, &field4);
+  add_field(&parent_field, &field3);
 
   test_case cases[] = {
-    CASE(true,0x30,0x09,0x02,0x01,0x01,0x02,0x01,0x02,0x02,0x01,0x03),
-    CASE(false,0x30,0x09,0x02,0x01,0x01,0x0C,0x01,'A',0x02,0x01,0x02),
-    CASE(false,0x30,0x00),
-    CASE(false,0x30,0x05,0x30,0x03,0x02,0x01,0x01),
+      CASE(true, 0x30, 0x11, 0x30, 0x0D, 0x06, 0x09, 0x2A, 0x86, 0x48, 0x86,
+           0xF7, 0x0D, 0x01, 0x01, 0x01, 0x05, 0x00, 0x03, 0x00),
+      CASE(true, 0x30, 0x12, 0x30, 0x0D, 0x06, 0x09, 0x2A, 0x86, 0x48, 0x86,
+           0xF7, 0x0D, 0x01, 0x01, 0x01, 0x05, 0x00, 0x03, 0x01, 0x00),
+      CASE(false, 0x30, 0x03, 0x03, 0x01, 0x00, 0x00),
+      CASE(false, 0x30, 0x11, 0x03, 0x00, 0x30, 0x0D, 0x06, 0x09, 0x2A, 0x86,
+           0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x01, 0x05, 0x00),
+      CASE(false, 0x30, 0x0B, 0x06, 0x09, 0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D,
+           0x01, 0x01, 0x01, 0x03, 0x00),
+      CASE(false, 0x30, 0x09, 0x30, 0x03, 0x05, 0x01, 0x00, 0x03, 0x01, 0x00,
+           0x00),
   };
 
   int len = ARRAY_LEN(cases);
   for (int i = 0; i < len; i++) {
     test_case tc = cases[i];
     der_element_t *root = NULL;
-    der_decode_status_t parse_result= der_element_decode(tc.data,tc.len,&root);
+    der_decode_status_t parse_result =
+        der_element_decode(tc.data, tc.len, &root);
     char msg[40] = {0};
     snprintf(msg, 20, "case=%d\n", i);
-    asn1_value_t *out=NULL;
-    bool is_valid = validate_schema(&parent, root,&out);
-    print_debug(is_valid,tc.data,tc.len,root,&parent,out);
+    asn1_value_t *out = NULL;
+    bool is_valid = validate_schema(&parent_field, root, &out);
+    if (is_valid != tc.result) {
+      print_field(&parent_field, 0);
+      der_print_element_tree(root);
+    }
+    TEST_ASSERT_EQUAL_MESSAGE(tc.result, is_valid, msg);
+  }
+}
+
+/*
+   Numbers ::= SEQUENCE OF INTEGER
+   */
+static void test_validate_sequence_of() {
+  asn1_type_definition_t parent = {0};
+  parent.name = "Numbers";
+  parent.value_type = ASN1_SEQUENCE_OF;
+  parent.required = true;
+
+  asn1_type_definition_t field1 = {0};
+  field1.value_type = ASN1_INTEGER;
+  field1.required = true;
+  field1.has_default = false;
+
+  add_field(&parent, &field1);
+
+  test_case cases[] = {
+      CASE(true, 0x30, 0x09, 0x02, 0x01, 0x01, 0x02, 0x01, 0x02, 0x02, 0x01,
+           0x03),
+      CASE(false, 0x30, 0x09, 0x02, 0x01, 0x01, 0x0C, 0x01, 'A', 0x02, 0x01,
+           0x02),
+      CASE(false, 0x30, 0x00),
+      CASE(false, 0x30, 0x05, 0x30, 0x03, 0x02, 0x01, 0x01),
+  };
+
+  int len = ARRAY_LEN(cases);
+  for (int i = 0; i < len; i++) {
+    test_case tc = cases[i];
+    der_element_t *root = NULL;
+    der_decode_status_t parse_result =
+        der_element_decode(tc.data, tc.len, &root);
+    char msg[40] = {0};
+    snprintf(msg, 20, "case=%d\n", i);
+    asn1_value_t *out = NULL;
+    bool is_valid = validate_schema(&parent, root, &out);
+    print_debug(is_valid, tc.data, tc.len, root, &parent, out);
     TEST_ASSERT_EQUAL_MESSAGE(tc.result, is_valid, msg);
   }
 }
@@ -645,57 +672,65 @@ AttributeTypeAndValue ::= SEQUENCE {
   value   ANY
 }
 */
-static void test_validate_set()
-{
+static void test_validate_set() {
   asn1_type_definition_t parent = {0};
   parent.name = "Name";
   parent.value_type = ASN1_SEQUENCE_OF;
   parent.required = true;
 
   asn1_type_definition_t field1 = {0};
-  field1.name="RelativeDistinguishedName";
-  field1.value_type=ASN1_SET_OF;
+  field1.name = "RelativeDistinguishedName";
+  field1.value_type = ASN1_SET_OF;
 
-  asn1_type_definition_t field2={0};
-  field2.name="AttributeTypeAndValue";
-  field2.value_type=ASN1_SEQUENCE;
-  field2.required=true;
+  asn1_type_definition_t field2 = {0};
+  field2.name = "AttributeTypeAndValue";
+  field2.value_type = ASN1_SEQUENCE;
+  field2.required = true;
 
-  asn1_type_definition_t field3={0};
-  field3.name="type";
-  field3.value_type=ASN1_OBJECT_IDENTIFIER;
-  field3.required=true;
+  asn1_type_definition_t field3 = {0};
+  field3.name = "type";
+  field3.value_type = ASN1_OBJECT_IDENTIFIER;
+  field3.required = true;
 
-  asn1_type_definition_t field4={0};
-  field4.name="value";
-  field4.value_type=ASN1_ANY;
-  field4.required=true;
+  asn1_type_definition_t field4 = {0};
+  field4.name = "value";
+  field4.value_type = ASN1_ANY;
+  field4.required = true;
 
-  add_field(&parent,&field1);
-  add_field(&field1,&field2);
-  add_field(&field2,&field3);
-  add_field(&field2,&field4);
+  add_field(&parent, &field1);
+  add_field(&field1, &field2);
+  add_field(&field2, &field3);
+  add_field(&field2, &field4);
 
   test_case cases[] = {
-    CASE(true,0x30,0x13,0x31,0x11,0x30,0x0F,0x06,0x03,0x55,0x04,0x03,0x0C,0x08,0x4A,0x6F,0x68,0x6E,0x20,0x44,0x6F,0x65),
-    CASE(true,0x30,0x1E,0x31,0x1C,0x30,0x0F,0x06,0x03,0x55,0x04,0x03,0x0C,0x08,0x4A,0x6F,0x68,0x6E,0x20,0x44,0x6F,0x65,0x30,0x09,0x06,0x03,0x55,0x04,0x07,0x0C,0x02,0x43,0x41),
-    CASE(true,0x30,0x0B,0x31,0x09,0x30,0x07,0x06,0x03,0x55,0x04,0x03,0x0C,0x00),
-    CASE(true,0x30,0x0E,0x31,0x0C,0x30,0x0A,0x06,0x03,0x55,0x04,0x06,0x13,0x03,0x55,0x53,0x41),
-    CASE(false,0x31,0x13,0x31,0x11,0x30,0x0F,0x06,0x03,0x55,0x04,0x03,0x0C,0x08,0x4A,0x6F,0x68,0x6E,0x20,0x44,0x6F,0x65),
-    CASE(false,0x30,0x13,0x30,0x11,0x30,0x0F,0x06,0x03,0x55,0x04,0x03,0x0C,0x08,0x4A,0x6F,0x68,0x6E,0x20,0x44,0x6F,0x65),
-    CASE(false,0x30,0x0E,0x31,0x0C,0x30,0x0A,0x0C,0x08,0x4A,0x6F,0x68,0x6E,0x20,0x44,0x6F,0x65),
+      CASE(true, 0x30, 0x13, 0x31, 0x11, 0x30, 0x0F, 0x06, 0x03, 0x55, 0x04,
+           0x03, 0x0C, 0x08, 0x4A, 0x6F, 0x68, 0x6E, 0x20, 0x44, 0x6F, 0x65),
+      CASE(true, 0x30, 0x1E, 0x31, 0x1C, 0x30, 0x0F, 0x06, 0x03, 0x55, 0x04,
+           0x03, 0x0C, 0x08, 0x4A, 0x6F, 0x68, 0x6E, 0x20, 0x44, 0x6F, 0x65,
+           0x30, 0x09, 0x06, 0x03, 0x55, 0x04, 0x07, 0x0C, 0x02, 0x43, 0x41),
+      CASE(true, 0x30, 0x0B, 0x31, 0x09, 0x30, 0x07, 0x06, 0x03, 0x55, 0x04,
+           0x03, 0x0C, 0x00),
+      CASE(true, 0x30, 0x0E, 0x31, 0x0C, 0x30, 0x0A, 0x06, 0x03, 0x55, 0x04,
+           0x06, 0x13, 0x03, 0x55, 0x53, 0x41),
+      CASE(false, 0x31, 0x13, 0x31, 0x11, 0x30, 0x0F, 0x06, 0x03, 0x55, 0x04,
+           0x03, 0x0C, 0x08, 0x4A, 0x6F, 0x68, 0x6E, 0x20, 0x44, 0x6F, 0x65),
+      CASE(false, 0x30, 0x13, 0x30, 0x11, 0x30, 0x0F, 0x06, 0x03, 0x55, 0x04,
+           0x03, 0x0C, 0x08, 0x4A, 0x6F, 0x68, 0x6E, 0x20, 0x44, 0x6F, 0x65),
+      CASE(false, 0x30, 0x0E, 0x31, 0x0C, 0x30, 0x0A, 0x0C, 0x08, 0x4A, 0x6F,
+           0x68, 0x6E, 0x20, 0x44, 0x6F, 0x65),
   };
 
   int len = ARRAY_LEN(cases);
   for (int i = 0; i < len; i++) {
     test_case tc = cases[i];
     der_element_t *root = NULL;
-    der_decode_status_t parse_result= der_element_decode(tc.data,tc.len,&root);
+    der_decode_status_t parse_result =
+        der_element_decode(tc.data, tc.len, &root);
     char msg[40] = {0};
     snprintf(msg, 20, "case=%d\n", i);
-    asn1_value_t *out=NULL;
-    bool is_valid = validate_schema(&parent, root,&out);
-    print_debug(is_valid,tc.data,tc.len,root,&parent,out);
+    asn1_value_t *out = NULL;
+    bool is_valid = validate_schema(&parent, root, &out);
+    print_debug(is_valid, tc.data, tc.len, root, &parent, out);
     TEST_ASSERT_EQUAL_MESSAGE(tc.result, is_valid, msg);
   }
 }
@@ -726,8 +761,7 @@ static void test_validate_set()
    binValue        OCTET STRING
    }
    */
-static void test_validate_complex()
-{
+static void test_validate_complex() {
   asn1_type_definition_t complex_payload = {0};
   complex_payload.name = "ComplexPayload";
   complex_payload.value_type = ASN1_SEQUENCE;
@@ -744,12 +778,11 @@ static void test_validate_complex()
   cp_values.required = true;
 
   asn1_type_definition_t integer = {0};
-  integer.value_type=ASN1_INTEGER;
-  integer.required=true;
-  integer.has_default=false;
+  integer.value_type = ASN1_INTEGER;
+  integer.required = true;
+  integer.has_default = false;
 
-  add_field(&cp_values,&integer);
-
+  add_field(&cp_values, &integer);
 
   asn1_type_definition_t cp_extra = {0};
   cp_extra.name = "extra";
@@ -823,7 +856,6 @@ static void test_validate_complex()
 
   add_field(&attr_value, &attribute_value);
 
-
   asn1_type_definition_t final_test = {0};
   final_test.name = "FinalTest";
   final_test.value_type = ASN1_SEQUENCE;
@@ -861,23 +893,26 @@ static void test_validate_complex()
 
   add_field(&ft_payload, &payload);
 
-  //TODO:add some negative test cases
+  // TODO:add some negative test cases
   test_case cases[] = {
-    CASE(true,0x30,0x06,0x02,0x01,0x2A,0x02,0x01,0x05),
-    CASE(true,0x30,0x0B,0xA0,0x03,0x02,0x01,0x02,0x02,0x01,0x2A,0x02,0x01,0x05),
-    CASE(true,0x30,0x10,0x02,0x01,0x01,0xA1,0x0B,0x01,0x01,0xFF,0x30,0x06,0x02,0x01,0x01,0x02,0x01,0x02),
+      CASE(true, 0x30, 0x06, 0x02, 0x01, 0x2A, 0x02, 0x01, 0x05),
+      CASE(true, 0x30, 0x0B, 0xA0, 0x03, 0x02, 0x01, 0x02, 0x02, 0x01, 0x2A,
+           0x02, 0x01, 0x05),
+      CASE(true, 0x30, 0x10, 0x02, 0x01, 0x01, 0xA1, 0x0B, 0x01, 0x01, 0xFF,
+           0x30, 0x06, 0x02, 0x01, 0x01, 0x02, 0x01, 0x02),
   };
 
   int len = ARRAY_LEN(cases);
   for (int i = 0; i < len; i++) {
     test_case tc = cases[i];
     der_element_t *root = NULL;
-    der_decode_status_t parse_result= der_element_decode(tc.data,tc.len,&root);
+    der_decode_status_t parse_result =
+        der_element_decode(tc.data, tc.len, &root);
     char msg[40] = {0};
     snprintf(msg, 20, "case=%d\n", i);
-    asn1_value_t *out=NULL;
-    bool is_valid = validate_schema(&final_test, root,&out);
-    print_debug(is_valid,tc.data,tc.len,root,&final_test,out);
+    asn1_value_t *out = NULL;
+    bool is_valid = validate_schema(&final_test, root, &out);
+    print_debug(is_valid, tc.data, tc.len, root, &final_test, out);
     TEST_ASSERT_EQUAL_MESSAGE(tc.result, is_valid, msg);
   }
 }
@@ -888,41 +923,40 @@ static void test_validate_complex()
    b INTEGER
    }
    */
-static void test_bind_sequence()
-{
+static void test_bind_sequence() {
   asn1_type_definition_t parent = {0};
   parent.name = "Example";
   parent.value_type = ASN1_SEQUENCE;
   parent.required = true;
 
   asn1_type_definition_t field1 = {0};
-  field1.name="a";
-  field1.value_type=ASN1_INTEGER;
-  field1.required=true;
+  field1.name = "a";
+  field1.value_type = ASN1_INTEGER;
+  field1.required = true;
 
   asn1_type_definition_t field2 = {0};
-  field2.name="b";
-  field2.value_type=ASN1_INTEGER;
-  field2.required=true;
+  field2.name = "b";
+  field2.value_type = ASN1_INTEGER;
+  field2.required = true;
 
-  add_field(&parent,&field1);
-  add_field(&parent,&field2);
+  add_field(&parent, &field1);
+  add_field(&parent, &field2);
 
-  uint8_t buf[]={0x30,0x06,0x02,0x01,0x01,0x02,0x01,0x02};
+  uint8_t buf[] = {0x30, 0x06, 0x02, 0x01, 0x01, 0x02, 0x01, 0x02};
 
-  size_t len=ARRAY_LEN(buf);
+  size_t len = ARRAY_LEN(buf);
   der_element_t *tlv_root = NULL;
-  der_decode_status_t parse_result= der_element_decode(buf,len,&tlv_root);
-  asn1_value_t *value=NULL;
-  bool is_valid = validate_schema(&parent, tlv_root,&value);
-  print_debug(is_valid,buf,len,tlv_root,&parent,value);
+  der_decode_status_t parse_result = der_element_decode(buf, len, &tlv_root);
+  asn1_value_t *value = NULL;
+  bool is_valid = validate_schema(&parent, tlv_root, &value);
+  print_debug(is_valid, buf, len, tlv_root, &parent, value);
   TEST_ASSERT_EQUAL(true, is_valid);
 
-  TEST_ASSERT_EQUAL_PTR(value->field,&parent);
-  TEST_ASSERT_EQUAL_PTR(value->children[0]->tlv,tlv_root->children[0]);
-  TEST_ASSERT_EQUAL_PTR(value->children[0]->field,&field1);
-  TEST_ASSERT_EQUAL_PTR(value->children[1]->tlv,tlv_root->children[1]);
-  TEST_ASSERT_EQUAL_PTR(value->children[1]->field,&field2);
+  TEST_ASSERT_EQUAL_PTR(value->field, &parent);
+  TEST_ASSERT_EQUAL_PTR(value->children[0]->tlv, tlv_root->children[0]);
+  TEST_ASSERT_EQUAL_PTR(value->children[0]->field, &field1);
+  TEST_ASSERT_EQUAL_PTR(value->children[1]->tlv, tlv_root->children[1]);
+  TEST_ASSERT_EQUAL_PTR(value->children[1]->field, &field2);
 }
 
 /*
@@ -932,49 +966,48 @@ static void test_bind_sequence()
    c INTEGER
    }
    */
-static void test_bind_sequence_with_optional()
-{
+static void test_bind_sequence_with_optional() {
   asn1_type_definition_t parent = {0};
   parent.name = "Example";
   parent.value_type = ASN1_SEQUENCE;
   parent.required = true;
 
   asn1_type_definition_t field1 = {0};
-  field1.name="a";
-  field1.value_type=ASN1_INTEGER;
-  field1.required=true;
+  field1.name = "a";
+  field1.value_type = ASN1_INTEGER;
+  field1.required = true;
 
   asn1_type_definition_t field2 = {0};
-  field2.name="b";
-  field2.value_type=ASN1_INTEGER;
-  field2.required=false;
+  field2.name = "b";
+  field2.value_type = ASN1_INTEGER;
+  field2.required = false;
 
   asn1_type_definition_t field3 = {0};
-  field3.name="c";
-  field3.value_type=ASN1_INTEGER;
-  field3.required=true;
+  field3.name = "c";
+  field3.value_type = ASN1_INTEGER;
+  field3.required = true;
 
-  add_field(&parent,&field1);
-  add_field(&parent,&field2);
-  add_field(&parent,&field3);
+  add_field(&parent, &field1);
+  add_field(&parent, &field2);
+  add_field(&parent, &field3);
 
-  uint8_t buf[]={0x30,0x06,0x02,0x01,0x01,0x02,0x01,0x03};
+  uint8_t buf[] = {0x30, 0x06, 0x02, 0x01, 0x01, 0x02, 0x01, 0x03};
 
-  size_t len=ARRAY_LEN(buf);
+  size_t len = ARRAY_LEN(buf);
   der_element_t *tlv_root = NULL;
-  der_decode_status_t parse_result= der_element_decode(buf,len,&tlv_root);
-  asn1_value_t *value=NULL;
-  bool is_valid = validate_schema(&parent, tlv_root,&value);
-  print_debug(is_valid,buf,len,tlv_root,&parent,value);
+  der_decode_status_t parse_result = der_element_decode(buf, len, &tlv_root);
+  asn1_value_t *value = NULL;
+  bool is_valid = validate_schema(&parent, tlv_root, &value);
+  print_debug(is_valid, buf, len, tlv_root, &parent, value);
   TEST_ASSERT_EQUAL(true, is_valid);
 
-  TEST_ASSERT_EQUAL_PTR(value->field,&parent);
-  TEST_ASSERT_EQUAL_PTR(value->children[0]->tlv,tlv_root->children[0]);
-  TEST_ASSERT_EQUAL_PTR(value->children[0]->field,&field1);
-  TEST_ASSERT_EQUAL_PTR(value->children[1]->tlv,NULL);
-  TEST_ASSERT_EQUAL_PTR(value->children[1]->field,&field2);
-  TEST_ASSERT_EQUAL_PTR(value->children[2]->tlv,tlv_root->children[1]);
-  TEST_ASSERT_EQUAL_PTR(value->children[2]->field,&field3);
+  TEST_ASSERT_EQUAL_PTR(value->field, &parent);
+  TEST_ASSERT_EQUAL_PTR(value->children[0]->tlv, tlv_root->children[0]);
+  TEST_ASSERT_EQUAL_PTR(value->children[0]->field, &field1);
+  TEST_ASSERT_EQUAL_PTR(value->children[1]->tlv, NULL);
+  TEST_ASSERT_EQUAL_PTR(value->children[1]->field, &field2);
+  TEST_ASSERT_EQUAL_PTR(value->children[2]->tlv, tlv_root->children[1]);
+  TEST_ASSERT_EQUAL_PTR(value->children[2]->field, &field3);
 }
 
 /*
@@ -984,50 +1017,49 @@ static void test_bind_sequence_with_optional()
    c INTEGER
    }
    */
-static void test_bind_sequence_with_default()
-{
+static void test_bind_sequence_with_default() {
   asn1_type_definition_t parent = {0};
   parent.name = "Example";
   parent.value_type = ASN1_SEQUENCE;
   parent.required = true;
 
   asn1_type_definition_t field1 = {0};
-  field1.name="a";
-  field1.value_type=ASN1_INTEGER;
-  field1.required=true;
+  field1.name = "a";
+  field1.value_type = ASN1_INTEGER;
+  field1.required = true;
 
   asn1_type_definition_t field2 = {0};
-  field2.name="b";
-  field2.value_type=ASN1_INTEGER;
-  field2.required=true;
-  field2.has_default=true;
+  field2.name = "b";
+  field2.value_type = ASN1_INTEGER;
+  field2.required = true;
+  field2.has_default = true;
 
   asn1_type_definition_t field3 = {0};
-  field3.name="c";
-  field3.value_type=ASN1_INTEGER;
-  field3.required=true;
+  field3.name = "c";
+  field3.value_type = ASN1_INTEGER;
+  field3.required = true;
 
-  add_field(&parent,&field1);
-  add_field(&parent,&field2);
-  add_field(&parent,&field3);
+  add_field(&parent, &field1);
+  add_field(&parent, &field2);
+  add_field(&parent, &field3);
 
-  uint8_t buf[]={0x30,0x06,0x02,0x01,0x01,0x02,0x01,0x03};
+  uint8_t buf[] = {0x30, 0x06, 0x02, 0x01, 0x01, 0x02, 0x01, 0x03};
 
-  size_t len=ARRAY_LEN(buf);
+  size_t len = ARRAY_LEN(buf);
   der_element_t *tlv_root = NULL;
-  der_decode_status_t parse_result= der_element_decode(buf,len,&tlv_root);
-  asn1_value_t *value=NULL;
-  bool is_valid = validate_schema(&parent, tlv_root,&value);
-  print_debug(is_valid,buf,len,tlv_root,&parent,value);
+  der_decode_status_t parse_result = der_element_decode(buf, len, &tlv_root);
+  asn1_value_t *value = NULL;
+  bool is_valid = validate_schema(&parent, tlv_root, &value);
+  print_debug(is_valid, buf, len, tlv_root, &parent, value);
   TEST_ASSERT_EQUAL(true, is_valid);
 
-  TEST_ASSERT_EQUAL_PTR(value->field,&parent);
-  TEST_ASSERT_EQUAL_PTR(value->children[0]->tlv,tlv_root->children[0]);
-  TEST_ASSERT_EQUAL_PTR(value->children[0]->field,&field1);
-  TEST_ASSERT_EQUAL_PTR(value->children[1]->tlv,NULL);
-  TEST_ASSERT_EQUAL_PTR(value->children[1]->field,&field2);
-  TEST_ASSERT_EQUAL_PTR(value->children[2]->tlv,tlv_root->children[1]);
-  TEST_ASSERT_EQUAL_PTR(value->children[2]->field,&field3);
+  TEST_ASSERT_EQUAL_PTR(value->field, &parent);
+  TEST_ASSERT_EQUAL_PTR(value->children[0]->tlv, tlv_root->children[0]);
+  TEST_ASSERT_EQUAL_PTR(value->children[0]->field, &field1);
+  TEST_ASSERT_EQUAL_PTR(value->children[1]->tlv, NULL);
+  TEST_ASSERT_EQUAL_PTR(value->children[1]->field, &field2);
+  TEST_ASSERT_EQUAL_PTR(value->children[2]->tlv, tlv_root->children[1]);
+  TEST_ASSERT_EQUAL_PTR(value->children[2]->field, &field3);
 }
 
 /*
@@ -1036,39 +1068,38 @@ Example ::= CHOICE {
   b OCTET STRING
 }
 */
-static void test_bind_choice()
-{
+static void test_bind_choice() {
   asn1_type_definition_t parent = {0};
   parent.name = "Example";
   parent.value_type = ASN1_CHOICE;
   parent.required = true;
 
   asn1_type_definition_t field1 = {0};
-  field1.name="a";
-  field1.value_type=ASN1_INTEGER;
-  field1.required=true;
+  field1.name = "a";
+  field1.value_type = ASN1_INTEGER;
+  field1.required = true;
 
   asn1_type_definition_t field2 = {0};
-  field2.name="b";
-  field2.value_type=ASN1_OCTET_STRING;
-  field2.required=true;
+  field2.name = "b";
+  field2.value_type = ASN1_OCTET_STRING;
+  field2.required = true;
 
-  add_field(&parent,&field1);
-  add_field(&parent,&field2);
+  add_field(&parent, &field1);
+  add_field(&parent, &field2);
 
-  uint8_t buf[]={0x02,0x01,0x05};
+  uint8_t buf[] = {0x02, 0x01, 0x05};
 
-  size_t len=ARRAY_LEN(buf);
+  size_t len = ARRAY_LEN(buf);
   der_element_t *tlv_root = NULL;
-  der_decode_status_t parse_result= der_element_decode(buf,len,&tlv_root);
-  asn1_value_t *value=NULL;
-  bool is_valid = validate_schema(&parent, tlv_root,&value);
-  print_debug(is_valid,buf,len,tlv_root,&parent,value);
+  der_decode_status_t parse_result = der_element_decode(buf, len, &tlv_root);
+  asn1_value_t *value = NULL;
+  bool is_valid = validate_schema(&parent, tlv_root, &value);
+  print_debug(is_valid, buf, len, tlv_root, &parent, value);
   TEST_ASSERT_EQUAL(true, is_valid);
 
-  TEST_ASSERT_EQUAL_PTR(value->field,&parent);
-  TEST_ASSERT_EQUAL_PTR(value->children[0]->field,&field1);
-  TEST_ASSERT_EQUAL_PTR(value->children[0]->tlv,tlv_root);
+  TEST_ASSERT_EQUAL_PTR(value->field, &parent);
+  TEST_ASSERT_EQUAL_PTR(value->children[0]->field, &field1);
+  TEST_ASSERT_EQUAL_PTR(value->children[0]->tlv, tlv_root);
 }
 
 /*
@@ -1080,52 +1111,51 @@ Example ::= CHOICE {
   }
 }
 */
-static void test_bind_choice_with_sequence()
-{
+static void test_bind_choice_with_sequence() {
   asn1_type_definition_t parent = {0};
   parent.name = "Example";
   parent.value_type = ASN1_CHOICE;
   parent.required = true;
 
   asn1_type_definition_t field1 = {0};
-  field1.name="a";
-  field1.value_type=ASN1_INTEGER;
-  field1.required=true;
+  field1.name = "a";
+  field1.value_type = ASN1_INTEGER;
+  field1.required = true;
 
   asn1_type_definition_t field2 = {0};
-  field2.name="b";
-  field2.value_type=ASN1_SEQUENCE;
-  field2.required=true;
+  field2.name = "b";
+  field2.value_type = ASN1_SEQUENCE;
+  field2.required = true;
 
   asn1_type_definition_t field3 = {0};
-  field3.name="x";
-  field3.value_type=ASN1_INTEGER;
-  field3.required=true;
+  field3.name = "x";
+  field3.value_type = ASN1_INTEGER;
+  field3.required = true;
 
   asn1_type_definition_t field4 = {0};
-  field4.name="y";
-  field4.value_type=ASN1_INTEGER;
-  field4.required=true;
+  field4.name = "y";
+  field4.value_type = ASN1_INTEGER;
+  field4.required = true;
 
-  add_field(&parent,&field1);
-  add_field(&parent,&field2);
+  add_field(&parent, &field1);
+  add_field(&parent, &field2);
 
-  add_field(&field2,&field3);
-  add_field(&field2,&field4);
+  add_field(&field2, &field3);
+  add_field(&field2, &field4);
 
-  uint8_t buf[]={0x30,0x06,0x02,0x01,0x01,0x02,0x01,0x02};
+  uint8_t buf[] = {0x30, 0x06, 0x02, 0x01, 0x01, 0x02, 0x01, 0x02};
 
-  size_t len=ARRAY_LEN(buf);
+  size_t len = ARRAY_LEN(buf);
   der_element_t *tlv_root = NULL;
-  der_decode_status_t parse_result= der_element_decode(buf,len,&tlv_root);
-  asn1_value_t *value=NULL;
-  bool is_valid = validate_schema(&parent, tlv_root,&value);
-  print_debug(is_valid,buf,len,tlv_root,&parent,value);
+  der_decode_status_t parse_result = der_element_decode(buf, len, &tlv_root);
+  asn1_value_t *value = NULL;
+  bool is_valid = validate_schema(&parent, tlv_root, &value);
+  print_debug(is_valid, buf, len, tlv_root, &parent, value);
   TEST_ASSERT_EQUAL(true, is_valid);
 
-  TEST_ASSERT_EQUAL_PTR(value->field,&parent);
-  TEST_ASSERT_EQUAL_PTR(value->children[0]->field,&field2);
-  TEST_ASSERT_EQUAL_PTR(value->children[0]->tlv,tlv_root);
+  TEST_ASSERT_EQUAL_PTR(value->field, &parent);
+  TEST_ASSERT_EQUAL_PTR(value->children[0]->field, &field2);
+  TEST_ASSERT_EQUAL_PTR(value->children[0]->tlv, tlv_root);
 }
 
 /*
@@ -1134,42 +1164,41 @@ static void test_bind_choice_with_sequence()
    b [1] EXPLICIT INTEGER
    }
    */
-static void test_bind_choice_with_explicit()
-{
+static void test_bind_choice_with_explicit() {
   asn1_type_definition_t parent = {0};
   parent.name = "Example";
   parent.value_type = ASN1_CHOICE;
   parent.required = true;
 
   asn1_type_definition_t field1 = {0};
-  field1.name="a";
-  field1.value_type=ASN1_INTEGER;
-  field1.encoding_type=EXPLICIT;
-  field1.tag_number=0;
-  field1.required=true;
+  field1.name = "a";
+  field1.value_type = ASN1_INTEGER;
+  field1.encoding_type = EXPLICIT;
+  field1.tag_number = 0;
+  field1.required = true;
 
   asn1_type_definition_t field2 = {0};
-  field2.name="b";
-  field2.value_type=ASN1_INTEGER;
-  field2.encoding_type=EXPLICIT;
-  field2.tag_number=1;
-  field2.required=true;
+  field2.name = "b";
+  field2.value_type = ASN1_INTEGER;
+  field2.encoding_type = EXPLICIT;
+  field2.tag_number = 1;
+  field2.required = true;
 
-  add_field(&parent,&field1);
-  add_field(&parent,&field2);
+  add_field(&parent, &field1);
+  add_field(&parent, &field2);
 
-  uint8_t buf[]={0xA1,0x03,0x02,0x01,0x05};
-  size_t len=ARRAY_LEN(buf);
+  uint8_t buf[] = {0xA1, 0x03, 0x02, 0x01, 0x05};
+  size_t len = ARRAY_LEN(buf);
   der_element_t *tlv_root = NULL;
-  der_decode_status_t parse_result= der_element_decode(buf,len,&tlv_root);
-  asn1_value_t *value=NULL;
-  bool is_valid = validate_schema(&parent, tlv_root,&value);
-  print_debug(is_valid,buf,len,tlv_root,&parent,value);
+  der_decode_status_t parse_result = der_element_decode(buf, len, &tlv_root);
+  asn1_value_t *value = NULL;
+  bool is_valid = validate_schema(&parent, tlv_root, &value);
+  print_debug(is_valid, buf, len, tlv_root, &parent, value);
   TEST_ASSERT_EQUAL(true, is_valid);
 
-  TEST_ASSERT_EQUAL_PTR(value->field,&parent);
-  TEST_ASSERT_EQUAL_PTR(value->children[0]->field,&field2);
-  TEST_ASSERT_EQUAL_PTR(value->children[0]->tlv,tlv_root);
+  TEST_ASSERT_EQUAL_PTR(value->field, &parent);
+  TEST_ASSERT_EQUAL_PTR(value->children[0]->field, &field2);
+  TEST_ASSERT_EQUAL_PTR(value->children[0]->tlv, tlv_root);
 }
 
 /*
@@ -1182,69 +1211,69 @@ Payload ::= SEQUENCE {
   value     INTEGER
 }
 */
-static void test_bind_implicit_sequence(void) 
-{
-  asn1_type_definition_t parent_field={0};	
-  parent_field.name="TestImplicit";
-  parent_field.value_type=ASN1_SEQUENCE;
-  parent_field.required=true;
+static void test_bind_implicit_sequence(void) {
+  asn1_type_definition_t parent_field = {0};
+  parent_field.name = "TestImplicit";
+  parent_field.value_type = ASN1_SEQUENCE;
+  parent_field.required = true;
 
-  asn1_type_definition_t field1={0};	
-  field1.name="id";
-  field1.value_type=ASN1_INTEGER;
-  field1.required=true;
+  asn1_type_definition_t field1 = {0};
+  field1.name = "id";
+  field1.value_type = ASN1_INTEGER;
+  field1.required = true;
 
-  asn1_type_definition_t field2={0};	
-  field2.name="payload";
-  field2.tag_number=0;
-  field2.required=false;
-  field2.encoding_type=IMPLICIT;
-  field2.value_type=ASN1_REFERENCE_TYPE;
+  asn1_type_definition_t field2 = {0};
+  field2.name = "payload";
+  field2.tag_number = 0;
+  field2.required = false;
+  field2.encoding_type = IMPLICIT;
+  field2.value_type = ASN1_REFERENCE_TYPE;
 
-  asn1_type_definition_t payload={0};	
-  payload.name="Payload";
-  payload.value_type=ASN1_SEQUENCE;
+  asn1_type_definition_t payload = {0};
+  payload.name = "Payload";
+  payload.value_type = ASN1_SEQUENCE;
 
   asn1_type_definition_t payload_flag = {0};
   payload_flag.name = "flag";
   payload_flag.value_type = ASN1_BOOLEAN;
   payload_flag.required = true;
 
-
   asn1_type_definition_t payload_value = {0};
   payload_value.name = "value";
   payload_value.value_type = ASN1_INTEGER;
   payload_value.required = true;
 
+  add_field(&parent_field, &field1);
+  add_field(&parent_field, &field2);
 
-  add_field(&parent_field,&field1);
-  add_field(&parent_field,&field2);
+  add_field(&payload, &payload_flag);
+  add_field(&payload, &payload_value);
 
-  add_field(&payload,&payload_flag);
-  add_field(&payload,&payload_value);
+  add_field(&field2, &payload);
 
-  add_field(&field2,&payload);
-
-  uint8_t buf[]={0x30,0x0B,0x02,0x01,0x05,0xA0,0x06,0x01,0x01,0xFF,0x02,0x01,0x2A};
+  uint8_t buf[] = {0x30, 0x0B, 0x02, 0x01, 0x05, 0xA0, 0x06,
+                   0x01, 0x01, 0xFF, 0x02, 0x01, 0x2A};
 
   int len = ARRAY_LEN(buf);
   der_element_t *root = NULL;
-  der_decode_status_t parse_result= der_element_decode(buf,len,&root);
-  asn1_value_t *value=NULL;
-  bool is_valid=validate_schema(&parent_field,root,&value);
-  print_debug(is_valid,buf,len,root,&parent_field,value);
-  TEST_ASSERT_EQUAL(true,is_valid);
+  der_decode_status_t parse_result = der_element_decode(buf, len, &root);
+  asn1_value_t *value = NULL;
+  bool is_valid = validate_schema(&parent_field, root, &value);
+  print_debug(is_valid, buf, len, root, &parent_field, value);
+  TEST_ASSERT_EQUAL(true, is_valid);
 
-  TEST_ASSERT_EQUAL_PTR(value->field,&parent_field);
-  TEST_ASSERT_EQUAL_INT(2,value->count);
-  TEST_ASSERT_EQUAL_PTR(value->children[0]->field,&field1);
-  TEST_ASSERT_EQUAL_PTR(value->children[0]->tlv,root->children[0]);
-  TEST_ASSERT_EQUAL_PTR(value->children[1]->field,&field2);
-  TEST_ASSERT_EQUAL_PTR(value->children[1]->tlv,root->children[1]);
-  TEST_ASSERT_EQUAL_PTR(value->children[1]->children[0]->field,&payload_flag);
-  TEST_ASSERT_EQUAL_PTR(value->children[1]->children[0]->tlv,root->children[1]->children[0]);
-  TEST_ASSERT_EQUAL_PTR(value->children[1]->children[1]->field,&payload_value);
-  TEST_ASSERT_EQUAL_PTR(value->children[1]->children[1]->tlv,root->children[1]->children[1]);
+  TEST_ASSERT_EQUAL_PTR(value->field, &parent_field);
+  TEST_ASSERT_EQUAL_INT(2, value->count);
+  TEST_ASSERT_EQUAL_PTR(value->children[0]->field, &field1);
+  TEST_ASSERT_EQUAL_PTR(value->children[0]->tlv, root->children[0]);
+  TEST_ASSERT_EQUAL_PTR(value->children[1]->field, &field2);
+  TEST_ASSERT_EQUAL_PTR(value->children[1]->tlv, root->children[1]);
+  TEST_ASSERT_EQUAL_PTR(value->children[1]->children[0]->field, &payload_flag);
+  TEST_ASSERT_EQUAL_PTR(value->children[1]->children[0]->tlv,
+                        root->children[1]->children[0]);
+  TEST_ASSERT_EQUAL_PTR(value->children[1]->children[1]->field, &payload_value);
+  TEST_ASSERT_EQUAL_PTR(value->children[1]->children[1]->tlv,
+                        root->children[1]->children[1]);
 }
 
 /*
@@ -1258,8 +1287,7 @@ Time ::= CHOICE {
   generalTime    GeneralizedTime
 }
 */
-static void test_bind_validity_choice_utctime()
-{
+static void test_bind_validity_choice_utctime() {
   asn1_type_definition_t validity = {0};
   validity.name = "Validity";
   validity.value_type = ASN1_SEQUENCE;
@@ -1275,10 +1303,10 @@ static void test_bind_validity_choice_utctime()
   notAfter.value_type = ASN1_REFERENCE_TYPE;
   notAfter.required = true;
 
-  asn1_type_definition_t time={0};	
-  time.name="Time";
-  time.value_type=ASN1_CHOICE;
-  time.required=true;
+  asn1_type_definition_t time = {0};
+  time.name = "Time";
+  time.value_type = ASN1_CHOICE;
+  time.required = true;
 
   asn1_type_definition_t utcTime = {0};
   utcTime.name = "utcTime";
@@ -1299,12 +1327,14 @@ static void test_bind_validity_choice_utctime()
   add_field(&notBefore, &time);
   add_field(&notAfter, &time);
 
-  uint8_t buf[] = {0x30,0x1E,0x17,0x0D,'2','5','1','2','1','6','1','9','3','9','3','2','Z',0x17,0x0D,'2','6','0','3','1','6','1','8','3','2','4','4','Z'};
+  uint8_t buf[] = {0x30, 0x1E, 0x17, 0x0D, '2', '5', '1',  '2',  '1', '6', '1',
+                   '9',  '3',  '9',  '3',  '2', 'Z', 0x17, 0x0D, '2', '6', '0',
+                   '3',  '1',  '6',  '1',  '8', '3', '2',  '4',  '4', 'Z'};
 
   size_t len = ARRAY_LEN(buf);
 
   der_element_t *tlv_root = NULL;
-  der_decode_status_t parse_result= der_element_decode(buf,len,&tlv_root);
+  der_decode_status_t parse_result = der_element_decode(buf, len, &tlv_root);
 
   asn1_value_t *value = NULL;
   bool is_valid = validate_schema(&validity, tlv_root, &value);
@@ -1317,9 +1347,11 @@ static void test_bind_validity_choice_utctime()
   TEST_ASSERT_EQUAL_PTR(value->children[1]->field, &time);
 
   TEST_ASSERT_EQUAL_PTR(value->children[0]->children[0]->field, &utcTime);
-  TEST_ASSERT_EQUAL_PTR(value->children[0]->children[0]->tlv, tlv_root->children[0]);
+  TEST_ASSERT_EQUAL_PTR(value->children[0]->children[0]->tlv,
+                        tlv_root->children[0]);
   TEST_ASSERT_EQUAL_PTR(value->children[1]->children[0]->field, &utcTime);
-  TEST_ASSERT_EQUAL_PTR(value->children[1]->children[0]->tlv, tlv_root->children[1]);
+  TEST_ASSERT_EQUAL_PTR(value->children[1]->children[0]->tlv,
+                        tlv_root->children[1]);
 }
 
 /*
@@ -1329,8 +1361,7 @@ static void test_bind_validity_choice_utctime()
     tail       INTEGER
   }
 */
-static void test_explicit_any_consumption()
-{
+static void test_explicit_any_consumption() {
   asn1_type_definition_t test_seq = {0};
   test_seq.name = "TestSeq";
   test_seq.value_type = ASN1_SEQUENCE;
@@ -1357,11 +1388,12 @@ static void test_explicit_any_consumption()
   add_field(&test_seq, &extensions);
   add_field(&test_seq, &tail);
 
-  uint8_t buf[] = {0x30,0x10,0x02,0x01,0x01,0xA3,0x08,0x30,0x06,0x02,0x01,0x2A,0x02,0x01,0x00,0x02,0x01,0x02};
+  uint8_t buf[] = {0x30, 0x10, 0x02, 0x01, 0x01, 0xA3, 0x08, 0x30, 0x06,
+                   0x02, 0x01, 0x2A, 0x02, 0x01, 0x00, 0x02, 0x01, 0x02};
   size_t len = ARRAY_LEN(buf);
 
   der_element_t *tlv_root = NULL;
-  der_decode_status_t parse_result= der_element_decode(buf,len,&tlv_root);
+  der_decode_status_t parse_result = der_element_decode(buf, len, &tlv_root);
 
   asn1_value_t *value = NULL;
   bool is_valid = validate_schema(&test_seq, tlv_root, &value);
@@ -1385,25 +1417,24 @@ static void test_explicit_any_consumption()
 KeyUsage ::=BIT STRING
 }
 */
-static void test_bind_simple_bit_string()
-{
+static void test_bind_simple_bit_string() {
   asn1_type_definition_t parent = {0};
   parent.name = "KeyUsage";
   parent.value_type = ASN1_BIT_STRING;
   parent.required = true;
 
-  uint8_t buf[]={0x03,0x02,0x07,0x80};
+  uint8_t buf[] = {0x03, 0x02, 0x07, 0x80};
 
-  size_t len=ARRAY_LEN(buf);
+  size_t len = ARRAY_LEN(buf);
   der_element_t *tlv_root = NULL;
-  der_decode_status_t parse_result= der_element_decode(buf,len,&tlv_root);
-  asn1_value_t *binding=NULL;
-  bool is_valid = validate_schema(&parent, tlv_root,&binding);
-  print_debug(is_valid,buf,len,tlv_root,&parent,binding);
+  der_decode_status_t parse_result = der_element_decode(buf, len, &tlv_root);
+  asn1_value_t *binding = NULL;
+  bool is_valid = validate_schema(&parent, tlv_root, &binding);
+  print_debug(is_valid, buf, len, tlv_root, &parent, binding);
   TEST_ASSERT_EQUAL(true, is_valid);
 
-  TEST_ASSERT_EQUAL_PTR(binding->field,&parent);
-  TEST_ASSERT_EQUAL_PTR(binding->tlv,tlv_root);
+  TEST_ASSERT_EQUAL_PTR(binding->field, &parent);
+  TEST_ASSERT_EQUAL_PTR(binding->tlv, tlv_root);
 }
 
 /*
@@ -1432,8 +1463,7 @@ static void test_bind_simple_bit_string()
    binValue        OCTET STRING
    }
    */
-static void test_bind_complex()
-{
+static void test_bind_complex() {
   asn1_type_definition_t complex_payload = {0};
   complex_payload.name = "ComplexPayload";
   complex_payload.value_type = ASN1_SEQUENCE;
@@ -1450,12 +1480,11 @@ static void test_bind_complex()
   cp_values.required = true;
 
   asn1_type_definition_t integer = {0};
-  integer.value_type=ASN1_INTEGER;
-  integer.required=true;
-  integer.has_default=false;
+  integer.value_type = ASN1_INTEGER;
+  integer.required = true;
+  integer.has_default = false;
 
-  add_field(&cp_values,&integer);
-
+  add_field(&cp_values, &integer);
 
   asn1_type_definition_t cp_extra = {0};
   cp_extra.name = "extra";
@@ -1529,7 +1558,6 @@ static void test_bind_complex()
 
   add_field(&attr_value, &attribute_value);
 
-
   asn1_type_definition_t final_test = {0};
   final_test.name = "FinalTest";
   final_test.value_type = ASN1_SEQUENCE;
@@ -1567,11 +1595,12 @@ static void test_bind_complex()
 
   add_field(&ft_payload, &payload);
 
-  uint8_t buf[] = {0x30,0x10,0x02,0x01,0x01,0xA1,0x0B,0x01,0x01,0xFF,0x30,0x06,0x02,0x01,0x01,0x02,0x01,0x02};
+  uint8_t buf[] = {0x30, 0x10, 0x02, 0x01, 0x01, 0xA1, 0x0B, 0x01, 0x01,
+                   0xFF, 0x30, 0x06, 0x02, 0x01, 0x01, 0x02, 0x01, 0x02};
   size_t len = ARRAY_LEN(buf);
 
   der_element_t *tlv_root = NULL;
-  der_decode_status_t parse_result= der_element_decode(buf,len,&tlv_root);
+  der_decode_status_t parse_result = der_element_decode(buf, len, &tlv_root);
 
   asn1_value_t *value = NULL;
   bool is_valid = validate_schema(&final_test, tlv_root, &value);
@@ -1584,14 +1613,18 @@ static void test_bind_complex()
   TEST_ASSERT_EQUAL_PTR(value->children[0]->field, &ft_version);
   TEST_ASSERT_EQUAL_PTR(value->children[1]->field, &ft_identifier);
   TEST_ASSERT_EQUAL_PTR(value->children[2]->field, &payload);
-  TEST_ASSERT_EQUAL_PTR(value->children[2]->children[0]->field, &payload_complex);
-  TEST_ASSERT_EQUAL_PTR(value->children[2]->children[0]->children[0]->field, &cp_flag);
-  TEST_ASSERT_EQUAL_PTR(value->children[2]->children[0]->children[1]->field, &cp_values);
+  TEST_ASSERT_EQUAL_PTR(value->children[2]->children[0]->field,
+                        &payload_complex);
+  TEST_ASSERT_EQUAL_PTR(value->children[2]->children[0]->children[0]->field,
+                        &cp_flag);
+  TEST_ASSERT_EQUAL_PTR(value->children[2]->children[0]->children[1]->field,
+                        &cp_values);
   TEST_ASSERT_EQUAL_PTR(value->children[3]->field, &ft_attributes);
-	//count of children of payload_complex
+  // count of children of payload_complex
   TEST_ASSERT_EQUAL(1, value->children[2]->count);
   TEST_ASSERT_EQUAL(3, value->children[2]->children[0]->count);
-  TEST_ASSERT_EQUAL(2, value->children[2]->children[0]->children[1]->tlv->count);
+  TEST_ASSERT_EQUAL(2,
+                    value->children[2]->children[0]->children[1]->tlv->count);
   TEST_ASSERT_EQUAL_PTR(value->children[3]->field, &ft_attributes);
   TEST_ASSERT_EQUAL_PTR(value->children[0]->tlv, NULL);
   TEST_ASSERT_EQUAL_PTR(value->children[1]->tlv, tlv_root->children[0]);
@@ -1599,13 +1632,10 @@ static void test_bind_complex()
   TEST_ASSERT_EQUAL_PTR(value->children[3]->tlv, NULL);
 
   TEST_ASSERT_EQUAL(0, value->children[1]->count);
-  TEST_ASSERT_EQUAL(value->count,4);
+  TEST_ASSERT_EQUAL(value->count, 4);
 }
 
-
-
-int main(void)
-{
+int main(void) {
   UNITY_BEGIN();
   RUN_TEST(test_add_field);
   RUN_TEST(test_oid_only);

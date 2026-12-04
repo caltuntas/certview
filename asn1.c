@@ -1,424 +1,426 @@
+#include "asn1.h"
+#include "bigint.h"
+#include "der_view.h"
+#include "oid.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "asn1.h"
-#include "bigint.h"
-#include "oid.h"
-#include "der_view.h"
 
-
-bit_string_t *bit_string_create(const uint8_t *buf,size_t len)
-{
-  bit_string_t *bitstr=malloc(sizeof(*bitstr));
-  bitstr->data=calloc(len,sizeof(uint8_t));
-  memcpy(bitstr->data,buf,len);
-  bitstr->length=len;
-  bitstr->unused_bits=buf[0];
-  bitstr->bit_length=8*sizeof(uint8_t)*(len-1)-bitstr->unused_bits;
+bit_string_t *bit_string_create(const uint8_t *buf, size_t len) {
+  bit_string_t *bitstr = malloc(sizeof(*bitstr));
+  bitstr->data = calloc(len, sizeof(uint8_t));
+  memcpy(bitstr->data, buf, len);
+  bitstr->length = len;
+  bitstr->unused_bits = buf[0];
+  bitstr->bit_length = 8 * sizeof(uint8_t) * (len - 1) - bitstr->unused_bits;
   return bitstr;
 }
 
-octet_string_t *octet_string_create(const uint8_t *buf,size_t len)
-{
-  octet_string_t *os=malloc(sizeof(*os));
-  os->data=calloc(len,sizeof(uint8_t));
-  memcpy(os->data,buf,len);
-  os->length=len;
+octet_string_t *octet_string_create(const uint8_t *buf, size_t len) {
+  octet_string_t *os = malloc(sizeof(*os));
+  os->data = calloc(len, sizeof(uint8_t));
+  memcpy(os->data, buf, len);
+  os->length = len;
   return os;
 }
 
-ia5_string_t *ia5_string_create(const uint8_t *buf,size_t len)
-{
-  ia5_string_t *ia5=malloc(sizeof(*ia5));
-  ia5->data=calloc(len,sizeof(uint8_t));
-  memcpy(ia5->data,buf,len);
-  ia5->length=len;
+ia5_string_t *ia5_string_create(const uint8_t *buf, size_t len) {
+  ia5_string_t *ia5 = malloc(sizeof(*ia5));
+  ia5->data = calloc(len, sizeof(uint8_t));
+  memcpy(ia5->data, buf, len);
+  ia5->length = len;
   return ia5;
 }
 
-void add_field(asn1_type_definition_t *parent, asn1_type_definition_t *child)
-{
-  size_t cnt=parent->count;
-  parent->children=realloc(parent->children,sizeof(asn1_type_definition_t*)*(parent->count+1));
-  parent->children[cnt]=child;
-  parent->count+=1;
+void add_field(asn1_type_definition_t *parent, asn1_type_definition_t *child) {
+  size_t cnt = parent->count;
+  parent->children = realloc(
+      parent->children, sizeof(asn1_type_definition_t *) * (parent->count + 1));
+  parent->children[cnt] = child;
+  parent->count += 1;
 }
 
-void add_field_value(asn1_value_t *parent, asn1_value_t *child)
-{
-  size_t cnt=parent->count;
-  parent->children=realloc(parent->children,sizeof(asn1_type_definition_t*)*(parent->count+1));
-  parent->children[cnt]=child;
-  parent->count+=1;
-  child->parent=parent;
+void add_field_value(asn1_value_t *parent, asn1_value_t *child) {
+  size_t cnt = parent->count;
+  parent->children = realloc(
+      parent->children, sizeof(asn1_type_definition_t *) * (parent->count + 1));
+  parent->children[cnt] = child;
+  parent->count += 1;
+  child->parent = parent;
 }
 
-asn1_value_t* create_field_value(asn1_type_definition_t *f, der_element_t *t)
-{
-  asn1_value_t *child=calloc(1,sizeof(asn1_value_t));
-  if(f->parent && f->parent->value_type==ASN1_REFERENCE_TYPE)
-    child->field=f->parent;
+asn1_value_t *create_field_value(asn1_type_definition_t *f, der_element_t *t) {
+  asn1_value_t *child = calloc(1, sizeof(asn1_value_t));
+  if (f->parent && f->parent->value_type == ASN1_REFERENCE_TYPE)
+    child->field = f->parent;
   else
-    child->field=f;
-  child->tlv=t;
+    child->field = f;
+  child->tlv = t;
   return child;
 }
 
-asn1_type_definition_t *field_find_child_by_name(asn1_type_definition_t *parent,char *child_name)
-{
-  for(int i=0; i<parent->count; i++){
-    asn1_type_definition_t *child=parent->children[i];
-    if(strcmp(child->name,child_name)==0)
+asn1_type_definition_t *field_find_child_by_name(asn1_type_definition_t *parent,
+                                                 char *child_name) {
+  for (int i = 0; i < parent->count; i++) {
+    asn1_type_definition_t *child = parent->children[i];
+    if (strcmp(child->name, child_name) == 0)
       return child;
   }
   return NULL;
 }
 
-asn1_value_t *find_child_value(asn1_value_t *parent,char *child_name)
-{
-  for(int i=0; i<parent->count; i++){
-    asn1_value_t *child=parent->children[i];
-    if(strcmp(child->field->name,child_name)==0)
+asn1_value_t *find_child_value(asn1_value_t *parent, char *child_name) {
+  for (int i = 0; i < parent->count; i++) {
+    asn1_value_t *child = parent->children[i];
+    if (strcmp(child->field->name, child_name) == 0)
       return child;
   }
   return NULL;
 }
 
-//TODO:while recursively validating and mapping fields, this function is called multiple time
-//but who should call it is inconsistent, private types or constructed types , ownership check
-void create_add_field_value(asn1_value_t *parent, asn1_type_definition_t *f, der_element_t *t)
-{
-  if(f->value_type!=ASN1_REFERENCE_TYPE) {
-    asn1_value_t *cv=create_field_value(f,t);
-    add_field_value(parent,cv);
+// TODO:while recursively validating and mapping fields, this function is called
+// multiple time but who should call it is inconsistent, private types or
+// constructed types , ownership check
+void create_add_field_value(asn1_value_t *parent, asn1_type_definition_t *f,
+                            der_element_t *t) {
+  if (f->value_type != ASN1_REFERENCE_TYPE) {
+    asn1_value_t *cv = create_field_value(f, t);
+    add_field_value(parent, cv);
   }
 }
 
-void print_field(asn1_type_definition_t *field,int indent) 
-{
-  const char *tag_number_str=tag_number_t_toString(field->value_type);
-  char type_name[40]={0};
-  if(field->value_type==ASN1_REFERENCE_TYPE) 
-    sprintf(type_name,"%s",field->children[0]->name);
+void print_field(asn1_type_definition_t *field, int indent) {
+  const char *tag_number_str = tag_number_t_toString(field->value_type);
+  char type_name[40] = {0};
+  if (field->value_type == ASN1_REFERENCE_TYPE)
+    sprintf(type_name, "%s", field->children[0]->name);
   else
-    sprintf(type_name,"%s",tag_number_str);
-  char str[100]={0};
-  if(field->encoding_type==EXPLICIT)
-    sprintf(str,"[%d] EXPLICIT %s",field->tag_number,type_name);
-  else if(field->encoding_type==IMPLICIT)
-    sprintf(str,"[%d] IMPLICIT %s",field->tag_number,type_name);
+    sprintf(type_name, "%s", tag_number_str);
+  char str[100] = {0};
+  if (field->encoding_type == EXPLICIT)
+    sprintf(str, "[%d] EXPLICIT %s", field->tag_number, type_name);
+  else if (field->encoding_type == IMPLICIT)
+    sprintf(str, "[%d] IMPLICIT %s", field->tag_number, type_name);
   else
-    sprintf(str,"%s",type_name);
+    sprintf(str, "%s", type_name);
 
-  if(field->value_type==ASN1_SEQUENCE_OF || field->value_type==ASN1_SET_OF){
-    strcat(str," OF");
+  if (field->value_type == ASN1_SEQUENCE_OF || field->value_type ==
+                                                  ASN1_SET_OF) {
+    strcat(str, " OF");
   }
-  if(field->required==false){
-    strcat(str," OPTIONAL");
+  if (field->required == false) {
+    strcat(str, " OPTIONAL");
   }
 
-  printf("%*s %s ::= %s ",indent,"",field->name,str);
-  if(field->count > 0){
+  printf("%*s %s ::= %s ", indent, "", field->name, str);
+  if (field->count > 0) {
     printf("{");
   }
   printf("\n");
-  for(int i=0; i<field->count; i++){
-    print_field(field->children[i],indent+2);
+  for (int i = 0; i < field->count; i++) {
+    print_field(field->children[i], indent + 2);
   }
-  if(field->count > 0){
-    printf("%*s }\n",indent,"");
+  if (field->count > 0) {
+    printf("%*s }\n", indent, "");
   }
 }
 
-void print_field_value(asn1_value_t *value,int indent) 
-{
-  //printf("\n\n");
-  const char *tag_number_str=tag_number_t_toString(value->field->value_type);
-  char type_name[40]={0};
-  if(value->field->value_type==ASN1_REFERENCE_TYPE) 
-    sprintf(type_name,"%s",value->field->children[0]->name);
+void print_field_value(asn1_value_t *value, int indent) {
+  // printf("\n\n");
+  const char *tag_number_str = tag_number_t_toString(value->field->value_type);
+  char type_name[40] = {0};
+  if (value->field->value_type == ASN1_REFERENCE_TYPE)
+    sprintf(type_name, "%s", value->field->children[0]->name);
   else
-    sprintf(type_name,"%s",tag_number_str);
-  char str[40]={0};
-  if(value->field->encoding_type==EXPLICIT){
-    sprintf(str,"[%d] EXPLICIT %s",value->field->tag_number,type_name);
-  }
-  else if(value->field->encoding_type==IMPLICIT)
-    sprintf(str,"[%d] IMPLICIT %s",value->field->tag_number,type_name);
+    sprintf(type_name, "%s", tag_number_str);
+  char str[40] = {0};
+  if (value->field->encoding_type == EXPLICIT) {
+    sprintf(str, "[%d] EXPLICIT %s", value->field->tag_number, type_name);
+  } else if (value->field->encoding_type == IMPLICIT)
+    sprintf(str, "[%d] IMPLICIT %s", value->field->tag_number, type_name);
   else
-    sprintf(str,"%s",type_name);
+    sprintf(str, "%s", type_name);
 
-  if(value->field->value_type==ASN1_SEQUENCE_OF ||value->field->value_type==ASN1_SET_OF){
-    strcat(str," OF");
+  if (value->field->value_type == ASN1_SEQUENCE_OF ||
+      value->field->value_type == ASN1_SET_OF) {
+    strcat(str, " OF");
   }
-  if(value->field->required==false){
-    strcat(str," OPTIONAL");
+  if (value->field->required == false) {
+    strcat(str, " OPTIONAL");
   }
 
-  printf("%*s %s ::= %s ",indent,"",value->field->name,str);
+  printf("%*s %s ::= %s ", indent, "", value->field->name, str);
 
-  if(value->field->value_type!=CHOICE){
+  if (value->field->value_type != CHOICE) {
     printf("[");
 
-    if(value->field->value_type==ANY && value->tlv){
-      const char *type_str=type_t_toString(value->tlv->tag.type);
-      const char *class_str=class_t_toString(value->tlv->tag.class);
-      const char *tag_number_str=tag_number_t_toString(value->tlv->tag.number);
-      printf("%s ",tag_number_str);
+    if (value->field->value_type == ANY && value->tlv) {
+      const char *type_str = type_t_toString(value->tlv->tag.type);
+      const char *class_str = class_t_toString(value->tlv->tag.class);
+      const char *tag_number_str =
+          tag_number_t_toString(value->tlv->tag.number);
+      printf("%s ", tag_number_str);
     }
 
-    if(value->tlv==NULL) {
+    if (value->tlv == NULL) {
       printf("omitted");
-    }else if (value->tlv->count <= 0 && value->field->value_type!=CHOICE) {
-      for(int i=0; i<value->tlv->value_len; i++) {
-        printf("%02X,",*(value->tlv->value+i));
+    } else if (value->tlv->count <= 0 && value->field->value_type != CHOICE) {
+      for (int i = 0; i < value->tlv->value_len; i++) {
+        printf("%02X,", *(value->tlv->value + i));
       }
-    } else if(value->field->value_type!=CHOICE && value->field->value_type!=ASN1_SEQUENCE && value->field->value_type!=ASN1_SET && value->tlv && value->tlv->count>0){
-      der_element_t *node=value->tlv->children[0];
-      for(int i=0; i<node->value_len; i++) {
-        printf("%02X,",*(node->value+i));
+    } else if (value->field->value_type != CHOICE &&
+               value->field->value_type != ASN1_SEQUENCE &&
+               value->field->value_type != ASN1_SET && value->tlv &&
+               value->tlv->count > 0) {
+      der_element_t *node = value->tlv->children[0];
+      for (int i = 0; i < node->value_len; i++) {
+        printf("%02X,", *(node->value + i));
       }
-    }
-    else {
-      for(int i=value->tlv->header_len+2; i>0; i--) {
-        printf("%02X,",*(value->tlv->value-i));
+    } else {
+      for (int i = value->tlv->header_len + 2; i > 0; i--) {
+        printf("%02X,", *(value->tlv->value - i));
       }
     }
     printf("]");
-    if(value->decoded) {
-      if(value->field->value_type==OBJECT_IDENTIFIER){
-        char *str=oid_to_str(value->value.oid);
-        printf(" - %s",str);
+    if (value->decoded) {
+      if (value->field->value_type == OBJECT_IDENTIFIER) {
+        char *str = oid_to_str(value->value.oid);
+        printf(" - %s", str);
       }
-      if(value->field->value_type==BIT_STRING){
-        char *str=bit_string_to_str(value->value.bitstring);
-        printf(" - %s",str);
+      if (value->field->value_type == BIT_STRING) {
+        char *str = bit_string_to_str(value->value.bitstring);
+        printf(" - %s", str);
       }
-      if(value->field->value_type==INTEGER && value->value.bigint!=NULL){
-        char *str=bigint_to_decimal_str(value->value.bigint);
-        printf(" - %s",str);
+      if (value->field->value_type == INTEGER && value->value.bigint != NULL) {
+        char *str = bigint_to_decimal_str(value->value.bigint);
+        printf(" - %s", str);
       }
-      if(value->field->value_type==OCTET_STRING){
-        char *str=octet_string_to_str(value->value.octetstring);
-        printf(" - %s",str);
+      if (value->field->value_type == OCTET_STRING) {
+        char *str = octet_string_to_str(value->value.octetstring);
+        printf(" - %s", str);
       }
-      if(value->field->value_type==IA5String){
-        char *str=ia5_string_to_str(value->value.ia5string);
-        printf(" - %s",str);
+      if (value->field->value_type == IA5String) {
+        char *str = ia5_string_to_str(value->value.ia5string);
+        printf(" - %s", str);
       }
     }
   }
 
-  if(value->field->count > 0){
+  if (value->field->count > 0) {
     printf("{");
   }
   printf("\n");
-  for(int i=0; i<value->count; i++){
-    print_field_value(value->children[i],indent+2);
+  for (int i = 0; i < value->count; i++) {
+    print_field_value(value->children[i], indent + 2);
   }
-  if(value->field->count > 0){
-    printf("%*s }\n",indent,"");
+  if (value->field->count > 0) {
+    printf("%*s }\n", indent, "");
   }
 }
-asn1_value_t *set_or_add_field_value(asn1_type_definition_t *field,der_element_t *tlv,asn1_value_t **out)
-{
-  asn1_value_t *parent_value=create_field_value(field,tlv);
-  if(*out==NULL){
-    *out=parent_value;
-  }else {
-    if(parent_value->field->value_type!=ASN1_SEQUENCE_OF && parent_value->field->value_type!=ASN1_SET_OF)
-      add_field_value(*out,parent_value);
+asn1_value_t *set_or_add_field_value(asn1_type_definition_t *field,
+                                     der_element_t *tlv, asn1_value_t **out) {
+  asn1_value_t *parent_value = create_field_value(field, tlv);
+  if (*out == NULL) {
+    *out = parent_value;
+  } else {
+    if (parent_value->field->value_type != ASN1_SEQUENCE_OF &&
+        parent_value->field->value_type != ASN1_SET_OF)
+      add_field_value(*out, parent_value);
   }
   return parent_value;
 }
 
-//TODO:handle primitive type mapping, example standalone integer,string etc.
-bool validate_schema(asn1_type_definition_t *field,der_element_t *tlv,asn1_value_t **out)
-{
-  if(field->required && tlv==NULL)
+// TODO:handle primitive type mapping, example standalone integer,string etc.
+bool validate_schema(asn1_type_definition_t *field, der_element_t *tlv,
+                     asn1_value_t **out) {
+  if (field->required && tlv == NULL)
     return false;
-  else if(field->required==false && tlv==NULL)
+  else if (field->required == false && tlv == NULL)
     return true;
 
-  if(field->value_type==ASN1_REFERENCE_TYPE){
-    asn1_type_definition_t *f=field->children[0];
-    //TODO:this is a workaround, find a propery model 
-    if(field->encoding_type!=NONE) {
-      f->parent=field;
-      f->encoding_type=field->encoding_type;
-      f->tag_number=field->tag_number;
+  if (field->value_type == ASN1_REFERENCE_TYPE) {
+    asn1_type_definition_t *f = field->children[0];
+    // TODO:this is a workaround, find a propery model
+    if (field->encoding_type != NONE) {
+      f->parent = field;
+      f->encoding_type = field->encoding_type;
+      f->tag_number = field->tag_number;
     }
-    return validate_schema(f,tlv,out);
-  }else if(field->value_type==ASN1_CHOICE){
-    asn1_value_t *parent_value=set_or_add_field_value(field,tlv,out);
-    for (int i=0; i<field->count; i++) {
-      asn1_type_definition_t *option_field=field->children[i];
-      if (validate_schema(option_field,tlv,&parent_value)) {
-        create_add_field_value(parent_value,option_field,tlv);
+    return validate_schema(f, tlv, out);
+  } else if (field->value_type == ASN1_CHOICE) {
+    asn1_value_t *parent_value = set_or_add_field_value(field, tlv, out);
+    for (int i = 0; i < field->count; i++) {
+      asn1_type_definition_t *option_field = field->children[i];
+      if (validate_schema(option_field, tlv, &parent_value)) {
+        create_add_field_value(parent_value, option_field, tlv);
         return true;
       }
     }
     return false;
-  }else if(field->value_type==ASN1_ANY){
-    //TODO:duplicated implicit and explicit checks are everywhere
-    if(field->encoding_type==IMPLICIT || field->encoding_type==EXPLICIT) {
-      if(field->tag_number!=tlv->tag.number)
+  } else if (field->value_type == ASN1_ANY) {
+    // TODO:duplicated implicit and explicit checks are everywhere
+    if (field->encoding_type == IMPLICIT || field->encoding_type == EXPLICIT) {
+      if (field->tag_number != tlv->tag.number)
         return false;
     }
-  }else {
-    tag_t t=tlv->tag;
-    if(field->value_type!=ASN1_SEQUENCE && field->value_type!=ASN1_SET && field->value_type!=ASN1_SEQUENCE_OF && field->value_type!=ASN1_SET_OF){
-      if(field->encoding_type==EXPLICIT) {
+  } else {
+    tag_t t = tlv->tag;
+    if (field->value_type != ASN1_SEQUENCE && field->value_type != ASN1_SET &&
+        field->value_type != ASN1_SEQUENCE_OF &&
+        field->value_type != ASN1_SET_OF) {
+      if (field->encoding_type == EXPLICIT) {
 
-        if(tlv->count<=0) 
+        if (tlv->count <= 0)
           return false;
-        der_element_t *child=tlv->children[0];
-        if(child->tag.number!=field->value_type)
+        der_element_t *child = tlv->children[0];
+        if (child->tag.number != field->value_type)
           return false;
-        if(field->tag_number!=t.number)
+        if (field->tag_number != t.number)
           return false;
 
-      }else if(field->encoding_type==IMPLICIT) {
-        if(tlv->count>0)
+      } else if (field->encoding_type == IMPLICIT) {
+        if (tlv->count > 0)
           return false;
-        if(field->tag_number!=t.number)
+        if (field->tag_number != t.number)
           return false;
-      }else {
-        if(field->value_type!=t.number)
+      } else {
+        if (field->value_type != t.number)
           return false;
       }
-    }else if(field->value_type==ASN1_SEQUENCE || field->value_type==ASN1_SET|| field->value_type==ASN1_SEQUENCE_OF || field->value_type==ASN1_SET_OF) {
-      //validate outer tag of constructed types
-      if (field->encoding_type==IMPLICIT){
-        if(field->tag_number!=t.number)
+    } else if (field->value_type ==
+                   ASN1_SEQUENCE || field->value_type ==
+                                       ASN1_SET || field->value_type ==
+                                                      ASN1_SEQUENCE_OF ||
+               field->value_type == ASN1_SET_OF) {
+      // validate outer tag of constructed types
+      if (field->encoding_type == IMPLICIT) {
+        if (field->tag_number != t.number)
           return false;
-      }else if (field->encoding_type==EXPLICIT){
-        if(tlv->count<=0) 
+      } else if (field->encoding_type == EXPLICIT) {
+        if (tlv->count <= 0)
           return false;
-        if(field->tag_number!=tlv->tag.number)
+        if (field->tag_number != tlv->tag.number)
           return false;
-        tlv=tlv->children[0];
-      }else {
-				if(field->value_type==ASN1_SEQUENCE_OF){
-   				if(tlv->tag.number!=ASN1_SEQUENCE)
-				    return false;
-				} else if(field->value_type==ASN1_SET_OF){
-   				if(tlv->tag.number!=ASN1_SET)
-				    return false;
-				}
-				else if(field->value_type!=tlv->tag.number)
+        tlv = tlv->children[0];
+      } else {
+        if (field->value_type == ASN1_SEQUENCE_OF) {
+          if (tlv->tag.number != ASN1_SEQUENCE)
+            return false;
+        } else if (field->value_type == ASN1_SET_OF) {
+          if (tlv->tag.number != ASN1_SET)
+            return false;
+        } else if (field->value_type != tlv->tag.number)
           return false;
       }
-      asn1_value_t *parent_value=set_or_add_field_value(field,tlv,out);
-      if(field->value_type==ASN1_SEQUENCE_OF) {
-        //SEQUENCE OF
-          if(tlv->count<=0)
+      asn1_value_t *parent_value = set_or_add_field_value(field, tlv, out);
+      if (field->value_type == ASN1_SEQUENCE_OF) {
+        // SEQUENCE OF
+        if (tlv->count <= 0)
+          return false;
+        if (tlv->tag.number != ASN1_SEQUENCE)
+          return false;
+        asn1_type_definition_t *item_field = field->children[0];
+        for (int i = 0; i < tlv->count; i++) {
+          der_element_t *item = tlv->children[i];
+          if (validate_schema(item_field, item, &parent_value) == false) {
             return false;
-          if(tlv->tag.number!=ASN1_SEQUENCE)
-            return false;
-          asn1_type_definition_t *item_field=field->children[0];
-          for (int i=0; i<tlv->count; i++) {
-            der_element_t *item=tlv->children[i];
-            if (validate_schema(item_field,item,&parent_value)==false){
-              return false;
-            } else {
-              //create_add_field_value(parent_value,item_field,item);
-            }
+          } else {
+            // create_add_field_value(parent_value,item_field,item);
           }
-			}
-          //return true;
-        //SEQUENCE
-        else if (field->value_type==ASN1_SEQUENCE){
-          int tlv_index=0;
-          for (int i=0; i<field->count; i++) {
-            asn1_type_definition_t *f=field->children[i];
-            der_element_t* tn=NULL;
-            if(tlv->count>0 && tlv_index<tlv->count)
-              tn=tlv->children[tlv_index];
-            int required_count=0;
-            for (int j=i; j<field->count; j++) {
-              if (field->children[j]->required)
-                required_count++;
-            }
-            int values_left=tlv->count-tlv_index;
-            bool matches=validate_schema(f,tn,&parent_value);
-            //required field and has no default value
-            if (f->required && f->has_default==false) {
-              if (matches==false)
-                return false;
-              else {
-                tlv_index++;
-                create_add_field_value(parent_value,f,tn);
-              }
-            }else {
-              //optional field or has default value but current tlv does not match
-              if(matches==false) {
-                create_add_field_value(parent_value,f,NULL);
-                continue;
-              }else {
-                if(values_left<=required_count) {
-                  create_add_field_value(parent_value,f,NULL);
-                  continue;
-                }
-                else {
-                  tlv_index++;
-                  create_add_field_value(parent_value,f,tn);
-                }
-              }
-            }
-          }
-          if (tlv_index < tlv->count)
-            return false;
         }
-      //TODO:validate order of elements in later stage
-      //TODO:missing mapping
-      else if(field->value_type==ASN1_SET) {
-			}
-      else if(field->value_type==ASN1_SET_OF) {
-        //SET OF
-          if(field->required && tlv->count<=0)
-            return false;
-          if(tlv->tag.number!=ASN1_SET)
-            return false;
-          asn1_type_definition_t *item_field=field->children[0];
-          for (int i=0; i<tlv->count; i++) {
-            der_element_t *item=tlv->children[i];
-            if (validate_schema(item_field,item,&parent_value)==false)
+      }
+      // return true;
+      else if (field->value_type == ASN1_SEQUENCE) {
+        int tlv_index = 0;
+        for (int i = 0; i < field->count; i++) {
+          asn1_type_definition_t *f = field->children[i];
+          der_element_t *tn = NULL;
+          if (tlv->count > 0 && tlv_index < tlv->count)
+            tn = tlv->children[tlv_index];
+          int required_count = 0;
+          for (int j = i; j < field->count; j++) {
+            if (field->children[j]->required)
+              required_count++;
+          }
+          int values_left = tlv->count - tlv_index;
+          bool matches = validate_schema(f, tn, &parent_value);
+          // required field and has no default value
+          if (f->required && f->has_default == false) {
+            if (matches == false)
               return false;
             else {
-              //create_add_field_value(parent_value,item_field,&item);
+              tlv_index++;
+              create_add_field_value(parent_value, f, tn);
+            }
+          } else {
+            // optional field or has default value but current tlv does not
+            // match
+            if (matches == false) {
+              create_add_field_value(parent_value, f, NULL);
+              continue;
+            } else {
+              if (values_left <= required_count) {
+                create_add_field_value(parent_value, f, NULL);
+                continue;
+              } else {
+                tlv_index++;
+                create_add_field_value(parent_value, f, tn);
+              }
             }
           }
-          //return true;
+        }
+        if (tlv_index < tlv->count)
+          return false;
+      }
+      // TODO:validate order of elements in later stage
+      // TODO:missing mapping
+      else if (field->value_type == ASN1_SET) {
+      } else if (field->value_type == ASN1_SET_OF) {
+        // SET OF
+        if (field->required && tlv->count <= 0)
+          return false;
+        if (tlv->tag.number != ASN1_SET)
+          return false;
+        asn1_type_definition_t *item_field = field->children[0];
+        for (int i = 0; i < tlv->count; i++) {
+          der_element_t *item = tlv->children[i];
+          if (validate_schema(item_field, item, &parent_value) == false)
+            return false;
+          else {
+            // create_add_field_value(parent_value,item_field,&item);
+          }
+        }
+        // return true;
       }
     }
   }
 
-  if(*out==NULL){
-    asn1_value_t *parent_value=create_field_value(field,tlv);
-    *out=parent_value;
+  if (*out == NULL) {
+    asn1_value_t *parent_value = create_field_value(field, tlv);
+    *out = parent_value;
   }
   return true;
 }
 
-void print_debug(bool valid, const uint8_t *data,size_t data_len,der_element_t *node,asn1_type_definition_t *field, asn1_value_t *value)
-{
-  if(node==NULL)
+void print_debug(bool valid, const uint8_t *data, size_t data_len,
+                 der_element_t *node, asn1_type_definition_t *field,
+                 asn1_value_t *value) {
+  if (node == NULL)
     return;
-  static int counter=1;
-  printf("#######Case %d############\n",counter++);
+  static int counter = 1;
+  printf("#######Case %d############\n", counter++);
   printf("---ASN1 Definition---\n");
-  print_field(field,0);
+  print_field(field, 0);
   printf("\n");
   printf("---Raw Data---\n");
-  der_print_hex(data,data_len);
+  der_print_hex(data, data_len);
   printf("\n");
   printf("---Parsed Der---\n");
   der_print_element_tree(node);
-  if(valid){
+  if (valid) {
     printf("\n");
     printf("---Mapped Values---\n");
-    print_field_value(value,0);
+    print_field_value(value, 0);
     printf("\n");
   } else {
     printf("\n");
@@ -428,92 +430,90 @@ void print_debug(bool valid, const uint8_t *data,size_t data_len,der_element_t *
   printf("#######################\n");
 }
 
-//TODO:handle null tlv values
-void decode(asn1_value_t *value,decoder_t *decoder)
-{
-  if(value->count<=0){
-    if(value->field->value_type==INTEGER) {
-      if(value->tlv!=NULL){
-        //TODO:check IMPLICIT encoding
-        if(value->field->encoding_type==EXPLICIT){
-          der_element_t *tlv=value->tlv->children[0];
-          value->value.bigint=create_bigint(tlv->value,tlv->value_len);      
-        }else {
-          value->value.bigint=create_bigint(value->tlv->value,value->tlv->value_len);      
+// TODO:handle null tlv values
+void decode(asn1_value_t *value, decoder_t *decoder) {
+  if (value->count <= 0) {
+    if (value->field->value_type == INTEGER) {
+      if (value->tlv != NULL) {
+        // TODO:check IMPLICIT encoding
+        if (value->field->encoding_type == EXPLICIT) {
+          der_element_t *tlv = value->tlv->children[0];
+          value->value.bigint = create_bigint(tlv->value, tlv->value_len);
+        } else {
+          value->value.bigint =
+              create_bigint(value->tlv->value, value->tlv->value_len);
         }
-      }else{
-        value->value.bigint=NULL;      
+      } else {
+        value->value.bigint = NULL;
       }
-      value->decoded=true;
+      value->decoded = true;
     }
-    if(value->field->value_type==OBJECT_IDENTIFIER) {
-      value->value.oid=oid_create(value->tlv->value,value->tlv->value_len);
-      value->decoded=true;
+    if (value->field->value_type == OBJECT_IDENTIFIER) {
+      value->value.oid = oid_create(value->tlv->value, value->tlv->value_len);
+      value->decoded = true;
     }
-    if(value->field->value_type==BIT_STRING) {
-      value->value.bitstring=bit_string_create(value->tlv->value,value->tlv->value_len);
-      value->decoded=true;
+    if (value->field->value_type == BIT_STRING) {
+      value->value.bitstring =
+          bit_string_create(value->tlv->value, value->tlv->value_len);
+      value->decoded = true;
     }
-    if(value->field->value_type==IA5String) {
-      value->value.ia5string=ia5_string_create(value->tlv->value,value->tlv->value_len);
-      value->decoded=true;
+    if (value->field->value_type == IA5String) {
+      value->value.ia5string =
+          ia5_string_create(value->tlv->value, value->tlv->value_len);
+      value->decoded = true;
     }
-    if(value->field->value_type==OCTET_STRING) {
-      if(decoder!=NULL) {
+    if (value->field->value_type == OCTET_STRING) {
+      if (decoder != NULL) {
         decoder->decoder_func(value);
       } else {
-        value->value.octetstring=octet_string_create(value->tlv->value,value->tlv->value_len);
-        value->decoded=true;
+        value->value.octetstring =
+            octet_string_create(value->tlv->value, value->tlv->value_len);
+        value->decoded = true;
       }
     }
-    if(value->field->value_type==ANY){
-      if(value->tlv!=NULL && value->tlv->tag.number==OBJECT_IDENTIFIER) {
-        value->value.oid=oid_create(value->tlv->value,value->tlv->value_len);
-        value->decoded=true;
+    if (value->field->value_type == ANY) {
+      if (value->tlv != NULL && value->tlv->tag.number == OBJECT_IDENTIFIER) {
+        value->value.oid = oid_create(value->tlv->value, value->tlv->value_len);
+        value->decoded = true;
       }
     }
   }
 
-  for(int i=0; i<value->count; i++){
-    asn1_value_t *child_val=value->children[i];
-    decode(child_val,decoder);
+  for (int i = 0; i < value->count; i++) {
+    asn1_value_t *child_val = value->children[i];
+    decode(child_val, decoder);
   }
 }
 
-char *byte_to_binary_str(uint8_t byte,size_t unused_bits)
-{
-  char *bits=malloc(8*sizeof(char));
+char *byte_to_binary_str(uint8_t byte, size_t unused_bits) {
+  char *bits = malloc(8 * sizeof(char));
   return bits;
 }
 
-char *bit_string_to_str(bit_string_t *bitstring)
-{
-  char *bits=calloc(bitstring->bit_length+1,sizeof(char));
-  for(int i=1; i<bitstring->length; i++){
-    uint8_t byte=bitstring->data[i];
-    int bit_count=8;
-    if(i==bitstring->length-1)
-      bit_count=bit_count-bitstring->unused_bits;
-    int shift_counter=7;
-    for (int j=0;j<bit_count; j++) {
-      int index=j+((i-1)*8);
-      bits[index]='0'+((byte >> (shift_counter-j)) & 1);
+char *bit_string_to_str(bit_string_t *bitstring) {
+  char *bits = calloc(bitstring->bit_length + 1, sizeof(char));
+  for (int i = 1; i < bitstring->length; i++) {
+    uint8_t byte = bitstring->data[i];
+    int bit_count = 8;
+    if (i == bitstring->length - 1)
+      bit_count = bit_count - bitstring->unused_bits;
+    int shift_counter = 7;
+    for (int j = 0; j < bit_count; j++) {
+      int index = j + ((i - 1) * 8);
+      bits[index] = '0' + ((byte >> (shift_counter - j)) & 1);
     }
   }
   return bits;
 }
 
-char *octet_string_to_str(octet_string_t *octetstring)
-{
-  char *str=calloc(octetstring->length+1,sizeof(char));
-  sprintf(str,"%s",octetstring->data);
+char *octet_string_to_str(octet_string_t *octetstring) {
+  char *str = calloc(octetstring->length + 1, sizeof(char));
+  sprintf(str, "%s", octetstring->data);
   return str;
 }
 
-char *ia5_string_to_str(ia5_string_t *ia5string)
-{
-  char *str=calloc(ia5string->length+1,sizeof(char));
-  sprintf(str,"%s",ia5string->data);
+char *ia5_string_to_str(ia5_string_t *ia5string) {
+  char *str = calloc(ia5string->length + 1, sizeof(char));
+  sprintf(str, "%s", ia5string->data);
   return str;
 }
-
