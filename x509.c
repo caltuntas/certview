@@ -15,15 +15,13 @@ asn1_type_definition_t *x509_name_definition()
   //Name
   asn1_type_definition_t *name =create_field();
   name->name = "Name";
-  name->value_type = ASN1_SEQUENCE;
-  name->element_type = ASN1_REFERENCE_TYPE;
+  name->value_type = ASN1_SEQUENCE_OF;
   name->required = true;
 
   //RelativeDistinguishedName
   asn1_type_definition_t *rdn =create_field();
   rdn->name = "RelativeDistinguishedName";
-  rdn->value_type = ASN1_SET;
-  rdn->element_type = ASN1_REFERENCE_TYPE;
+  rdn->value_type = ASN1_SET_OF;
   rdn->required = true;
 
   add_field(name, rdn);
@@ -272,8 +270,7 @@ asn1_type_definition_t* create_x509_definition()
 
   asn1_type_definition_t *extensions_seq =create_field();
   extensions_seq->name = "Extensions";
-  extensions_seq->value_type = ASN1_SEQUENCE;
-  extensions_seq->element_type = ASN1_REFERENCE_TYPE;
+  extensions_seq->value_type = ASN1_SEQUENCE_OF;
   extensions_seq->required = true;
 
   add_field(extensions_seq, extension);
@@ -380,8 +377,7 @@ asn1_type_definition_t *x509_extensions_extended_key_usage_definition()
 {
   asn1_type_definition_t *key_usage =create_field();
   key_usage->name = "ExtKeyUsageSyntax";
-  key_usage->value_type = ASN1_SEQUENCE;
-  key_usage->element_type = ASN1_REFERENCE_TYPE;
+  key_usage->value_type = ASN1_SEQUENCE_OF;
   key_usage->required = true;
 
   asn1_type_definition_t *purpose =create_field();
@@ -426,8 +422,7 @@ asn1_type_definition_t *x509_extensions_authority_info_access()
 {
   asn1_type_definition_t *auth_info_access_syntax =create_field();
   auth_info_access_syntax->name = "AuthorityInfoAccessSyntax";
-  auth_info_access_syntax->value_type = ASN1_SEQUENCE;
-  auth_info_access_syntax->element_type = ASN1_REFERENCE_TYPE;
+  auth_info_access_syntax->value_type = ASN1_SEQUENCE_OF;
   auth_info_access_syntax->required = true;
 
   asn1_type_definition_t *access_description =create_field();
@@ -692,8 +687,7 @@ asn1_type_definition_t *x509_general_names_definition()
 {
   asn1_type_definition_t *general_names = create_field();
   general_names->name = "GeneralNames";
-  general_names->value_type = ASN1_SEQUENCE;
-  general_names->element_type = ASN1_REFERENCE_TYPE;
+  general_names->value_type = ASN1_SEQUENCE_OF;
   general_names->required = true;
 
   asn1_type_definition_t *general_name=x509_general_name_definition();

@@ -478,8 +478,7 @@ static void test_validate_choice()
 
   asn1_type_definition_t option3={0};	
   option3.name="c";
-  option3.value_type=ASN1_SEQUENCE;
-  option3.element_type=ASN1_REFERENCE_TYPE;
+  option3.value_type=ASN1_SEQUENCE_OF;
 
   asn1_type_definition_t o3i = {0};
   o3i.value_type=ASN1_INTEGER;
@@ -607,9 +606,8 @@ static void test_validate_sequence_of()
 {
   asn1_type_definition_t parent = {0};
   parent.name = "Numbers";
-  parent.value_type = ASN1_SEQUENCE;
+  parent.value_type = ASN1_SEQUENCE_OF;
   parent.required = true;
-  parent.element_type = ASN1_REFERENCE_TYPE;
 
   asn1_type_definition_t field1 = {0};
   field1.value_type=ASN1_INTEGER;
@@ -651,14 +649,12 @@ static void test_validate_set()
 {
   asn1_type_definition_t parent = {0};
   parent.name = "Name";
-  parent.value_type = ASN1_SEQUENCE;
+  parent.value_type = ASN1_SEQUENCE_OF;
   parent.required = true;
-  parent.element_type = ASN1_REFERENCE_TYPE;
 
   asn1_type_definition_t field1 = {0};
   field1.name="RelativeDistinguishedName";
-  field1.value_type=ASN1_SET;
-  field1.element_type=ASN1_REFERENCE_TYPE;
+  field1.value_type=ASN1_SET_OF;
 
   asn1_type_definition_t field2={0};
   field2.name="AttributeTypeAndValue";
@@ -744,9 +740,8 @@ static void test_validate_complex()
 
   asn1_type_definition_t cp_values = {0};
   cp_values.name = "values";
-  cp_values.value_type = ASN1_SEQUENCE;
+  cp_values.value_type = ASN1_SEQUENCE_OF;
   cp_values.required = true;
-  cp_values.element_type = ASN1_REFERENCE_TYPE;
 
   asn1_type_definition_t integer = {0};
   integer.value_type=ASN1_INTEGER;
@@ -854,8 +849,7 @@ static void test_validate_complex()
 
   asn1_type_definition_t ft_attributes = {0};
   ft_attributes.name = "attributes";
-  ft_attributes.value_type = ASN1_SEQUENCE;
-  ft_attributes.element_type = ASN1_REFERENCE_TYPE;
+  ft_attributes.value_type = ASN1_SEQUENCE_OF;
   ft_attributes.required = false;
 
   add_field(&final_test, &ft_version);
@@ -1452,9 +1446,8 @@ static void test_bind_complex()
 
   asn1_type_definition_t cp_values = {0};
   cp_values.name = "values";
-  cp_values.value_type = ASN1_SEQUENCE;
+  cp_values.value_type = ASN1_SEQUENCE_OF;
   cp_values.required = true;
-  cp_values.element_type = ASN1_REFERENCE_TYPE;
 
   asn1_type_definition_t integer = {0};
   integer.value_type=ASN1_INTEGER;
@@ -1562,8 +1555,7 @@ static void test_bind_complex()
 
   asn1_type_definition_t ft_attributes = {0};
   ft_attributes.name = "attributes";
-  ft_attributes.value_type = ASN1_SEQUENCE;
-  ft_attributes.element_type = ASN1_REFERENCE_TYPE;
+  ft_attributes.value_type = ASN1_SEQUENCE_OF;
   ft_attributes.required = false;
 
   add_field(&final_test, &ft_version);

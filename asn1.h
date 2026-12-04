@@ -44,13 +44,14 @@ typedef enum asn1_type_t {
   ASN1_GeneralizedTime = 24,
   ASN1_REFERENCE_TYPE = 777,
   ASN1_ANY = 888,
-  ASN1_CHOICE = 999
+  ASN1_CHOICE = 999,
+  ASN1_SEQUENCE_OF,
+  ASN1_SET_OF,
 } asn1_type_t;
 
 typedef struct asn1_type_definition_t {
 	char *name;
 	asn1_type_t value_type;
-	int element_type;
 	bool required;
   struct asn1_type_definition_t *parent;
 	struct asn1_type_definition_t **children;

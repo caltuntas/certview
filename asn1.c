@@ -110,7 +110,7 @@ void print_field(asn1_type_definition_t *field,int indent)
   else
     sprintf(str,"%s",type_name);
 
-  if(field->element_type==ASN1_REFERENCE_TYPE){
+  if(field->value_type==ASN1_SEQUENCE_OF || field->value_type==ASN1_SET_OF){
     strcat(str," OF");
   }
   if(field->required==false){
@@ -148,7 +148,7 @@ void print_field_value(asn1_value_t *value,int indent)
   else
     sprintf(str,"%s",type_name);
 
-  if(value->field->element_type==ASN1_REFERENCE_TYPE){
+  if(value->field->value_type==ASN1_SEQUENCE_OF ||value->field->value_type==ASN1_SET_OF){
     strcat(str," OF");
   }
   if(value->field->required==false){
@@ -226,7 +226,7 @@ asn1_value_t *set_or_add_field_value(asn1_type_definition_t *field,der_element_t
   if(*out==NULL){
     *out=parent_value;
   }else {
-    if(parent_value->field->element_type==0)
+    if(parent_value->field->value_type!=ASN1_SEQUENCE_OF && parent_value->field->value_type!=ASN1_SET_OF)
       add_field_value(*out,parent_value);
   }
   return parent_value;
@@ -267,7 +267,7 @@ bool validate_schema(asn1_type_definition_t *field,der_element_t *tlv,asn1_value
     }
   }else {
     tag_t t=tlv->tag;
-    if(field->value_type!=ASN1_SEQUENCE && field->value_type!=ASN1_SET){
+    if(field->value_type!=ASN1_SEQUENCE && field->value_type!=ASN1_SET && field->value_type!=ASN1_SEQUENCE_OF && field->value_type!=ASN1_SET_OF){
       if(field->encoding_type==EXPLICIT) {
 
         if(tlv->count<=0) 
@@ -287,7 +287,7 @@ bool validate_schema(asn1_type_definition_t *field,der_element_t *tlv,asn1_value
         if(field->value_type!=t.number)
           return false;
       }
-    }else if(field->value_type==ASN1_SEQUENCE || field->value_type==ASN1_SET) {
+    }else if(field->value_type==ASN1_SEQUENCE || field->value_type==ASN1_SET|| field->value_type==ASN1_SEQUENCE_OF || field->value_type==ASN1_SET_OF) {
       //validate outer tag of constructed types
       if (field->encoding_type==IMPLICIT){
         if(field->tag_number!=t.number)
@@ -298,17 +298,23 @@ bool validate_schema(asn1_type_definition_t *field,der_element_t *tlv,asn1_value
         if(field->tag_number!=tlv->tag.number)
           return false;
         tlv=tlv->children[0];
-      }else{
-        if(field->value_type!=tlv->tag.number)
+      }else {
+				if(field->value_type==ASN1_SEQUENCE_OF){
+   				if(tlv->tag.number!=ASN1_SEQUENCE)
+				    return false;
+				} else if(field->value_type==ASN1_SET_OF){
+   				if(tlv->tag.number!=ASN1_SET)
+				    return false;
+				}
+				else if(field->value_type!=tlv->tag.number)
           return false;
       }
       asn1_value_t *parent_value=set_or_add_field_value(field,tlv,out);
-      if(field->value_type==ASN1_SEQUENCE) {
+      if(field->value_type==ASN1_SEQUENCE_OF) {
         //SEQUENCE OF
-        if(field->element_type!=0){
           if(tlv->count<=0)
             return false;
-          if(field->value_type!=tlv->tag.number)
+          if(tlv->tag.number!=ASN1_SEQUENCE)
             return false;
           asn1_type_definition_t *item_field=field->children[0];
           for (int i=0; i<tlv->count; i++) {
@@ -319,10 +325,10 @@ bool validate_schema(asn1_type_definition_t *field,der_element_t *tlv,asn1_value
               //create_add_field_value(parent_value,item_field,item);
             }
           }
+			}
           //return true;
-        }
         //SEQUENCE
-        else {
+        else if (field->value_type==ASN1_SEQUENCE){
           int tlv_index=0;
           for (int i=0; i<field->count; i++) {
             asn1_type_definition_t *f=field->children[i];
@@ -364,15 +370,15 @@ bool validate_schema(asn1_type_definition_t *field,der_element_t *tlv,asn1_value
           if (tlv_index < tlv->count)
             return false;
         }
-      }
       //TODO:validate order of elements in later stage
       //TODO:missing mapping
-      else if(field->value_type==SET) {
+      else if(field->value_type==ASN1_SET) {
+			}
+      else if(field->value_type==ASN1_SET_OF) {
         //SET OF
-        if(field->element_type!=0){
           if(field->required && tlv->count<=0)
             return false;
-          if(field->value_type!=tlv->tag.number)
+          if(tlv->tag.number!=ASN1_SET)
             return false;
           asn1_type_definition_t *item_field=field->children[0];
           for (int i=0; i<tlv->count; i++) {
@@ -384,7 +390,6 @@ bool validate_schema(asn1_type_definition_t *field,der_element_t *tlv,asn1_value
             }
           }
           //return true;
-        }
       }
     }
   }
