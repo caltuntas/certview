@@ -183,7 +183,7 @@ static void test_validate_explicit(void) {
   field1.name = "version";
   field1.tag_number = 0;
   field1.required = false;
-  field1.encoding_type = EXPLICIT;
+  field1.tagging_method = EXPLICIT;
   field1.value_type = ASN1_INTEGER;
   field1.has_default = true;
 
@@ -253,14 +253,14 @@ static void test_validate_implicit(void) {
   field2.name = "issuerUniqueID";
   field2.tag_number = 1;
   field2.required = false;
-  field2.encoding_type = IMPLICIT;
+  field2.tagging_method = IMPLICIT;
   field2.value_type = ASN1_BIT_STRING;
 
   asn1_type_definition_t field3 = {0};
   field3.name = "subjectUniqueID";
   field3.tag_number = 2;
   field3.required = false;
-  field3.encoding_type = IMPLICIT;
+  field3.tagging_method = IMPLICIT;
   field3.value_type = ASN1_BIT_STRING;
 
   add_field(&parent_field, &field1);
@@ -327,7 +327,7 @@ static void test_validate_implicit_sequence(void) {
   field2.name = "payload";
   field2.tag_number = 0;
   field2.required = false;
-  field2.encoding_type = IMPLICIT;
+  field2.tagging_method = IMPLICIT;
   field2.value_type = ASN1_REFERENCE_TYPE;
 
   asn1_type_definition_t payload = {0};
@@ -399,7 +399,7 @@ static void test_validate_explicit_sequence(void) {
   field2.name = "payload";
   field2.tag_number = 0;
   field2.required = false;
-  field2.encoding_type = EXPLICIT;
+  field2.tagging_method = EXPLICIT;
   field2.value_type = ASN1_REFERENCE_TYPE;
 
   asn1_type_definition_t payload = {0};
@@ -787,7 +787,7 @@ static void test_validate_complex() {
   asn1_type_definition_t cp_extra = {0};
   cp_extra.name = "extra";
   cp_extra.tag_number = 2;
-  cp_extra.encoding_type = EXPLICIT;
+  cp_extra.tagging_method = EXPLICIT;
   cp_extra.value_type = ASN1_UTF8String;
   cp_extra.required = false;
 
@@ -807,7 +807,7 @@ static void test_validate_complex() {
   asn1_type_definition_t payload_complex = {0};
   payload_complex.name = "complex";
   payload_complex.tag_number = 1;
-  payload_complex.encoding_type = IMPLICIT;
+  payload_complex.tagging_method = IMPLICIT;
   payload_complex.value_type = ASN1_REFERENCE_TYPE;
 
   add_field(&payload, &payload_simple);
@@ -864,7 +864,7 @@ static void test_validate_complex() {
   asn1_type_definition_t ft_version = {0};
   ft_version.name = "version";
   ft_version.tag_number = 0;
-  ft_version.encoding_type = EXPLICIT;
+  ft_version.tagging_method = EXPLICIT;
   ft_version.value_type = ASN1_INTEGER;
   ft_version.required = false;
   ft_version.has_default = true;
@@ -1173,14 +1173,14 @@ static void test_bind_choice_with_explicit() {
   asn1_type_definition_t field1 = {0};
   field1.name = "a";
   field1.value_type = ASN1_INTEGER;
-  field1.encoding_type = EXPLICIT;
+  field1.tagging_method = EXPLICIT;
   field1.tag_number = 0;
   field1.required = true;
 
   asn1_type_definition_t field2 = {0};
   field2.name = "b";
   field2.value_type = ASN1_INTEGER;
-  field2.encoding_type = EXPLICIT;
+  field2.tagging_method = EXPLICIT;
   field2.tag_number = 1;
   field2.required = true;
 
@@ -1226,7 +1226,7 @@ static void test_bind_implicit_sequence(void) {
   field2.name = "payload";
   field2.tag_number = 0;
   field2.required = false;
-  field2.encoding_type = IMPLICIT;
+  field2.tagging_method = IMPLICIT;
   field2.value_type = ASN1_REFERENCE_TYPE;
 
   asn1_type_definition_t payload = {0};
@@ -1375,7 +1375,7 @@ static void test_explicit_any_consumption() {
   asn1_type_definition_t extensions = {0};
   extensions.name = "extensions";
   extensions.tag_number = 3;
-  extensions.encoding_type = EXPLICIT;
+  extensions.tagging_method = EXPLICIT;
   extensions.value_type = ASN1_ANY;
   extensions.required = false;
 
@@ -1489,7 +1489,7 @@ static void test_bind_complex() {
   asn1_type_definition_t cp_extra = {0};
   cp_extra.name = "extra";
   cp_extra.tag_number = 2;
-  cp_extra.encoding_type = EXPLICIT;
+  cp_extra.tagging_method = EXPLICIT;
   cp_extra.value_type = ASN1_UTF8String;
   cp_extra.required = false;
 
@@ -1509,7 +1509,7 @@ static void test_bind_complex() {
   asn1_type_definition_t payload_complex = {0};
   payload_complex.name = "complex";
   payload_complex.tag_number = 1;
-  payload_complex.encoding_type = IMPLICIT;
+  payload_complex.tagging_method = IMPLICIT;
   payload_complex.value_type = ASN1_REFERENCE_TYPE;
 
   add_field(&payload, &payload_simple);
@@ -1566,7 +1566,7 @@ static void test_bind_complex() {
   asn1_type_definition_t ft_version = {0};
   ft_version.name = "version";
   ft_version.tag_number = 0;
-  ft_version.encoding_type = EXPLICIT;
+  ft_version.tagging_method = EXPLICIT;
   ft_version.value_type = ASN1_INTEGER;
   ft_version.required = false;
   ft_version.has_default = true;

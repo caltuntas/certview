@@ -5,7 +5,7 @@
 #include "oid.h"
 #include <stdbool.h>
 
-typedef enum encoding_type_t { NONE, EXPLICIT, IMPLICIT } encoding_type_t;
+typedef enum tagging_method_t { NONE, EXPLICIT, IMPLICIT } tagging_method_t;
 
 typedef struct {
   uint8_t unused_bits;
@@ -52,7 +52,7 @@ typedef struct asn1_type_definition_t {
   struct asn1_type_definition_t *parent;
   struct asn1_type_definition_t **children;
   size_t count;
-  encoding_type_t encoding_type;
+  tagging_method_t tagging_method;
   bool has_default;
   int tag_number;
 } asn1_type_definition_t;

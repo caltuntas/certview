@@ -206,7 +206,7 @@ asn1_type_definition_t* create_x509_definition()
   asn1_type_definition_t *tbs_version =create_field();
   tbs_version->name = "version";
   tbs_version->tag_number = 0;
-  tbs_version->encoding_type = EXPLICIT;
+  tbs_version->tagging_method = EXPLICIT;
   tbs_version->value_type = ASN1_INTEGER;
   tbs_version->required = false;
   tbs_version->has_default = true;
@@ -278,7 +278,7 @@ asn1_type_definition_t* create_x509_definition()
   asn1_type_definition_t *tbs_extensions =create_field();
   tbs_extensions->name = "extensions";
   tbs_extensions->tag_number = 3;
-  tbs_extensions->encoding_type = EXPLICIT;
+  tbs_extensions->tagging_method = EXPLICIT;
   tbs_extensions->value_type = ASN1_REFERENCE_TYPE;
   tbs_extensions->required = false;
 
@@ -541,7 +541,7 @@ asn1_type_definition_t *x509_general_name_definition()
   asn1_type_definition_t *an_value = create_field();
   an_value->name = "value";
   an_value->tag_number = 0;
-  an_value->encoding_type = EXPLICIT;
+  an_value->tagging_method = EXPLICIT;
   an_value->value_type = ASN1_ANY;
   an_value->required = true;
 
@@ -552,7 +552,7 @@ asn1_type_definition_t *x509_general_name_definition()
   gn_edi->name = "ediPartyName";
   gn_edi->tag_number = 5;
   gn_edi->value_type = ASN1_REFERENCE_TYPE;
-  gn_edi->encoding_type = IMPLICIT;
+  gn_edi->tagging_method = IMPLICIT;
   gn_edi->required = true;
 
   asn1_type_definition_t *edi_name_assigner = create_field();
@@ -585,7 +585,7 @@ asn1_type_definition_t *x509_general_name_definition()
   asn1_type_definition_t *gn_other = create_field();
   gn_other->name = "otherName";
   gn_other->tag_number = 0;
-  gn_other->encoding_type = IMPLICIT;
+  gn_other->tagging_method = IMPLICIT;
   gn_other->value_type = ASN1_REFERENCE_TYPE;
   gn_other->required = true;
 
@@ -594,21 +594,21 @@ asn1_type_definition_t *x509_general_name_definition()
   asn1_type_definition_t *gn_rfc822 = create_field();
   gn_rfc822->name = "rfc822Name";
   gn_rfc822->tag_number = 1;
-  gn_rfc822->encoding_type = IMPLICIT;
+  gn_rfc822->tagging_method = IMPLICIT;
   gn_rfc822->value_type = ASN1_IA5String;
   gn_rfc822->required = true;
 
   asn1_type_definition_t *gn_dns = create_field();
   gn_dns->name = "dNSName";
   gn_dns->tag_number = 2;
-  gn_dns->encoding_type = IMPLICIT;
+  gn_dns->tagging_method = IMPLICIT;
   gn_dns->value_type = ASN1_IA5String;
   gn_dns->required = true;
 
   asn1_type_definition_t *gn_x400 = create_field();
   gn_x400->name = "x400Address";
   gn_x400->tag_number = 3;
-  gn_x400->encoding_type = IMPLICIT;
+  gn_x400->tagging_method = IMPLICIT;
   gn_x400->value_type = ASN1_ANY;   // ORAddress
   gn_x400->required = true;
 
@@ -616,7 +616,7 @@ asn1_type_definition_t *x509_general_name_definition()
   gn_dir->name = "directoryName";
   gn_dir->tag_number = 4;
   gn_dir->value_type = ASN1_REFERENCE_TYPE;
-  gn_dir->encoding_type = IMPLICIT;
+  gn_dir->tagging_method = IMPLICIT;
   gn_dir->required = true;
 
   asn1_type_definition_t *name =x509_name_definition();
@@ -628,21 +628,21 @@ asn1_type_definition_t *x509_general_name_definition()
   asn1_type_definition_t *gn_uri = create_field();
   gn_uri->name = "uniformResourceIdentifier";
   gn_uri->tag_number = 6;
-  gn_uri->encoding_type = IMPLICIT;
+  gn_uri->tagging_method = IMPLICIT;
   gn_uri->value_type = ASN1_IA5String;
   gn_uri->required = true;
 
   asn1_type_definition_t *gn_ip = create_field();
   gn_ip->name = "iPAddress";
   gn_ip->tag_number = 7;
-  gn_ip->encoding_type = IMPLICIT;
+  gn_ip->tagging_method = IMPLICIT;
   gn_ip->value_type = ASN1_OCTET_STRING;
   gn_ip->required = true;
 
   asn1_type_definition_t *gn_regid = create_field();
   gn_regid->name = "registeredID";
   gn_regid->tag_number = 8;
-  gn_regid->encoding_type = IMPLICIT;
+  gn_regid->tagging_method = IMPLICIT;
   gn_regid->value_type = ASN1_OBJECT_IDENTIFIER;
   gn_regid->required = true;
 
@@ -734,14 +734,14 @@ asn1_type_definition_t *x509_extensions_key_identifier_definition()
   asn1_type_definition_t *aki_keyid = create_field();
   aki_keyid->name = "keyIdentifier";
   aki_keyid->tag_number = 0;
-  aki_keyid->encoding_type = IMPLICIT;
+  aki_keyid->tagging_method = IMPLICIT;
   aki_keyid->value_type = ASN1_OCTET_STRING;
   aki_keyid->required = false;
 
   asn1_type_definition_t *aki_issuer = create_field();
   aki_issuer->name = "authorityCertIssuer";
   aki_issuer->tag_number = 1;
-  aki_issuer->encoding_type = IMPLICIT;
+  aki_issuer->tagging_method = IMPLICIT;
   aki_issuer->value_type = ASN1_REFERENCE_TYPE;
   aki_issuer->required = false;
 
@@ -751,7 +751,7 @@ asn1_type_definition_t *x509_extensions_key_identifier_definition()
   asn1_type_definition_t *aki_serial = create_field();
   aki_serial->name = "authorityCertSerialNumber";
   aki_serial->tag_number = 2;
-  aki_serial->encoding_type = IMPLICIT;
+  aki_serial->tagging_method = IMPLICIT;
   aki_serial->value_type = ASN1_INTEGER;
   aki_serial->required = false;
 
