@@ -231,97 +231,97 @@ asn1_value_t *set_or_add_field_value(asn1_type_definition_t *field,
 }
 
 // TODO:handle primitive type mapping, example standalone integer,string etc.
-bool validate_schema(asn1_type_definition_t *field, der_element_t *tlv,
+bool validate_schema(asn1_type_definition_t *type_def, der_element_t *der_element,
                      asn1_value_t **out) {
-  if (field->required && tlv == NULL)
+  if (type_def->required && der_element == NULL)
     return false;
-  else if (field->required == false && tlv == NULL)
+  else if (type_def->required == false && der_element == NULL)
     return true;
 
-  if (field->value_type == ASN1_REFERENCE_TYPE) {
-    asn1_type_definition_t *f = field->children[0];
+  if (type_def->value_type == ASN1_REFERENCE_TYPE) {
+    asn1_type_definition_t *f = type_def->children[0];
     // TODO:this is a workaround, find a propery model
-    if (field->encoding_type != NONE) {
-      f->parent = field;
-      f->encoding_type = field->encoding_type;
-      f->tag_number = field->tag_number;
+    if (type_def->encoding_type != NONE) {
+      f->parent = type_def;
+      f->encoding_type = type_def->encoding_type;
+      f->tag_number = type_def->tag_number;
     }
-    return validate_schema(f, tlv, out);
-  } else if (field->value_type == ASN1_CHOICE) {
-    asn1_value_t *parent_value = set_or_add_field_value(field, tlv, out);
-    for (int i = 0; i < field->count; i++) {
-      asn1_type_definition_t *option_field = field->children[i];
-      if (validate_schema(option_field, tlv, &parent_value)) {
-        create_add_field_value(parent_value, option_field, tlv);
+    return validate_schema(f, der_element, out);
+  } else if (type_def->value_type == ASN1_CHOICE) {
+    asn1_value_t *parent_value = set_or_add_field_value(type_def, der_element, out);
+    for (int i = 0; i < type_def->count; i++) {
+      asn1_type_definition_t *option_field = type_def->children[i];
+      if (validate_schema(option_field, der_element, &parent_value)) {
+        create_add_field_value(parent_value, option_field, der_element);
         return true;
       }
     }
     return false;
-  } else if (field->value_type == ASN1_ANY) {
+  } else if (type_def->value_type == ASN1_ANY) {
     // TODO:duplicated implicit and explicit checks are everywhere
-    if (field->encoding_type == IMPLICIT || field->encoding_type == EXPLICIT) {
-      if (field->tag_number != tlv->tag.number)
+    if (type_def->encoding_type == IMPLICIT || type_def->encoding_type == EXPLICIT) {
+      if (type_def->tag_number != der_element->tag.number)
         return false;
     }
   } else {
-    tag_t t = tlv->tag;
-    if (field->value_type != ASN1_SEQUENCE && field->value_type != ASN1_SET &&
-        field->value_type != ASN1_SEQUENCE_OF &&
-        field->value_type != ASN1_SET_OF) {
-      if (field->encoding_type == EXPLICIT) {
+    tag_t der_tag = der_element->tag;
+    if (type_def->value_type != ASN1_SEQUENCE && type_def->value_type != ASN1_SET &&
+        type_def->value_type != ASN1_SEQUENCE_OF &&
+        type_def->value_type != ASN1_SET_OF) {
+      if (type_def->encoding_type == EXPLICIT) {
 
-        if (tlv->count <= 0)
+        if (der_element->count <= 0)
           return false;
-        der_element_t *child = tlv->children[0];
-        if (child->tag.number != field->value_type)
+        der_element_t *child = der_element->children[0];
+        if (child->tag.number != type_def->value_type)
           return false;
-        if (field->tag_number != t.number)
+        if (type_def->tag_number != der_tag.number)
           return false;
 
-      } else if (field->encoding_type == IMPLICIT) {
-        if (tlv->count > 0)
+      } else if (type_def->encoding_type == IMPLICIT) {
+        if (der_element->count > 0)
           return false;
-        if (field->tag_number != t.number)
+        if (type_def->tag_number != der_tag.number)
           return false;
       } else {
-        if (field->value_type != t.number)
+        if (type_def->value_type != der_tag.number)
           return false;
       }
-    } else if (field->value_type ==
-                   ASN1_SEQUENCE || field->value_type ==
-                                       ASN1_SET || field->value_type ==
+    } else if (type_def->value_type ==
+                   ASN1_SEQUENCE || type_def->value_type ==
+                                       ASN1_SET || type_def->value_type ==
                                                       ASN1_SEQUENCE_OF ||
-               field->value_type == ASN1_SET_OF) {
+               type_def->value_type == ASN1_SET_OF) {
       // validate outer tag of constructed types
-      if (field->encoding_type == IMPLICIT) {
-        if (field->tag_number != t.number)
+      if (type_def->encoding_type == IMPLICIT) {
+        if (type_def->tag_number != der_tag.number)
           return false;
-      } else if (field->encoding_type == EXPLICIT) {
-        if (tlv->count <= 0)
+      } else if (type_def->encoding_type == EXPLICIT) {
+        if (der_element->count <= 0)
           return false;
-        if (field->tag_number != tlv->tag.number)
+        if (type_def->tag_number != der_element->tag.number)
           return false;
-        tlv = tlv->children[0];
+        der_element = der_element->children[0];
       } else {
-        if (field->value_type == ASN1_SEQUENCE_OF) {
-          if (tlv->tag.number != ASN1_SEQUENCE)
+        if (type_def->value_type == ASN1_SEQUENCE_OF) {
+          if (der_element->tag.number != ASN1_SEQUENCE)
             return false;
-        } else if (field->value_type == ASN1_SET_OF) {
-          if (tlv->tag.number != ASN1_SET)
+        } else if (type_def->value_type == ASN1_SET_OF) {
+          if (der_element->tag.number != ASN1_SET)
             return false;
-        } else if (field->value_type != tlv->tag.number)
+        } else if (type_def->value_type != der_element->tag.number)
           return false;
       }
-      asn1_value_t *parent_value = set_or_add_field_value(field, tlv, out);
-      if (field->value_type == ASN1_SEQUENCE_OF) {
+      asn1_value_t *parent_value = set_or_add_field_value(type_def, der_element, out);
+      if (type_def->value_type == ASN1_SEQUENCE_OF) {
         // SEQUENCE OF
-        if (tlv->count <= 0)
+        if (der_element->count <= 0)
           return false;
-        if (tlv->tag.number != ASN1_SEQUENCE)
+        if (der_element->tag.number != ASN1_SEQUENCE)
           return false;
-        asn1_type_definition_t *item_field = field->children[0];
-        for (int i = 0; i < tlv->count; i++) {
-          der_element_t *item = tlv->children[i];
+        asn1_type_definition_t *item_field = type_def->children[0];
+        for (int i = 0; i < der_element->count; i++) {
+          der_element_t *item = der_element->children[i];
           if (validate_schema(item_field, item, &parent_value) == false) {
             return false;
           } else {
@@ -330,30 +330,30 @@ bool validate_schema(asn1_type_definition_t *field, der_element_t *tlv,
         }
       }
       // return true;
-      else if (field->value_type == ASN1_SEQUENCE) {
-        int tlv_index = 0;
-        for (int i = 0; i < field->count; i++) {
-          asn1_type_definition_t *f = field->children[i];
+      else if (type_def->value_type == ASN1_SEQUENCE) {
+        int der_element_index = 0;
+        for (int i = 0; i < type_def->count; i++) {
+          asn1_type_definition_t *f = type_def->children[i];
           der_element_t *tn = NULL;
-          if (tlv->count > 0 && tlv_index < tlv->count)
-            tn = tlv->children[tlv_index];
+          if (der_element->count > 0 && der_element_index < der_element->count)
+            tn = der_element->children[der_element_index];
           int required_count = 0;
-          for (int j = i; j < field->count; j++) {
-            if (field->children[j]->required)
+          for (int j = i; j < type_def->count; j++) {
+            if (type_def->children[j]->required)
               required_count++;
           }
-          int values_left = tlv->count - tlv_index;
+          int values_left = der_element->count - der_element_index;
           bool matches = validate_schema(f, tn, &parent_value);
           // required field and has no default value
           if (f->required && f->has_default == false) {
             if (matches == false)
               return false;
             else {
-              tlv_index++;
+              der_element_index++;
               create_add_field_value(parent_value, f, tn);
             }
           } else {
-            // optional field or has default value but current tlv does not
+            // optional field or has default value but current der_element does not
             // match
             if (matches == false) {
               create_add_field_value(parent_value, f, NULL);
@@ -363,27 +363,27 @@ bool validate_schema(asn1_type_definition_t *field, der_element_t *tlv,
                 create_add_field_value(parent_value, f, NULL);
                 continue;
               } else {
-                tlv_index++;
+                der_element_index++;
                 create_add_field_value(parent_value, f, tn);
               }
             }
           }
         }
-        if (tlv_index < tlv->count)
+        if (der_element_index < der_element->count)
           return false;
       }
       // TODO:validate order of elements in later stage
       // TODO:missing mapping
-      else if (field->value_type == ASN1_SET) {
-      } else if (field->value_type == ASN1_SET_OF) {
+      else if (type_def->value_type == ASN1_SET) {
+      } else if (type_def->value_type == ASN1_SET_OF) {
         // SET OF
-        if (field->required && tlv->count <= 0)
+        if (type_def->required && der_element->count <= 0)
           return false;
-        if (tlv->tag.number != ASN1_SET)
+        if (der_element->tag.number != ASN1_SET)
           return false;
-        asn1_type_definition_t *item_field = field->children[0];
-        for (int i = 0; i < tlv->count; i++) {
-          der_element_t *item = tlv->children[i];
+        asn1_type_definition_t *item_field = type_def->children[0];
+        for (int i = 0; i < der_element->count; i++) {
+          der_element_t *item = der_element->children[i];
           if (validate_schema(item_field, item, &parent_value) == false)
             return false;
           else {
@@ -396,7 +396,7 @@ bool validate_schema(asn1_type_definition_t *field, der_element_t *tlv,
   }
 
   if (*out == NULL) {
-    asn1_value_t *parent_value = create_field_value(field, tlv);
+    asn1_value_t *parent_value = create_field_value(type_def, der_element);
     *out = parent_value;
   }
   return true;
