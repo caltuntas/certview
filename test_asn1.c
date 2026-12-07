@@ -1635,6 +1635,46 @@ static void test_bind_complex() {
   TEST_ASSERT_EQUAL(value->count, 4);
 }
 
+
+static void test_validate_tag(void) {
+  typedef struct {
+    asn1_type_t value_type;
+    tagging_method_t tagging_method;
+    int tag_number;
+    tag_t der_tag;
+    bool expected;
+  } tag_test_case_t;
+  tag_test_case_t cases[] = {
+      {ASN1_INTEGER, NONE, 0, {UNIVERSAL, PRIMITIVE, 2}, true}, //0
+      {ASN1_INTEGER, NONE, 0, {UNIVERSAL, PRIMITIVE, 6}, false}, //1
+      {ASN1_OBJECT_IDENTIFIER, NONE, 0, {UNIVERSAL, PRIMITIVE, 6}, true}, //2
+      {ASN1_SEQUENCE, NONE, 0, {UNIVERSAL, CONSTRUCTED, 16}, true}, //3
+      {ASN1_SEQUENCE_OF, NONE, 0, {UNIVERSAL, CONSTRUCTED, 16}, true}, //4
+      {ASN1_SET, NONE, 0, {UNIVERSAL, CONSTRUCTED, 17}, true}, //5
+      {ASN1_SET_OF, NONE, 0, {UNIVERSAL, CONSTRUCTED, 17}, true}, //6
+      {ASN1_INTEGER, NONE, 0, {UNIVERSAL, CONSTRUCTED, 2}, false}, //7
+      {ASN1_SEQUENCE, NONE, 0, {UNIVERSAL, PRIMITIVE, 16}, false}, //8
+      {ASN1_INTEGER, IMPLICIT, 0, {CONTEXT_SPECIFIC, PRIMITIVE, 0}, true}, //9
+      {ASN1_INTEGER, IMPLICIT, 0, {CONTEXT_SPECIFIC, PRIMITIVE, 1}, false}, //10
+      {ASN1_INTEGER, EXPLICIT, 0, {CONTEXT_SPECIFIC, CONSTRUCTED, 0}, true}, //11
+      {ASN1_INTEGER, EXPLICIT, 0, {CONTEXT_SPECIFIC, PRIMITIVE, 0}, false}, //12
+  };
+
+  for (size_t i = 0; i < ARRAY_LEN(cases); i++) {
+    asn1_type_definition_t type_def = {0};
+    type_def.value_type = cases[i].value_type;
+    type_def.tagging_method = cases[i].tagging_method;
+    type_def.tag_number = cases[i].tag_number;
+
+    char msg[40] = {0};
+    snprintf(msg,sizeof(msg),"validate_tag failed for test case %zu",i);
+    der_element_t element = {0};
+    element.tag = cases[i].der_tag;
+    bool result = validate_tag(&type_def, &element);
+    TEST_ASSERT_EQUAL_INT_MESSAGE(cases[i].expected, result,msg);
+  }
+}
+
 int main(void) {
   UNITY_BEGIN();
   RUN_TEST(test_add_field);
@@ -1661,5 +1701,6 @@ int main(void) {
   RUN_TEST(test_explicit_any_consumption);
   RUN_TEST(test_bind_simple_bit_string);
   RUN_TEST(test_bind_complex);
+  RUN_TEST(test_validate_tag);
   return UNITY_END();
 }

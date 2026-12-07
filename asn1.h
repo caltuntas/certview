@@ -95,5 +95,6 @@ char *octet_string_to_str(octet_string_t *octetstring);
 char *ia5_string_to_str(ia5_string_t *ia5string);
 asn1_value_t *find_child_value(asn1_value_t *parent, char *child_name);
 void add_field_value(asn1_value_t *parent, asn1_value_t *child);
+bool validate_tag(const asn1_type_definition_t  *type_def, const der_element_t *der_element);
 
 #endif

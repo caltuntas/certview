@@ -151,10 +151,10 @@ void print_field_value(asn1_value_t *value, int indent) {
 
   printf("%*s %s ::= %s ", indent, "", value->field->name, str);
 
-  if (value->field->value_type != CHOICE) {
+  if (value->field->value_type != ASN1_CHOICE) {
     printf("[");
 
-    if (value->field->value_type == ANY && value->tlv) {
+    if (value->field->value_type == ASN1_ANY && value->tlv) {
       const char *type_str = type_t_toString(value->tlv->tag.type);
       const char *class_str = class_t_toString(value->tlv->tag.class);
       const char *tag_number_str =
@@ -164,11 +164,11 @@ void print_field_value(asn1_value_t *value, int indent) {
 
     if (value->tlv == NULL) {
       printf("omitted");
-    } else if (value->tlv->count <= 0 && value->field->value_type != CHOICE) {
+    } else if (value->tlv->count <= 0 && value->field->value_type != ASN1_CHOICE) {
       for (int i = 0; i < value->tlv->value_len; i++) {
         printf("%02X,", *(value->tlv->value + i));
       }
-    } else if (value->field->value_type != CHOICE &&
+    } else if (value->field->value_type != ASN1_CHOICE &&
                value->field->value_type != ASN1_SEQUENCE &&
                value->field->value_type != ASN1_SET && value->tlv &&
                value->tlv->count > 0) {
@@ -217,6 +217,7 @@ void print_field_value(asn1_value_t *value, int indent) {
     printf("%*s }\n", indent, "");
   }
 }
+
 asn1_value_t *set_or_add_field_value(asn1_type_definition_t *field,
                                      der_element_t *tlv, asn1_value_t **out) {
   asn1_value_t *parent_value = create_field_value(field, tlv);
@@ -229,6 +230,65 @@ asn1_value_t *set_or_add_field_value(asn1_type_definition_t *field,
   }
   return parent_value;
 }
+
+static bool is_simple_type(const asn1_type_definition_t *type_def) {
+  return type_def->value_type == ASN1_BOOLEAN ||
+         type_def->value_type == ASN1_INTEGER ||
+         type_def->value_type == ASN1_BIT_STRING ||
+         type_def->value_type == ASN1_OCTET_STRING ||
+         type_def->value_type == ASN1_NULL_VALUE ||
+         type_def->value_type == ASN1_OBJECT_IDENTIFIER ||
+         type_def->value_type == ASN1_UTF8String ||
+         type_def->value_type == ASN1_PrintableString ||
+         type_def->value_type == ASN1_IA5String ||
+         type_def->value_type == ASN1_UTCTime ||
+         type_def->value_type == ASN1_GeneralizedTime;
+}
+
+static 
+
+static bool is_structured_type(const asn1_type_definition_t *type_def) {
+  return type_def->value_type == ASN1_SET ||
+         type_def->value_type == ASN1_SEQUENCE ||
+         type_def->value_type == ASN1_SET_OF ||
+         type_def->value_type == ASN1_SEQUENCE_OF;
+}
+
+static tag_number_t get_expected_der_tag_number(const asn1_type_definition_t *type_def){
+	switch(type_def->value_type){
+		case ASN1_SEQUENCE_OF:return SEQUENCE;
+		case ASN1_SET_OF:return SET;
+		default:return type_def->value_type;
+	}
+	return -1;
+}
+
+bool validate_tag(const asn1_type_definition_t *type_def,
+                  const der_element_t *der_element) {
+  if (type_def->tagging_method == NONE) {
+    tag_number_t expected_der_tag_num = get_expected_der_tag_number(type_def);
+    if (is_simple_type(type_def)) {
+      return der_element->tag.type == PRIMITIVE &&
+             der_element->tag.class == UNIVERSAL &&
+             expected_der_tag_num == der_element->tag.number;
+    }
+    if (is_structured_type(type_def)) {
+      return der_element->tag.type == CONSTRUCTED &&
+             der_element->tag.class == UNIVERSAL &&
+             expected_der_tag_num == der_element->tag.number;
+    }
+  } else if (type_def->tagging_method == IMPLICIT) {
+    return der_element->tag.type == PRIMITIVE &&
+           der_element->tag.class == CONTEXT_SPECIFIC &&
+           type_def->tag_number == der_element->tag.number;
+  } else if (type_def->tagging_method == EXPLICIT) {
+    return der_element->tag.type == CONSTRUCTED &&
+           der_element->tag.class == CONTEXT_SPECIFIC &&
+           type_def->tag_number == der_element->tag.number;
+  }
+  return false;
+}
+
 
 // TODO:handle primitive type mapping, example standalone integer,string etc.
 bool validate_schema(asn1_type_definition_t *type_def, der_element_t *der_element,
@@ -471,7 +531,7 @@ void decode(asn1_value_t *value, decoder_t *decoder) {
         value->decoded = true;
       }
     }
-    if (value->field->value_type == ANY) {
+    if (value->field->value_type == ASN1_ANY) {
       if (value->tlv != NULL && value->tlv->tag.number == OBJECT_IDENTIFIER) {
         value->value.oid = oid_create(value->tlv->value, value->tlv->value_len);
         value->decoded = true;

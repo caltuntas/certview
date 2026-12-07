@@ -54,8 +54,6 @@ ENUM_DEFINE_TO_STRING(ENUM_type, type_t)
   _(IA5String, 22)                                                             \
   _(UTCTime, 23)                                                               \
   _(GeneralizedTime, 24)                                                       \
-  _(ANY, 888)                                                                  \
-  _(CHOICE, 999)
 
 ENUM_DECLARE(ENUM_tag_number, tag_number_t)
 ENUM_DEFINE_TO_STRING(ENUM_tag_number, tag_number_t)
