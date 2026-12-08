@@ -204,15 +204,16 @@ static void test_validate_explicit(void) {
       CASE(true, 0x30, 0x09, 0xA0, 0x03, 0x02, 0x01, 0x02, 0x02, 0x02, 0x01,
            0x00),                                                  // 3
       CASE(false, 0x30, 0x06, 0x80, 0x01, 0x02, 0x02, 0x01, 0x01), // 4
-      CASE(true, 0x30, 0x08, 0x60, 0x03, 0x02, 0x01, 0x02, 0x02, 0x01,
+      CASE(false, 0x30, 0x08, 0x60, 0x03, 0x02, 0x01, 0x02, 0x02, 0x01,
            0x01), // 5
-      CASE(false, 0x30, 0x08, 0xA0, 0x03, 0x05, 0x01, 0xFF, 0x02, 0x01,
-           0x01),                                            // 6
-      CASE(false, 0x30, 0x05, 0xA0, 0x03, 0x02, 0x01, 0x02), // 7
+      CASE(true, 0x30, 0x08, 0xA0, 0x03, 0x02, 0x01, 0x02, 0x02, 0x01,
+           0x01), // 6
+      CASE(false, 0x30, 0x08, 0xA0, 0x03, 0x05, 0x01, 0xFF, 0x02, 0x01, 0x01),// 7
+      CASE(false, 0x30, 0x05, 0xA0, 0x03, 0x02, 0x01, 0x02), // 8
       CASE(false, 0x30, 0x08, 0x02, 0x01, 0x01, 0xA0, 0x03, 0x02, 0x01,
-           0x02), // 8
+           0x02), // 9
       CASE(false, 0x30, 0x0D, 0xA0, 0x03, 0x02, 0x01, 0x02, 0xA0, 0x03, 0x02,
-           0x01, 0x02, 0x02, 0x01, 0x01), // 9
+           0x01, 0x02, 0x02, 0x01, 0x01), // 10
   };
 
   int len = ARRAY_LEN(cases);
@@ -1645,19 +1646,34 @@ static void test_validate_tag(void) {
     bool expected;
   } tag_test_case_t;
   tag_test_case_t cases[] = {
-      {ASN1_INTEGER, NONE, 0, {UNIVERSAL, PRIMITIVE, 2}, true}, //0
-      {ASN1_INTEGER, NONE, 0, {UNIVERSAL, PRIMITIVE, 6}, false}, //1
-      {ASN1_OBJECT_IDENTIFIER, NONE, 0, {UNIVERSAL, PRIMITIVE, 6}, true}, //2
-      {ASN1_SEQUENCE, NONE, 0, {UNIVERSAL, CONSTRUCTED, 16}, true}, //3
-      {ASN1_SEQUENCE_OF, NONE, 0, {UNIVERSAL, CONSTRUCTED, 16}, true}, //4
-      {ASN1_SET, NONE, 0, {UNIVERSAL, CONSTRUCTED, 17}, true}, //5
-      {ASN1_SET_OF, NONE, 0, {UNIVERSAL, CONSTRUCTED, 17}, true}, //6
-      {ASN1_INTEGER, NONE, 0, {UNIVERSAL, CONSTRUCTED, 2}, false}, //7
-      {ASN1_SEQUENCE, NONE, 0, {UNIVERSAL, PRIMITIVE, 16}, false}, //8
-      {ASN1_INTEGER, IMPLICIT, 0, {CONTEXT_SPECIFIC, PRIMITIVE, 0}, true}, //9
-      {ASN1_INTEGER, IMPLICIT, 0, {CONTEXT_SPECIFIC, PRIMITIVE, 1}, false}, //10
-      {ASN1_INTEGER, EXPLICIT, 0, {CONTEXT_SPECIFIC, CONSTRUCTED, 0}, true}, //11
-      {ASN1_INTEGER, EXPLICIT, 0, {CONTEXT_SPECIFIC, PRIMITIVE, 0}, false}, //12
+      {ASN1_INTEGER, NONE, 0, {UNIVERSAL, PRIMITIVE, 2}, true},            // 0
+      {ASN1_INTEGER, NONE, 0, {UNIVERSAL, PRIMITIVE, 6}, false},           // 1
+      {ASN1_OBJECT_IDENTIFIER, NONE, 0, {UNIVERSAL, PRIMITIVE, 6}, true},  // 2
+      {ASN1_SEQUENCE, NONE, 0, {UNIVERSAL, CONSTRUCTED, 16}, true},        // 3
+      {ASN1_SEQUENCE_OF, NONE, 0, {UNIVERSAL, CONSTRUCTED, 16}, true},     // 4
+      {ASN1_SET, NONE, 0, {UNIVERSAL, CONSTRUCTED, 17}, true},             // 5
+      {ASN1_SET_OF, NONE, 0, {UNIVERSAL, CONSTRUCTED, 17}, true},          // 6
+      {ASN1_INTEGER, NONE, 0, {UNIVERSAL, CONSTRUCTED, 2}, false},         // 7
+      {ASN1_SEQUENCE, NONE, 0, {UNIVERSAL, PRIMITIVE, 16}, false},         // 8
+      {ASN1_INTEGER, IMPLICIT, 0, {CONTEXT_SPECIFIC, PRIMITIVE, 0}, true}, // 9
+      {ASN1_INTEGER, IMPLICIT, 0, {CONTEXT_SPECIFIC, PRIMITIVE, 1}, false}, // 10
+      {ASN1_INTEGER, EXPLICIT, 0, {CONTEXT_SPECIFIC, CONSTRUCTED, 0},true}, // 11
+      {ASN1_INTEGER, EXPLICIT, 0, {CONTEXT_SPECIFIC, PRIMITIVE, 0}, false}, // 12
+      {ASN1_SEQUENCE, IMPLICIT, 0, {CONTEXT_SPECIFIC, CONSTRUCTED, 0}, true}, // 13
+      {ASN1_SEQUENCE, IMPLICIT, 0, {CONTEXT_SPECIFIC, PRIMITIVE, 0}, false}, // 14
+      {ASN1_ANY, NONE, 0, {UNIVERSAL, PRIMITIVE, 2}, true},              // 15
+      {ASN1_ANY, NONE, 0, {UNIVERSAL, PRIMITIVE, 5}, true},              // 16
+      {ASN1_ANY, NONE, 0, {UNIVERSAL, PRIMITIVE, 6}, true},              // 17
+      {ASN1_ANY, NONE, 0, {UNIVERSAL, CONSTRUCTED, 16}, true},           // 18
+      {ASN1_ANY, NONE, 0, {CONTEXT_SPECIFIC, CONSTRUCTED, 3}, true},     // 19
+      {ASN1_ANY, NONE, 0, {APPLICATION, PRIMITIVE, 1}, true},            // 20
+      {ASN1_ANY, IMPLICIT, 0, {CONTEXT_SPECIFIC, PRIMITIVE, 0}, true},   // 21
+      {ASN1_ANY, IMPLICIT, 0, {CONTEXT_SPECIFIC, CONSTRUCTED, 0}, true}, // 22
+      {ASN1_ANY, IMPLICIT, 0, {CONTEXT_SPECIFIC, PRIMITIVE, 1}, false},  // 23
+      {ASN1_ANY, IMPLICIT, 0, {UNIVERSAL, PRIMITIVE, 0}, false},         // 24
+      {ASN1_ANY, EXPLICIT, 0, {CONTEXT_SPECIFIC, CONSTRUCTED, 0}, true},
+      {ASN1_ANY, EXPLICIT, 0, {CONTEXT_SPECIFIC, PRIMITIVE, 0}, false},
+      {ASN1_ANY, EXPLICIT, 0, {UNIVERSAL, CONSTRUCTED, 0}, false},
   };
 
   for (size_t i = 0; i < ARRAY_LEN(cases); i++) {

@@ -263,24 +263,36 @@ static tag_number_t get_expected_der_tag_number(const asn1_type_definition_t *ty
 	return -1;
 }
 
+static type_t
+get_expected_der_tag_type(const asn1_type_definition_t *type_def) {
+  if (is_simple_type(type_def))
+    return PRIMITIVE;
+  else if (is_structured_type(type_def))
+    return CONSTRUCTED;
+	return -1;
+}
+
 bool validate_tag(const asn1_type_definition_t *type_def,
                   const der_element_t *der_element) {
+  tag_number_t expected_der_tag_num = get_expected_der_tag_number(type_def);
+  type_t expected_der_tag_type = get_expected_der_tag_type(type_def);
   if (type_def->tagging_method == NONE) {
-    tag_number_t expected_der_tag_num = get_expected_der_tag_number(type_def);
-    if (is_simple_type(type_def)) {
-      return der_element->tag.type == PRIMITIVE &&
-             der_element->tag.class == UNIVERSAL &&
-             expected_der_tag_num == der_element->tag.number;
-    }
-    if (is_structured_type(type_def)) {
-      return der_element->tag.type == CONSTRUCTED &&
+    if (type_def->value_type == ASN1_ANY) {
+      return true;
+    } else {
+      return der_element->tag.type == expected_der_tag_type &&
              der_element->tag.class == UNIVERSAL &&
              expected_der_tag_num == der_element->tag.number;
     }
   } else if (type_def->tagging_method == IMPLICIT) {
-    return der_element->tag.type == PRIMITIVE &&
-           der_element->tag.class == CONTEXT_SPECIFIC &&
-           type_def->tag_number == der_element->tag.number;
+    if (type_def->value_type == ASN1_ANY) {
+      return der_element->tag.class == CONTEXT_SPECIFIC &&
+             der_element->tag.number == type_def->tag_number;
+    } else {
+      return der_element->tag.type == expected_der_tag_type &&
+             der_element->tag.class == CONTEXT_SPECIFIC &&
+             type_def->tag_number == der_element->tag.number;
+    }
   } else if (type_def->tagging_method == EXPLICIT) {
     return der_element->tag.type == CONSTRUCTED &&
            der_element->tag.class == CONTEXT_SPECIFIC &&
@@ -318,60 +330,29 @@ bool validate_schema(asn1_type_definition_t *type_def, der_element_t *der_elemen
     }
     return false;
   } else if (type_def->value_type == ASN1_ANY) {
-    // TODO:duplicated implicit and explicit checks are everywhere
-    if (type_def->tagging_method == IMPLICIT || type_def->tagging_method == EXPLICIT) {
-      if (type_def->tag_number != der_element->tag.number)
-        return false;
-    }
+		if(validate_tag(type_def,der_element)==false)
+			return false;
   } else {
     tag_t der_tag = der_element->tag;
-    if (type_def->value_type != ASN1_SEQUENCE && type_def->value_type != ASN1_SET &&
-        type_def->value_type != ASN1_SEQUENCE_OF &&
-        type_def->value_type != ASN1_SET_OF) {
+    if (is_simple_type(type_def)) {
       if (type_def->tagging_method == EXPLICIT) {
-
         if (der_element->count <= 0)
           return false;
         der_element_t *child = der_element->children[0];
         if (child->tag.number != type_def->value_type)
           return false;
-        if (type_def->tag_number != der_tag.number)
-          return false;
-
-      } else if (type_def->tagging_method == IMPLICIT) {
-        if (der_element->count > 0)
-          return false;
-        if (type_def->tag_number != der_tag.number)
-          return false;
-      } else {
-        if (type_def->value_type != der_tag.number)
-          return false;
-      }
-    } else if (type_def->value_type ==
-                   ASN1_SEQUENCE || type_def->value_type ==
-                                       ASN1_SET || type_def->value_type ==
-                                                      ASN1_SEQUENCE_OF ||
-               type_def->value_type == ASN1_SET_OF) {
+			}
+			if(validate_tag(type_def,der_element)==false)
+				return false;
+    } else if (is_structured_type(type_def)) {
       // validate outer tag of constructed types
-      if (type_def->tagging_method == IMPLICIT) {
-        if (type_def->tag_number != der_tag.number)
-          return false;
-      } else if (type_def->tagging_method == EXPLICIT) {
-        if (der_element->count <= 0)
-          return false;
-        if (type_def->tag_number != der_element->tag.number)
+			if(validate_tag(type_def,der_element)==false)
+				return false;
+      if (type_def->tagging_method == EXPLICIT) {
+        if (der_element->count !=1)
           return false;
         der_element = der_element->children[0];
-      } else {
-        if (type_def->value_type == ASN1_SEQUENCE_OF) {
-          if (der_element->tag.number != ASN1_SEQUENCE)
-            return false;
-        } else if (type_def->value_type == ASN1_SET_OF) {
-          if (der_element->tag.number != ASN1_SET)
-            return false;
-        } else if (type_def->value_type != der_element->tag.number)
-          return false;
-      }
+			}
       asn1_value_t *parent_value = set_or_add_field_value(type_def, der_element, out);
       if (type_def->value_type == ASN1_SEQUENCE_OF) {
         // SEQUENCE OF
