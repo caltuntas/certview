@@ -68,6 +68,8 @@ static der_decode_status_t der_element_decode_tag(const uint8_t *buf,
     return DER_DECODE_INVALID_ENCODING;
   if (encoded_tag_size - 1 > min_bitfields(tag_number, BASE128_BITS_COUNT))
     return DER_DECODE_INVALID_ENCODING;
+  if (tag_number == NULL_VALUE && tag_type != PRIMITIVE)
+    return DER_DECODE_INVALID_ENCODING;
   out->number = tag_number;
   out->class = tag_class;
   out->type = tag_type;
@@ -165,6 +167,8 @@ static der_decode_status_t der_element_decode_internal(const uint8_t *buf,
       buf, size, &tag, &encoded_length_size, &value_len);
   if (length_decode_status != DER_DECODE_OK)
     return length_decode_status;
+  if (tag.number == NULL_VALUE && value_len != 0)
+    return DER_DECODE_INVALID_ENCODING;
   size_t length_offset = tag.encoded_size + DER_LENGTH_INITIAL_OCTETS;
   size_t header_len = length_offset + encoded_length_size;
   if (value_len > size - header_len)
