@@ -345,13 +345,6 @@ bool validate_schema(asn1_type_definition_t *type_def, der_element_t *der_elemen
   } else {
     tag_t der_tag = der_element->tag;
     if (is_simple_type(type_def)) {
-      if (type_def->tagging_method == EXPLICIT) {
-        if (der_element->count <= 0)
-          return false;
-        der_element_t *child = der_element->children[0];
-        if (child->tag.number != type_def->value_type)
-          return false;
-			}
 			if(validate_tag(type_def,der_element)==false)
 				return false;
     } else if (is_structured_type(type_def)) {
