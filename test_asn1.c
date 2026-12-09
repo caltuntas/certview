@@ -1,5 +1,6 @@
 #include "asn1.h"
 #include "der.h"
+#include "der_test.h"
 #include "der_view.h"
 #include "test-framework/unity.h"
 #include <stdio.h>
@@ -208,7 +209,8 @@ static void test_validate_explicit(void) {
            0x01), // 5
       CASE(true, 0x30, 0x08, 0xA0, 0x03, 0x02, 0x01, 0x02, 0x02, 0x01,
            0x01), // 6
-      CASE(false, 0x30, 0x08, 0xA0, 0x03, 0x05, 0x01, 0xFF, 0x02, 0x01, 0x01),// 7
+      CASE(false, 0x30, 0x08, 0xA0, 0x03, 0x05, 0x01, 0xFF, 0x02, 0x01,
+           0x01),                                            // 7
       CASE(false, 0x30, 0x05, 0xA0, 0x03, 0x02, 0x01, 0x02), // 8
       CASE(false, 0x30, 0x08, 0x02, 0x01, 0x01, 0xA0, 0x03, 0x02, 0x01,
            0x02), // 9
@@ -1636,44 +1638,126 @@ static void test_bind_complex() {
   TEST_ASSERT_EQUAL(value->count, 4);
 }
 
-
 static void test_validate_tag(void) {
   typedef struct {
     asn1_type_t value_type;
     tagging_method_t tagging_method;
     int tag_number;
-    tag_t der_tag;
+    der_element_t *der_element;
     bool expected;
   } tag_test_case_t;
   tag_test_case_t cases[] = {
-      {ASN1_INTEGER, NONE, 0, {UNIVERSAL, PRIMITIVE, 2}, true},            // 0
-      {ASN1_INTEGER, NONE, 0, {UNIVERSAL, PRIMITIVE, 6}, false},           // 1
-      {ASN1_OBJECT_IDENTIFIER, NONE, 0, {UNIVERSAL, PRIMITIVE, 6}, true},  // 2
-      {ASN1_SEQUENCE, NONE, 0, {UNIVERSAL, CONSTRUCTED, 16}, true},        // 3
-      {ASN1_SEQUENCE_OF, NONE, 0, {UNIVERSAL, CONSTRUCTED, 16}, true},     // 4
-      {ASN1_SET, NONE, 0, {UNIVERSAL, CONSTRUCTED, 17}, true},             // 5
-      {ASN1_SET_OF, NONE, 0, {UNIVERSAL, CONSTRUCTED, 17}, true},          // 6
-      {ASN1_INTEGER, NONE, 0, {UNIVERSAL, CONSTRUCTED, 2}, false},         // 7
-      {ASN1_SEQUENCE, NONE, 0, {UNIVERSAL, PRIMITIVE, 16}, false},         // 8
-      {ASN1_INTEGER, IMPLICIT, 0, {CONTEXT_SPECIFIC, PRIMITIVE, 0}, true}, // 9
-      {ASN1_INTEGER, IMPLICIT, 0, {CONTEXT_SPECIFIC, PRIMITIVE, 1}, false}, // 10
-      {ASN1_INTEGER, EXPLICIT, 0, {CONTEXT_SPECIFIC, CONSTRUCTED, 0},true}, // 11
-      {ASN1_INTEGER, EXPLICIT, 0, {CONTEXT_SPECIFIC, PRIMITIVE, 0}, false}, // 12
-      {ASN1_SEQUENCE, IMPLICIT, 0, {CONTEXT_SPECIFIC, CONSTRUCTED, 0}, true}, // 13
-      {ASN1_SEQUENCE, IMPLICIT, 0, {CONTEXT_SPECIFIC, PRIMITIVE, 0}, false}, // 14
-      {ASN1_ANY, NONE, 0, {UNIVERSAL, PRIMITIVE, 2}, true},              // 15
-      {ASN1_ANY, NONE, 0, {UNIVERSAL, PRIMITIVE, 5}, true},              // 16
-      {ASN1_ANY, NONE, 0, {UNIVERSAL, PRIMITIVE, 6}, true},              // 17
-      {ASN1_ANY, NONE, 0, {UNIVERSAL, CONSTRUCTED, 16}, true},           // 18
-      {ASN1_ANY, NONE, 0, {CONTEXT_SPECIFIC, CONSTRUCTED, 3}, true},     // 19
-      {ASN1_ANY, NONE, 0, {APPLICATION, PRIMITIVE, 1}, true},            // 20
-      {ASN1_ANY, IMPLICIT, 0, {CONTEXT_SPECIFIC, PRIMITIVE, 0}, true},   // 21
-      {ASN1_ANY, IMPLICIT, 0, {CONTEXT_SPECIFIC, CONSTRUCTED, 0}, true}, // 22
-      {ASN1_ANY, IMPLICIT, 0, {CONTEXT_SPECIFIC, PRIMITIVE, 1}, false},  // 23
-      {ASN1_ANY, IMPLICIT, 0, {UNIVERSAL, PRIMITIVE, 0}, false},         // 24
-      {ASN1_ANY, EXPLICIT, 0, {CONTEXT_SPECIFIC, CONSTRUCTED, 0}, true},
-      {ASN1_ANY, EXPLICIT, 0, {CONTEXT_SPECIFIC, PRIMITIVE, 0}, false},
-      {ASN1_ANY, EXPLICIT, 0, {UNIVERSAL, CONSTRUCTED, 0}, false},
+      {ASN1_INTEGER, NONE, 0, DER_INTEGER(1, 2), true},                     // 0
+      {ASN1_INTEGER, NONE, 0, DER_OBJECT_IDENTIFIER(2, 2), false},          // 1
+      {ASN1_OBJECT_IDENTIFIER, NONE, 0, DER_OBJECT_IDENTIFIER(2, 2), true}, // 2
+      {ASN1_SEQUENCE, NONE, 0, DER_SEQUENCE(5, 2), true},                   // 3
+      {ASN1_SEQUENCE_OF, NONE, 0, DER_SEQUENCE(5, 2), true},                // 4
+      {ASN1_SET, NONE, 0, DER_SET(5, 2), true},                             // 5
+      {ASN1_SET_OF, NONE, 0, DER_SET(5, 2), true},                          // 6
+      {ASN1_INTEGER, NONE, 0,
+       DER_ELEMENT(UNIVERSAL, CONSTRUCTED, INTEGER, 2, 2), false}, // 7
+      {ASN1_SEQUENCE, NONE, 0,
+       DER_ELEMENT(UNIVERSAL, PRIMITIVE, SEQUENCE, 3, 2), false},        // 8
+      {ASN1_INTEGER, IMPLICIT, 0, DER_CONTEXT_SPECIFIC(0, 2, 2), true},  // 9
+      {ASN1_INTEGER, IMPLICIT, 0, DER_CONTEXT_SPECIFIC(1, 2, 2), false}, // 10
+      {ASN1_INTEGER, EXPLICIT, 0,
+       DER_CONSTRUCTED(CONTEXT_SPECIFIC, 0, 3, 2, DER_INTEGER(1, 2)),
+       true},                                                            // 11
+      {ASN1_INTEGER, EXPLICIT, 0, DER_CONTEXT_SPECIFIC(0, 2, 2), false}, // 12
+      {ASN1_SEQUENCE, IMPLICIT, 0, DER_CONSTRUCTED(CONTEXT_SPECIFIC, 0, 3, 2),
+       true},                                                             // 13
+      {ASN1_SEQUENCE, IMPLICIT, 0, DER_CONTEXT_SPECIFIC(0, 2, 2), false}, // 14
+      {ASN1_ANY, NONE, 0, DER_INTEGER(1, 2), true},                       // 15
+      {ASN1_ANY, NONE, 0, DER_NULL(0, 2), true},                          // 16
+      {ASN1_ANY, NONE, 0, DER_OBJECT_IDENTIFIER(2, 2), true},             // 17
+      {ASN1_ANY, NONE, 0, DER_SEQUENCE(5, 2), true},                      // 18
+      {ASN1_ANY, NONE, 0, DER_CONSTRUCTED(CONTEXT_SPECIFIC, 3, 3, 2),
+       true}, // 19
+      {ASN1_ANY, NONE, 0, DER_ELEMENT(APPLICATION, PRIMITIVE, BOOLEAN, 1, 1),
+       true},                                                       // 20
+      {ASN1_ANY, IMPLICIT, 0, DER_CONTEXT_SPECIFIC(0, 2, 2), true}, // 21
+      {ASN1_ANY, IMPLICIT, 0, DER_CONSTRUCTED(CONTEXT_SPECIFIC, 0, 3, 2),
+       true},                                                        // 22
+      {ASN1_ANY, IMPLICIT, 0, DER_CONTEXT_SPECIFIC(1, 2, 2), false}, // 23
+      {ASN1_ANY, IMPLICIT, 0, DER_ELEMENT(UNIVERSAL, PRIMITIVE, 0, 2, 2),
+       false}, // 24
+      {ASN1_ANY, EXPLICIT, 0, DER_CONSTRUCTED(CONTEXT_SPECIFIC, 0, 3, 2, DER_INTEGER(1, 2)), true},                                                        // 25
+      {ASN1_ANY, EXPLICIT, 0, DER_CONTEXT_SPECIFIC(0, 2, 2), false}, // 26
+      {ASN1_ANY, EXPLICIT, 0, DER_ELEMENT(UNIVERSAL, CONSTRUCTED, 0, 2, 2),
+       false}, // 27
+      {ASN1_INTEGER, EXPLICIT, 0,
+       DER_CONSTRUCTED(CONTEXT_SPECIFIC, 0, 3, 2, DER_INTEGER(1, 2)),
+       true}, // 28
+      {ASN1_SEQUENCE, EXPLICIT, 1,
+       DER_CONSTRUCTED(CONTEXT_SPECIFIC, 1, 3, 2, DER_SEQUENCE(5, 2)),
+       true}, // 29
+      {ASN1_SEQUENCE, EXPLICIT, 1,
+       DER_CONSTRUCTED(CONTEXT_SPECIFIC, 1, 3, 2, DER_SET(5, 2)), false}, // 30
+      {ASN1_ANY, EXPLICIT, 0,
+       DER_CONSTRUCTED(CONTEXT_SPECIFIC, 0, 2, 2, DER_NULL(0, 2)), true},
+      {ASN1_ANY, EXPLICIT, 0,
+       DER_CONSTRUCTED(CONTEXT_SPECIFIC, 0, 7, 2, DER_SEQUENCE(5, 2)), true},
+      {ASN1_ANY, EXPLICIT, 0,
+       DER_CONSTRUCTED(CONTEXT_SPECIFIC, 0, 3, 2,
+                       DER_ELEMENT(APPLICATION, PRIMITIVE, 1, 1, 1)),
+       true},
+      {ASN1_ANY, EXPLICIT, 0,
+       DER_CONSTRUCTED(CONTEXT_SPECIFIC, 1, 3, 2, DER_INTEGER(1, 2)), false},
+      {ASN1_ANY, EXPLICIT, 0,
+       DER_CONSTRUCTED(APPLICATION, 0, 3, 2, DER_INTEGER(1, 2)), false},
+      {ASN1_ANY, EXPLICIT, 0, DER_CONSTRUCTED(CONTEXT_SPECIFIC, 0, 0, 2),
+       false},
+      {ASN1_ANY, EXPLICIT, 0,
+       DER_CONSTRUCTED(CONTEXT_SPECIFIC, 0, 6, 2, DER_INTEGER(1, 2),
+                       DER_NULL(0, 2)),
+       false},
+      {ASN1_INTEGER, EXPLICIT, 0, DER_CONSTRUCTED(CONTEXT_SPECIFIC, 0, 0, 2),
+       false},
+      {ASN1_INTEGER, EXPLICIT, 0,
+       DER_CONSTRUCTED(CONTEXT_SPECIFIC, 0, 6, 2, DER_INTEGER(1, 2),
+                       DER_NULL(0, 2)),
+       false},
+      {ASN1_INTEGER, EXPLICIT, 0,
+       DER_CONSTRUCTED(CONTEXT_SPECIFIC, 0, 3, 2, DER_NULL(0, 2)), false},
+      {ASN1_INTEGER, EXPLICIT, 0,
+       DER_CONSTRUCTED(CONTEXT_SPECIFIC, 0, 3, 2,
+                       DER_ELEMENT(APPLICATION, PRIMITIVE, 2, 1, 1)),
+       false},
+      {ASN1_ANY, EXPLICIT, 0,
+       DER_CONSTRUCTED(CONTEXT_SPECIFIC, 0, 3, 2,
+                       DER_ELEMENT(APPLICATION, PRIMITIVE, 2, 1, 1)),
+       true},
+      {ASN1_INTEGER, EXPLICIT, 0,
+       DER_CONSTRUCTED(CONTEXT_SPECIFIC, 0, 3, 2,
+                       DER_ELEMENT(UNIVERSAL, CONSTRUCTED, INTEGER, 1, 2)),
+       false},
+      {ASN1_SEQUENCE, EXPLICIT, 1,
+       DER_CONSTRUCTED(CONTEXT_SPECIFIC, 2, 3, 2, DER_SEQUENCE(1, 2)), false},
+      {ASN1_SEQUENCE, EXPLICIT, 1,
+       DER_CONSTRUCTED(APPLICATION, 1, 3, 2, DER_SEQUENCE(1, 2)), false},
+
+      {ASN1_SEQUENCE, EXPLICIT, 1,
+       DER_CONSTRUCTED(CONTEXT_SPECIFIC, 1, 3, 2,
+                       DER_ELEMENT(APPLICATION, CONSTRUCTED, SEQUENCE, 1, 2)),
+       false},
+
+      {ASN1_SEQUENCE, EXPLICIT, 1,
+       DER_CONSTRUCTED(CONTEXT_SPECIFIC, 1, 3, 2,
+                       DER_ELEMENT(UNIVERSAL, PRIMITIVE, SEQUENCE, 1, 2)),
+       false},
+
+      {ASN1_SEQUENCE_OF, EXPLICIT, 0,
+       DER_CONSTRUCTED(CONTEXT_SPECIFIC, 0, 3, 2, DER_SEQUENCE(1, 2)), true},
+
+      {ASN1_SET_OF, EXPLICIT, 0,
+       DER_CONSTRUCTED(CONTEXT_SPECIFIC, 0, 3, 2, DER_SET(1, 2)), true},
+
+      {ASN1_SEQUENCE_OF, EXPLICIT, 0,
+       DER_CONSTRUCTED(CONTEXT_SPECIFIC, 0, 3, 2, DER_SET(1, 2)), false},
+
+      {ASN1_SET_OF, EXPLICIT, 0,
+       DER_CONSTRUCTED(CONTEXT_SPECIFIC, 0, 3, 2, DER_SEQUENCE(1, 2)), false},
+
   };
 
   for (size_t i = 0; i < ARRAY_LEN(cases); i++) {
@@ -1683,11 +1767,10 @@ static void test_validate_tag(void) {
     type_def.tag_number = cases[i].tag_number;
 
     char msg[40] = {0};
-    snprintf(msg,sizeof(msg),"validate_tag failed for test case %zu",i);
-    der_element_t element = {0};
-    element.tag = cases[i].der_tag;
-    bool result = validate_tag(&type_def, &element);
-    TEST_ASSERT_EQUAL_INT_MESSAGE(cases[i].expected, result,msg);
+    snprintf(msg, sizeof(msg), "validate_tag failed for test case %zu", i);
+    der_element_t *element = cases[i].der_element;
+    bool result = validate_tag(&type_def, element);
+    TEST_ASSERT_EQUAL_INT_MESSAGE(cases[i].expected, result, msg);
   }
 }
 

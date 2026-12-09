@@ -294,9 +294,19 @@ bool validate_tag(const asn1_type_definition_t *type_def,
              type_def->tag_number == der_element->tag.number;
     }
   } else if (type_def->tagging_method == EXPLICIT) {
-    return der_element->tag.type == CONSTRUCTED &&
-           der_element->tag.class == CONTEXT_SPECIFIC &&
-           type_def->tag_number == der_element->tag.number;
+    bool is_outer_tag_valid = der_element->tag.type == CONSTRUCTED &&
+                              der_element->tag.class == CONTEXT_SPECIFIC &&
+                              type_def->tag_number == der_element->tag.number;
+    if (is_outer_tag_valid == false)
+      return false;
+    if (der_element->count != 1)
+      return false;
+    if (type_def->value_type == ASN1_ANY)
+      return true;
+    der_element_t *inner_der = der_element->children[0];
+    return inner_der->tag.type == expected_der_tag_type &&
+           inner_der->tag.number == expected_der_tag_num &&
+           inner_der->tag.class == UNIVERSAL;
   }
   return false;
 }
