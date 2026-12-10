@@ -348,21 +348,13 @@ bool validate_schema(asn1_type_definition_t *type_def, der_element_t *der_elemen
 			if(validate_tag(type_def,der_element)==false)
 				return false;
     } else if (is_structured_type(type_def)) {
-      // validate outer tag of constructed types
 			if(validate_tag(type_def,der_element)==false)
 				return false;
       if (type_def->tagging_method == EXPLICIT) {
-        if (der_element->count !=1)
-          return false;
         der_element = der_element->children[0];
 			}
       asn1_value_t *parent_value = set_or_add_field_value(type_def, der_element, out);
       if (type_def->value_type == ASN1_SEQUENCE_OF) {
-        // SEQUENCE OF
-        if (der_element->count <= 0)
-          return false;
-        if (der_element->tag.number != ASN1_SEQUENCE)
-          return false;
         asn1_type_definition_t *item_field = type_def->children[0];
         for (int i = 0; i < der_element->count; i++) {
           der_element_t *item = der_element->children[i];
@@ -418,13 +410,7 @@ bool validate_schema(asn1_type_definition_t *type_def, der_element_t *der_elemen
       }
       // TODO:validate order of elements in later stage
       // TODO:missing mapping
-      else if (type_def->value_type == ASN1_SET) {
-      } else if (type_def->value_type == ASN1_SET_OF) {
-        // SET OF
-        if (type_def->required && der_element->count <= 0)
-          return false;
-        if (der_element->tag.number != ASN1_SET)
-          return false;
+      else if (type_def->value_type == ASN1_SET_OF) {
         asn1_type_definition_t *item_field = type_def->children[0];
         for (int i = 0; i < der_element->count; i++) {
           der_element_t *item = der_element->children[i];
