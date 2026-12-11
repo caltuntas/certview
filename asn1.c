@@ -164,7 +164,8 @@ void print_field_value(asn1_value_t *value, int indent) {
 
     if (value->tlv == NULL) {
       printf("omitted");
-    } else if (value->tlv->count <= 0 && value->field->value_type != ASN1_CHOICE) {
+    } else if (value->tlv->count <= 0 &&
+               value->field->value_type != ASN1_CHOICE) {
       for (int i = 0; i < value->tlv->value_len; i++) {
         printf("%02X,", *(value->tlv->value + i));
       }
@@ -245,22 +246,27 @@ static bool is_simple_type(const asn1_type_definition_t *type_def) {
          type_def->value_type == ASN1_GeneralizedTime;
 }
 
-static 
+static
 
-static bool is_structured_type(const asn1_type_definition_t *type_def) {
+    static bool
+    is_structured_type(const asn1_type_definition_t *type_def) {
   return type_def->value_type == ASN1_SET ||
          type_def->value_type == ASN1_SEQUENCE ||
          type_def->value_type == ASN1_SET_OF ||
          type_def->value_type == ASN1_SEQUENCE_OF;
 }
 
-static tag_number_t get_expected_der_tag_number(const asn1_type_definition_t *type_def){
-	switch(type_def->value_type){
-		case ASN1_SEQUENCE_OF:return SEQUENCE;
-		case ASN1_SET_OF:return SET;
-		default:return type_def->value_type;
-	}
-	return -1;
+static tag_number_t
+get_expected_der_tag_number(const asn1_type_definition_t *type_def) {
+  switch (type_def->value_type) {
+  case ASN1_SEQUENCE_OF:
+    return SEQUENCE;
+  case ASN1_SET_OF:
+    return SET;
+  default:
+    return type_def->value_type;
+  }
+  return -1;
 }
 
 static type_t
@@ -269,7 +275,7 @@ get_expected_der_tag_type(const asn1_type_definition_t *type_def) {
     return PRIMITIVE;
   else if (is_structured_type(type_def))
     return CONSTRUCTED;
-	return -1;
+  return -1;
 }
 
 bool validate_tag(const asn1_type_definition_t *type_def,
@@ -311,17 +317,25 @@ bool validate_tag(const asn1_type_definition_t *type_def,
   return false;
 }
 
+static int get_required_count(asn1_type_definition_t *type_def, int i) {
+  int required_count = 0;
+  for (int j = i; j < type_def->count; j++) {
+    if (type_def->children[j]->required)
+      required_count++;
+  }
+  return required_count;
+}
 
 // TODO:handle primitive type mapping, example standalone integer,string etc.
-bool validate_schema(asn1_type_definition_t *type_def, der_element_t *der_element,
-                     asn1_value_t **out) {
+bool validate_schema(asn1_type_definition_t *type_def,
+                     der_element_t *der_element, asn1_value_t **out) {
   if (type_def->required && der_element == NULL)
     return false;
   else if (type_def->required == false && der_element == NULL)
     return true;
 
   if (type_def->value_type == ASN1_REFERENCE_TYPE) {
-    asn1_type_definition_t *child_type_def= type_def->children[0];
+    asn1_type_definition_t *child_type_def = type_def->children[0];
     // TODO:this is a workaround, find a propery model
     if (type_def->tagging_method != NONE) {
       child_type_def->parent = type_def;
@@ -330,7 +344,8 @@ bool validate_schema(asn1_type_definition_t *type_def, der_element_t *der_elemen
     }
     return validate_schema(child_type_def, der_element, out);
   } else if (type_def->value_type == ASN1_CHOICE) {
-    asn1_value_t *parent_value = set_or_add_field_value(type_def, der_element, out);
+    asn1_value_t *parent_value =
+        set_or_add_field_value(type_def, der_element, out);
     for (int i = 0; i < type_def->count; i++) {
       asn1_type_definition_t *option_field = type_def->children[i];
       if (validate_schema(option_field, der_element, &parent_value)) {
@@ -340,88 +355,91 @@ bool validate_schema(asn1_type_definition_t *type_def, der_element_t *der_elemen
     }
     return false;
   } else if (type_def->value_type == ASN1_ANY) {
-		if(validate_tag(type_def,der_element)==false)
-			return false;
-  } else {
-    tag_t der_tag = der_element->tag;
-    if (is_simple_type(type_def)) {
-			if(validate_tag(type_def,der_element)==false)
-				return false;
-    } else if (is_structured_type(type_def)) {
-			if(validate_tag(type_def,der_element)==false)
-				return false;
-      if (type_def->tagging_method == EXPLICIT) {
-        der_element = der_element->children[0];
-			}
-      asn1_value_t *parent_value = set_or_add_field_value(type_def, der_element, out);
-      if (type_def->value_type == ASN1_SEQUENCE_OF) {
-        asn1_type_definition_t *item_field = type_def->children[0];
-        for (int i = 0; i < der_element->count; i++) {
-          der_element_t *item = der_element->children[i];
-          if (validate_schema(item_field, item, &parent_value) == false) {
-            return false;
-          } else {
-            // create_add_field_value(parent_value,item_field,item);
-          }
+    if (validate_tag(type_def, der_element) == false)
+      return false;
+  } else if (is_simple_type(type_def)) {
+    if (validate_tag(type_def, der_element) == false)
+      return false;
+    // if (*out == NULL) {
+    //   asn1_value_t *parent_value = create_field_value(type_def, der_element);
+    //   *out = parent_value;
+    // } else {
+    //   create_add_field_value(*out, type_def, der_element);
+    // }
+  } else if (is_structured_type(type_def)) {
+    if (validate_tag(type_def, der_element) == false)
+      return false;
+    if (type_def->tagging_method == EXPLICIT) {
+      der_element = der_element->children[0];
+    }
+    asn1_value_t *parent_value =
+        set_or_add_field_value(type_def, der_element, out);
+    if (type_def->value_type == ASN1_SEQUENCE_OF) {
+      asn1_type_definition_t *item_field = type_def->children[0];
+      for (int i = 0; i < der_element->count; i++) {
+        der_element_t *item = der_element->children[i];
+        if (validate_schema(item_field, item, &parent_value) == false) {
+          return false;
+        } else {
+          // create_add_field_value(parent_value,item_field,item);
         }
       }
-      // return true;
-      else if (type_def->value_type == ASN1_SEQUENCE) {
-        int der_element_index = 0;
-        for (int i = 0; i < type_def->count; i++) {
-          asn1_type_definition_t *child_type_def = type_def->children[i];
-          der_element_t *tn = NULL;
-          if (der_element->count > 0 && der_element_index < der_element->count)
-            tn = der_element->children[der_element_index];
-          int required_count = 0;
-          for (int j = i; j < type_def->count; j++) {
-            if (type_def->children[j]->required)
-              required_count++;
+    }
+    // return true;
+    else if (type_def->value_type == ASN1_SEQUENCE) {
+      int der_element_index = 0;
+      for (int i = 0; i < type_def->count; i++) {
+        asn1_type_definition_t *child_type_def = type_def->children[i];
+        der_element_t *current_der_element = NULL;
+        if (der_element->count > 0 && der_element_index < der_element->count)
+          current_der_element = der_element->children[der_element_index];
+
+        bool matches =
+            validate_schema(child_type_def, current_der_element, &parent_value);
+        bool is_mandatory =
+            child_type_def->required && child_type_def->has_default == false;
+        if (is_mandatory) {
+          if (matches == false)
+            return false;
+          else {
+            der_element_index++;
+            create_add_field_value(parent_value, child_type_def,
+                                   current_der_element);
           }
-          int values_left = der_element->count - der_element_index;
-          bool matches = validate_schema(child_type_def, tn, &parent_value);
-          // required field and has no default value
-          if (child_type_def->required && child_type_def->has_default == false) {
-            if (matches == false)
-              return false;
-            else {
-              der_element_index++;
-              create_add_field_value(parent_value, child_type_def, tn);
-            }
+        } else {
+          if (matches == false) {
+            create_add_field_value(parent_value, child_type_def, NULL);
+            continue;
           } else {
-            // optional field or has default value but current der_element does not
-            // match
-            if (matches == false) {
+            int der_values_left = der_element->count - der_element_index;
+            int required_count = get_required_count(type_def, i);
+            if (der_values_left <= required_count) {
               create_add_field_value(parent_value, child_type_def, NULL);
               continue;
             } else {
-              if (values_left <= required_count) {
-                create_add_field_value(parent_value, child_type_def, NULL);
-                continue;
-              } else {
-                der_element_index++;
-                create_add_field_value(parent_value, child_type_def, tn);
-              }
+              der_element_index++;
+              create_add_field_value(parent_value, child_type_def,
+                                     current_der_element);
             }
           }
         }
-        if (der_element_index < der_element->count)
+      }
+      if (der_element_index < der_element->count)
+        return false;
+    }
+    // TODO:validate order of elements in later stage
+    // TODO:missing mapping
+    else if (type_def->value_type == ASN1_SET_OF) {
+      asn1_type_definition_t *item_field = type_def->children[0];
+      for (int i = 0; i < der_element->count; i++) {
+        der_element_t *item = der_element->children[i];
+        if (validate_schema(item_field, item, &parent_value) == false)
           return false;
-      }
-      // TODO:validate order of elements in later stage
-      // TODO:missing mapping
-      else if (type_def->value_type == ASN1_SET_OF) {
-        asn1_type_definition_t *item_field = type_def->children[0];
-        for (int i = 0; i < der_element->count; i++) {
-          der_element_t *item = der_element->children[i];
-          if (validate_schema(item_field, item, &parent_value) == false)
-            return false;
-          else {
-            // create_add_field_value(parent_value,item_field,&item);
-          }
+        else {
+          // create_add_field_value(parent_value,item_field,&item);
         }
-        // return true;
       }
+      // return true;
     }
   }
 

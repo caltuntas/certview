@@ -1007,7 +1007,7 @@ static void test_bind_sequence_with_optional() {
   TEST_ASSERT_EQUAL_PTR(value->field, &parent);
   TEST_ASSERT_EQUAL_PTR(value->children[0]->tlv, tlv_root->children[0]);
   TEST_ASSERT_EQUAL_PTR(value->children[0]->field, &field1);
-  TEST_ASSERT_EQUAL_PTR(value->children[1]->tlv, NULL);
+  TEST_ASSERT_EQUAL_PTR(NULL, value->children[1]->tlv);
   TEST_ASSERT_EQUAL_PTR(value->children[1]->field, &field2);
   TEST_ASSERT_EQUAL_PTR(value->children[2]->tlv, tlv_root->children[1]);
   TEST_ASSERT_EQUAL_PTR(value->children[2]->field, &field3);
@@ -1681,7 +1681,9 @@ static void test_validate_tag(void) {
       {ASN1_ANY, IMPLICIT, 0, DER_CONTEXT_SPECIFIC(1, 2, 2), false}, // 23
       {ASN1_ANY, IMPLICIT, 0, DER_ELEMENT(UNIVERSAL, PRIMITIVE, 0, 2, 2),
        false}, // 24
-      {ASN1_ANY, EXPLICIT, 0, DER_CONSTRUCTED(CONTEXT_SPECIFIC, 0, 3, 2, DER_INTEGER(1, 2)), true},                                                        // 25
+      {ASN1_ANY, EXPLICIT, 0,
+       DER_CONSTRUCTED(CONTEXT_SPECIFIC, 0, 3, 2, DER_INTEGER(1, 2)),
+       true},                                                        // 25
       {ASN1_ANY, EXPLICIT, 0, DER_CONTEXT_SPECIFIC(0, 2, 2), false}, // 26
       {ASN1_ANY, EXPLICIT, 0, DER_ELEMENT(UNIVERSAL, CONSTRUCTED, 0, 2, 2),
        false}, // 27
@@ -1774,6 +1776,49 @@ static void test_validate_tag(void) {
   }
 }
 
+static void test_bind_sequence_of() {
+  asn1_type_definition_t parent = {0};
+  parent.name = "Numbers";
+  parent.value_type = ASN1_SEQUENCE_OF;
+  parent.required = true;
+
+  asn1_type_definition_t item = {0};
+  item.name = "Number";
+  item.value_type = ASN1_INTEGER;
+  item.required = true;
+
+  add_field(&parent, &item);
+
+  uint8_t data[] = {0x30, 0x09, 0x02, 0x01, 0x01, 0x02,
+                    0x01, 0x02, 0x02, 0x01, 0x03};
+
+  der_element_t *root = NULL;
+  der_decode_status_t parse_result =
+      der_element_decode(data, sizeof(data), &root);
+
+  TEST_ASSERT_EQUAL(DER_DECODE_OK, parse_result);
+  TEST_ASSERT_NOT_NULL(root);
+
+  asn1_value_t *out = NULL;
+
+  bool is_valid = validate_schema(&parent, root, &out);
+
+  TEST_ASSERT_TRUE(is_valid);
+  TEST_ASSERT_NOT_NULL(out);
+
+  TEST_ASSERT_EQUAL(ASN1_SEQUENCE_OF, out->field->value_type);
+  TEST_ASSERT_EQUAL_PTR(&parent, out->field);
+  TEST_ASSERT_EQUAL_PTR(root, out->tlv);
+
+  TEST_ASSERT_EQUAL(3, out->count);
+
+  for (size_t i = 0; i < out->count; i++) {
+    TEST_ASSERT_NOT_NULL(out->children[i]);
+    TEST_ASSERT_EQUAL(ASN1_INTEGER, out->children[i]->field->value_type);
+    TEST_ASSERT_EQUAL_PTR(root->children[i], out->children[i]->tlv);
+  }
+}
+
 int main(void) {
   UNITY_BEGIN();
   RUN_TEST(test_add_field);
@@ -1801,5 +1846,6 @@ int main(void) {
   RUN_TEST(test_bind_simple_bit_string);
   RUN_TEST(test_bind_complex);
   RUN_TEST(test_validate_tag);
+  // RUN_TEST(test_bind_sequence_of);
   return UNITY_END();
 }
