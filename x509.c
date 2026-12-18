@@ -781,7 +781,7 @@ void decode_basic_constraints(asn1_value_t *fv)
         der_decode_status_t parse_result= der_element_decode(fv->tlv->value,fv->tlv->value_len,&root);
         bool is_valid=validate_schema(field_basic_constraints,root,&out);
         if(is_valid){
-          add_field_value(fv,out);
+				  asn1_value_add_child(fv, out);
         }
       }
       if(strcmp(oid_str,"2.5.29.35")==0) {
@@ -791,7 +791,7 @@ void decode_basic_constraints(asn1_value_t *fv)
         bool is_valid=validate_schema(field_key_identifier,root,&out);
         print_debug(is_valid,fv->tlv->value,fv->tlv->value_len,root,field_key_identifier,out);
         if(is_valid){
-          add_field_value(fv,out);
+				  asn1_value_add_child(fv, out);
         }
       }
       if(strcmp(oid_str,"2.5.29.15")==0) {
@@ -802,7 +802,7 @@ void decode_basic_constraints(asn1_value_t *fv)
         bool is_valid=validate_schema(field_key_usage,root,&out);
         print_debug(is_valid,fv->tlv->value,fv->tlv->value_len,root,field_key_usage,out);
         if(is_valid){
-          add_field_value(fv,out);
+				  asn1_value_add_child(fv, out);
         }
       }
       if(strcmp(oid_str,"2.5.29.37")==0) {
@@ -813,7 +813,7 @@ void decode_basic_constraints(asn1_value_t *fv)
         bool is_valid=validate_schema(field_ext_key_usage,root,&out);
         print_debug(is_valid,fv->tlv->value,fv->tlv->value_len,root,field_ext_key_usage,out);
         if(is_valid){
-          add_field_value(fv,out);
+				  asn1_value_add_child(fv, out);
         }
       }
       if(strcmp(oid_str,"2.5.29.17")==0) {
@@ -824,7 +824,7 @@ void decode_basic_constraints(asn1_value_t *fv)
         bool is_valid=validate_schema(field_san,root,&out);
         print_debug(is_valid,fv->tlv->value,fv->tlv->value_len,root,field_san,out);
         if(is_valid){
-          add_field_value(fv,out);
+				  asn1_value_add_child(fv, out);
         }
       }
       if(strcmp(oid_str,"1.3.6.1.5.5.7.1.1")==0) {
@@ -835,7 +835,7 @@ void decode_basic_constraints(asn1_value_t *fv)
         bool is_valid=validate_schema(field_auth_info_access,root,&out);
         print_debug(is_valid,fv->tlv->value,fv->tlv->value_len,root,field_auth_info_access,out);
         if(is_valid){
-          add_field_value(fv,out);
+				  asn1_value_add_child(fv, out);
         }
       }
     }
@@ -877,7 +877,7 @@ certificate_t *x509_create_from_asn1(asn1_value_t *root)
     }
   }
 
-  asn1_value_t *extensionsNode=find_child_value(tbsCertNode,"extensions");
+  asn1_value_t *extensionsNode=find_child_value(tbsCertNode,"Extensions");
   for(int i=0; i<extensionsNode->count; i++){
     asn1_value_t *childNode=extensionsNode->children[i];
     asn1_value_t *extIdNode=find_child_value(childNode,"extnID");

@@ -138,18 +138,19 @@ static void test_validate(void) {
 
   test_case cases[] = {
       CASE(true, 0x30, 0x0A, 0x06, 0x08, 0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x04,
-           0x03, 0x02),
+           0x03, 0x02), //0
       CASE(true, 0x30, 0x0D, 0x06, 0x09, 0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D,
-           0x01, 0x01, 0x01, 0x05, 0x00),
+           0x01, 0x01, 0x01, 0x05, 0x00), //1
       CASE(true, 0x30, 0x13, 0x06, 0x07, 0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x02,
-           0x01, 0x06, 0x08, 0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x03, 0x01, 0x07),
+           0x01, 0x06, 0x08, 0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x03, 0x01, 0x07), //2
       CASE(false, 0x30, 0x0C, 0x05, 0x00, 0x06, 0x08, 0x2A, 0x86, 0x48, 0xCE,
-           0x3D, 0x04, 0x03, 0x02),
+           0x3D, 0x04, 0x03, 0x02), //3
       CASE(false, 0x30, 0x0E, 0x06, 0x08, 0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x04,
-           0x03, 0x02, 0x05, 0x00, 0x05, 0x00),
-      CASE(false, 0x30, 0x03, 0x02, 0x01, 0x01),
+           0x03, 0x02, 0x05, 0x00, 0x05, 0x00), //4
+      CASE(false, 0x30, 0x03, 0x02, 0x01, 0x01), //5
       CASE(true, 0x30, 0x0C, 0x06, 0x08, 0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x04,
-           0x03, 0x02, 0x30, 0x00)};
+           0x03, 0x02, 0x30, 0x00), //6
+  };
 
   int len = ARRAY_LEN(cases);
   for (int i = 0; i < len; i++) {
@@ -428,20 +429,20 @@ static void test_validate_explicit_sequence(void) {
   add_field(&field2, &payload);
 
   test_case cases[] = {
-      CASE(true, 0x30, 0x03, 0x02, 0x01, 0x05),
+      CASE(true, 0x30, 0x03, 0x02, 0x01, 0x05), //0
       CASE(true, 0x30, 0x0D, 0x02, 0x01, 0x05, 0xA0, 0x08, 0x30, 0x06, 0x01,
-           0x01, 0xFF, 0x02, 0x01, 0x2A),
+           0x01, 0xFF, 0x02, 0x01, 0x2A), //1
       CASE(false, 0x30, 0x0A, 0x02, 0x01, 0x05, 0x80, 0x05, 0x30, 0x03, 0x01,
-           0x01, 0xFF),
-      CASE(false, 0x30, 0x08, 0x02, 0x01, 0x05, 0xA0, 0x03, 0x02, 0x01, 0x2A),
+           0x01, 0xFF), //2
+      CASE(false, 0x30, 0x08, 0x02, 0x01, 0x05, 0xA0, 0x03, 0x02, 0x01, 0x2A), //3
       CASE(false, 0x30, 0x0B, 0x02, 0x01, 0x05, 0xA0, 0x06, 0x01, 0x01, 0xFF,
-           0x02, 0x01, 0x2A),
+           0x02, 0x01, 0x2A), //4
       CASE(false, 0x30, 0x0A, 0x02, 0x01, 0x05, 0xA0, 0x05, 0x30, 0x04, 0x01,
-           0x01, 0xFF),
+           0x01, 0xFF), //5
       CASE(false, 0x30, 0x0D, 0x02, 0x01, 0x05, 0xA0, 0x08, 0x30, 0x06, 0x02,
-           0x01, 0x2A, 0x01, 0x01, 0xFF),
+           0x01, 0x2A, 0x01, 0x01, 0xFF), //6
       CASE(false, 0x30, 0x0D, 0x02, 0x01, 0x05, 0xA1, 0x08, 0x30, 0x06, 0x01,
-           0x01, 0xFF, 0x02, 0x01, 0x2A),
+           0x01, 0xFF, 0x02, 0x01, 0x2A), //7
   };
 
   int len = ARRAY_LEN(cases);
@@ -1215,22 +1216,22 @@ Payload ::= SEQUENCE {
 }
 */
 static void test_bind_implicit_sequence(void) {
-  asn1_type_definition_t parent_field = {0};
-  parent_field.name = "TestImplicit";
-  parent_field.value_type = ASN1_SEQUENCE;
-  parent_field.required = true;
+  asn1_type_definition_t test_sequence_type = {0};
+  test_sequence_type.name = "TestImplicit";
+  test_sequence_type.value_type = ASN1_SEQUENCE;
+  test_sequence_type.required = true;
 
-  asn1_type_definition_t field1 = {0};
-  field1.name = "id";
-  field1.value_type = ASN1_INTEGER;
-  field1.required = true;
+  asn1_type_definition_t id_field = {0};
+  id_field.name = "id";
+  id_field.value_type = ASN1_INTEGER;
+  id_field.required = true;
 
-  asn1_type_definition_t field2 = {0};
-  field2.name = "payload";
-  field2.tag_number = 0;
-  field2.required = false;
-  field2.tagging_method = IMPLICIT;
-  field2.value_type = ASN1_REFERENCE_TYPE;
+  asn1_type_definition_t payload_ref_field = {0};
+  payload_ref_field.name = "payload";
+  payload_ref_field.tag_number = 0;
+  payload_ref_field.required = false;
+  payload_ref_field.tagging_method = IMPLICIT;
+  payload_ref_field.value_type = ASN1_REFERENCE_TYPE;
 
   asn1_type_definition_t payload = {0};
   payload.name = "Payload";
@@ -1246,13 +1247,13 @@ static void test_bind_implicit_sequence(void) {
   payload_value.value_type = ASN1_INTEGER;
   payload_value.required = true;
 
-  add_field(&parent_field, &field1);
-  add_field(&parent_field, &field2);
+  add_field(&test_sequence_type, &id_field);
+  add_field(&test_sequence_type, &payload_ref_field);
 
   add_field(&payload, &payload_flag);
   add_field(&payload, &payload_value);
 
-  add_field(&field2, &payload);
+  add_field(&payload_ref_field, &payload);
 
   uint8_t buf[] = {0x30, 0x0B, 0x02, 0x01, 0x05, 0xA0, 0x06,
                    0x01, 0x01, 0xFF, 0x02, 0x01, 0x2A};
@@ -1261,21 +1262,21 @@ static void test_bind_implicit_sequence(void) {
   der_element_t *root = NULL;
   der_decode_status_t parse_result = der_element_decode(buf, len, &root);
   asn1_value_t *value = NULL;
-  bool is_valid = validate_schema(&parent_field, root, &value);
-  print_debug(is_valid, buf, len, root, &parent_field, value);
+  bool is_valid = validate_schema(&test_sequence_type, root, &value);
+  print_debug(is_valid, buf, len, root, &test_sequence_type, value);
   TEST_ASSERT_EQUAL(true, is_valid);
 
-  TEST_ASSERT_EQUAL_PTR(value->field, &parent_field);
+  TEST_ASSERT_EQUAL_PTR(value->field, &test_sequence_type);
   TEST_ASSERT_EQUAL_INT(2, value->count);
-  TEST_ASSERT_EQUAL_PTR(value->children[0]->field, &field1);
+  TEST_ASSERT_EQUAL_PTR(value->children[0]->field, &id_field);
   TEST_ASSERT_EQUAL_PTR(value->children[0]->tlv, root->children[0]);
-  TEST_ASSERT_EQUAL_PTR(value->children[1]->field, &field2);
+  TEST_ASSERT_EQUAL_PTR(value->children[1]->field, &payload_ref_field);
   TEST_ASSERT_EQUAL_PTR(value->children[1]->tlv, root->children[1]);
-  TEST_ASSERT_EQUAL_PTR(value->children[1]->children[0]->field, &payload_flag);
-  TEST_ASSERT_EQUAL_PTR(value->children[1]->children[0]->tlv,
+  TEST_ASSERT_EQUAL_PTR(value->children[1]->children[0]->children[0]->field, &payload_flag);
+  TEST_ASSERT_EQUAL_PTR(value->children[1]->children[0]->children[0]->tlv,
                         root->children[1]->children[0]);
-  TEST_ASSERT_EQUAL_PTR(value->children[1]->children[1]->field, &payload_value);
-  TEST_ASSERT_EQUAL_PTR(value->children[1]->children[1]->tlv,
+  TEST_ASSERT_EQUAL_PTR(value->children[1]->children[0]->children[1]->field, &payload_value);
+  TEST_ASSERT_EQUAL_PTR(value->children[1]->children[0]->children[1]->tlv,
                         root->children[1]->children[1]);
 }
 
@@ -1296,20 +1297,20 @@ static void test_bind_validity_choice_utctime() {
   validity.value_type = ASN1_SEQUENCE;
   validity.required = true;
 
-  asn1_type_definition_t notBefore = {0};
-  notBefore.name = "notBefore";
-  notBefore.value_type = ASN1_REFERENCE_TYPE;
-  notBefore.required = true;
+  asn1_type_definition_t notBefore_ref = {0};
+  notBefore_ref.name = "notBefore";
+  notBefore_ref.value_type = ASN1_REFERENCE_TYPE;
+  notBefore_ref.required = true;
 
-  asn1_type_definition_t notAfter = {0};
-  notAfter.name = "notAfter";
-  notAfter.value_type = ASN1_REFERENCE_TYPE;
-  notAfter.required = true;
+  asn1_type_definition_t notAfter_ref = {0};
+  notAfter_ref.name = "notAfter";
+  notAfter_ref.value_type = ASN1_REFERENCE_TYPE;
+  notAfter_ref.required = true;
 
-  asn1_type_definition_t time = {0};
-  time.name = "Time";
-  time.value_type = ASN1_CHOICE;
-  time.required = true;
+  asn1_type_definition_t time_choice = {0};
+  time_choice.name = "Time";
+  time_choice.value_type = ASN1_CHOICE;
+  time_choice.required = true;
 
   asn1_type_definition_t utcTime = {0};
   utcTime.name = "utcTime";
@@ -1321,14 +1322,14 @@ static void test_bind_validity_choice_utctime() {
   generalTime.value_type = ASN1_GeneralizedTime;
   generalTime.required = true;
 
-  add_field(&validity, &notBefore);
-  add_field(&validity, &notAfter);
+  add_field(&validity, &notBefore_ref);
+  add_field(&validity, &notAfter_ref);
 
-  add_field(&time, &utcTime);
-  add_field(&time, &generalTime);
+  add_field(&time_choice, &utcTime);
+  add_field(&time_choice, &generalTime);
 
-  add_field(&notBefore, &time);
-  add_field(&notAfter, &time);
+  add_field(&notBefore_ref, &time_choice);
+  add_field(&notAfter_ref, &time_choice);
 
   uint8_t buf[] = {0x30, 0x1E, 0x17, 0x0D, '2', '5', '1',  '2',  '1', '6', '1',
                    '9',  '3',  '9',  '3',  '2', 'Z', 0x17, 0x0D, '2', '6', '0',
@@ -1346,14 +1347,14 @@ static void test_bind_validity_choice_utctime() {
   TEST_ASSERT_EQUAL(true, is_valid);
 
   TEST_ASSERT_EQUAL_PTR(value->field, &validity);
-  TEST_ASSERT_EQUAL_PTR(value->children[0]->field, &time);
-  TEST_ASSERT_EQUAL_PTR(value->children[1]->field, &time);
+  TEST_ASSERT_EQUAL_PTR(value->children[0]->children[0]->field, &time_choice);
+  TEST_ASSERT_EQUAL_PTR(value->children[0]->children[0]->field, &time_choice);
 
-  TEST_ASSERT_EQUAL_PTR(value->children[0]->children[0]->field, &utcTime);
-  TEST_ASSERT_EQUAL_PTR(value->children[0]->children[0]->tlv,
+  TEST_ASSERT_EQUAL_PTR(value->children[0]->children[0]->children[0]->field, &utcTime);
+  TEST_ASSERT_EQUAL_PTR(value->children[0]->children[0]->children[0]->tlv,
                         tlv_root->children[0]);
-  TEST_ASSERT_EQUAL_PTR(value->children[1]->children[0]->field, &utcTime);
-  TEST_ASSERT_EQUAL_PTR(value->children[1]->children[0]->tlv,
+  TEST_ASSERT_EQUAL_PTR(value->children[1]->children[0]->children[0]->field, &utcTime);
+  TEST_ASSERT_EQUAL_PTR(value->children[1]->children[0]->children[0]->tlv,
                         tlv_root->children[1]);
 }
 
@@ -1579,10 +1580,10 @@ static void test_bind_complex() {
   ft_identifier.value_type = ASN1_INTEGER;
   ft_identifier.required = true;
 
-  asn1_type_definition_t ft_payload = {0};
-  ft_payload.name = "payload";
-  ft_payload.value_type = ASN1_REFERENCE_TYPE;
-  ft_payload.required = true;
+  asn1_type_definition_t payload_ref = {0};
+  payload_ref.name = "payload";
+  payload_ref.value_type = ASN1_REFERENCE_TYPE;
+  payload_ref.required = true;
 
   asn1_type_definition_t ft_attributes = {0};
   ft_attributes.name = "attributes";
@@ -1591,12 +1592,12 @@ static void test_bind_complex() {
 
   add_field(&final_test, &ft_version);
   add_field(&final_test, &ft_identifier);
-  add_field(&final_test, &ft_payload);
+  add_field(&final_test, &payload_ref);
   add_field(&final_test, &ft_attributes);
 
   add_field(&ft_attributes, &attribute);
 
-  add_field(&ft_payload, &payload);
+  add_field(&payload_ref, &payload);
 
   uint8_t buf[] = {0x30, 0x10, 0x02, 0x01, 0x01, 0xA1, 0x0B, 0x01, 0x01,
                    0xFF, 0x30, 0x06, 0x02, 0x01, 0x01, 0x02, 0x01, 0x02};
@@ -1615,19 +1616,22 @@ static void test_bind_complex() {
 
   TEST_ASSERT_EQUAL_PTR(value->children[0]->field, &ft_version);
   TEST_ASSERT_EQUAL_PTR(value->children[1]->field, &ft_identifier);
-  TEST_ASSERT_EQUAL_PTR(value->children[2]->field, &payload);
+  TEST_ASSERT_EQUAL_PTR(value->children[2]->field, &payload_ref);
   TEST_ASSERT_EQUAL_PTR(value->children[2]->children[0]->field,
-                        &payload_complex);
+                        &payload);
   TEST_ASSERT_EQUAL_PTR(value->children[2]->children[0]->children[0]->field,
+                        &payload_complex);
+  TEST_ASSERT_EQUAL_PTR(value->children[2]->children[0]->children[0]->children[0]->children[0]->field,
                         &cp_flag);
-  TEST_ASSERT_EQUAL_PTR(value->children[2]->children[0]->children[1]->field,
+  TEST_ASSERT_EQUAL_PTR(value->children[2]->children[0]->children[0]->children[0]->children[1]->field,
                         &cp_values);
   TEST_ASSERT_EQUAL_PTR(value->children[3]->field, &ft_attributes);
   // count of children of payload_complex
   TEST_ASSERT_EQUAL(1, value->children[2]->count);
-  TEST_ASSERT_EQUAL(3, value->children[2]->children[0]->count);
+  TEST_ASSERT_EQUAL(1, value->children[2]->children[0]->count);
+  TEST_ASSERT_EQUAL(3, value->children[2]->children[0]->children[0]->children[0]->count);
   TEST_ASSERT_EQUAL(2,
-                    value->children[2]->children[0]->children[1]->tlv->count);
+                    value->children[2]->children[0]->children[0]->tlv->count);
   TEST_ASSERT_EQUAL_PTR(value->children[3]->field, &ft_attributes);
   TEST_ASSERT_EQUAL_PTR(value->children[0]->tlv, NULL);
   TEST_ASSERT_EQUAL_PTR(value->children[1]->tlv, tlv_root->children[0]);
@@ -1846,6 +1850,6 @@ int main(void) {
   RUN_TEST(test_bind_simple_bit_string);
   RUN_TEST(test_bind_complex);
   RUN_TEST(test_validate_tag);
-  // RUN_TEST(test_bind_sequence_of);
+  RUN_TEST(test_bind_sequence_of);
   return UNITY_END();
 }
