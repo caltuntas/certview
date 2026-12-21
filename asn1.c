@@ -324,7 +324,7 @@ static int get_required_count(asn1_type_definition_t *type_def, int i) {
 
 static bool validate_sequence(asn1_type_definition_t *type_def,
                               der_element_t *der_element, asn1_value_t **out) {
-  if (validate_tag(type_def, der_element) == false)
+  if (validate_der(type_def, der_element) == false)
     return false;
   asn1_value_t *value = asn1_value_create(type_def);
   if (type_def->tagging_method == EXPLICIT) {
@@ -343,7 +343,7 @@ static bool validate_sequence(asn1_type_definition_t *type_def,
     if (child_types_left < der_element->count - der_element_index)
       return false;
     bool matches =
-        validate_schema(child_type_def, current_der_element, &child_value);
+        validate_der(child_type_def, current_der_element);
     bool is_mandatory =
         child_type_def->required && child_type_def->has_default == false;
     if (is_mandatory) {
@@ -351,6 +351,7 @@ static bool validate_sequence(asn1_type_definition_t *type_def,
         return false;
       else {
         der_element_index++;
+        validate_schema(child_type_def, current_der_element,&child_value);
         asn1_value_add_child(value, child_value);
       }
     } else {
@@ -362,23 +363,67 @@ static bool validate_sequence(asn1_type_definition_t *type_def,
         int der_values_left = der_element->count - der_element_index;
         int required_count = get_required_count(type_def, i);
         if (der_values_left <= required_count) {
-          // TODO:ugly hack, should be fixed
-          // there is a validated item however, there is one more required field
-          // so der will belong to it so der element is set to NULL
-          child_value->tlv = NULL;
-          asn1_value_add_child(value, child_value);
+          asn1_value_t *child_val = asn1_value_create(child_type_def);
+          asn1_value_add_child(value, child_val);
           continue;
         } else {
           der_element_index++;
+          validate_schema(child_type_def, current_der_element,&child_value);
           asn1_value_add_child(value, child_value);
+        }
+      }
+    }
+  }
+  value->tlv = der_element;
+  *out = value;
+
+  return true;
+}
+
+static bool validate_der_sequence(asn1_type_definition_t *type_def,
+                              der_element_t *der_element) {
+  if (validate_tag(type_def, der_element) == false)
+    return false;
+  if (type_def->tagging_method == EXPLICIT) {
+    der_element = der_element->children[0];
+  }
+  if (der_element->count > type_def->count)
+    return false;
+  int der_element_index = 0;
+  for (int i = 0; i < type_def->count; i++) {
+    asn1_type_definition_t *child_type_def = type_def->children[i];
+    der_element_t *current_der_element = NULL;
+    if (der_element->count > 0 && der_element_index < der_element->count)
+      current_der_element = der_element->children[der_element_index];
+    int child_types_left = type_def->count - i;
+    if (child_types_left < der_element->count - der_element_index)
+      return false;
+    bool matches =
+        validate_der(child_type_def, current_der_element);
+    bool is_mandatory =
+        child_type_def->required && child_type_def->has_default == false;
+    if (is_mandatory) {
+      if (!matches)
+        return false;
+      else {
+        der_element_index++;
+      }
+    } else {
+      if (!matches) {
+        continue;
+      } else {
+        int der_values_left = der_element->count - der_element_index;
+        int required_count = get_required_count(type_def, i);
+        if (der_values_left <= required_count) {
+          continue;
+        } else {
+          der_element_index++;
         }
       }
     }
   }
   if (der_element_index < der_element->count)
     return false;
-  value->tlv = der_element;
-  *out = value;
 
   return true;
 }
@@ -386,7 +431,7 @@ static bool validate_sequence(asn1_type_definition_t *type_def,
 static bool validate_sequence_of(asn1_type_definition_t *type_def,
                                  der_element_t *der_element,
                                  asn1_value_t **out) {
-  if (validate_tag(type_def, der_element) == false)
+  if (validate_der(type_def, der_element) == false)
     return false;
 
   asn1_value_t *value = asn1_value_create(type_def);
@@ -408,9 +453,27 @@ static bool validate_sequence_of(asn1_type_definition_t *type_def,
   return true;
 }
 
+static bool validate_der_sequence_of(asn1_type_definition_t *type_def,
+                                 der_element_t *der_element) {
+  if (validate_tag(type_def, der_element) == false)
+    return false;
+
+  if (type_def->tagging_method == EXPLICIT) {
+    der_element = der_element->children[0];
+  }
+  asn1_type_definition_t *child_type = type_def->children[0];
+  for (int i = 0; i < der_element->count; i++) {
+    der_element_t *child_element = der_element->children[i];
+    if (validate_der(child_type, child_element) == false) {
+      return false;
+    } 
+  }
+  return true;
+}
+
 static bool validate_set_of(asn1_type_definition_t *type_def,
                             der_element_t *der_element, asn1_value_t **out) {
-  if (validate_tag(type_def, der_element) == false)
+  if (validate_der(type_def, der_element) == false)
     return false;
 
   if (type_def->tagging_method == EXPLICIT) {
@@ -428,6 +491,23 @@ static bool validate_set_of(asn1_type_definition_t *type_def,
     }
   }
   *out = value;
+  return true;
+}
+
+static bool validate_der_set_of(asn1_type_definition_t *type_def,
+                            der_element_t *der_element) {
+  if (validate_tag(type_def, der_element) == false)
+    return false;
+
+  if (type_def->tagging_method == EXPLICIT) {
+    der_element = der_element->children[0];
+  }
+  asn1_type_definition_t *item_field = type_def->children[0];
+  for (int i = 0; i < der_element->count; i++) {
+    der_element_t *item = der_element->children[i];
+    if (validate_der(item_field, item) == false)
+      return false;
+  }
   return true;
 }
 
@@ -449,6 +529,18 @@ static bool validate_reference(asn1_type_definition_t *type_def,
   return true;
 }
 
+static bool validate_der_reference(asn1_type_definition_t *type_def,
+                               der_element_t *der_element) {
+  asn1_type_definition_t *referenced_type = type_def->children[0];
+  referenced_type->tagging_method = type_def->tagging_method;
+  referenced_type->tag_number = type_def->tag_number;
+  bool matches =
+      validate_der(referenced_type, der_element);
+  if (!matches)
+    return false;
+  return true;
+}
+
 static bool validate_choice(asn1_type_definition_t *type_def,
                             der_element_t *der_element, asn1_value_t **out) {
   asn1_value_t *value = asn1_value_create(type_def);
@@ -465,9 +557,21 @@ static bool validate_choice(asn1_type_definition_t *type_def,
   return false;
 }
 
+static bool validate_der_choice(asn1_type_definition_t *type_def,
+                            der_element_t *der_element) {
+  for (int i = 0; i < type_def->count; i++) {
+    asn1_type_definition_t *option_def = type_def->children[i];
+    asn1_value_t *choice_value = NULL;
+    if (validate_der(option_def, der_element)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 static bool validate_any(asn1_type_definition_t *type_def,
                          der_element_t *der_element, asn1_value_t **out) {
-  if (validate_tag(type_def, der_element) == false)
+  if (validate_der(type_def, der_element) == false)
     return false;
   asn1_value_t *value = asn1_value_create(type_def);
   value->tlv = der_element;
@@ -475,13 +579,27 @@ static bool validate_any(asn1_type_definition_t *type_def,
   return true;
 }
 
+static bool validate_der_any(asn1_type_definition_t *type_def,
+                         der_element_t *der_element) {
+  if (validate_tag(type_def, der_element) == false)
+    return false;
+  return true;
+}
+
 static bool validate_primitive(asn1_type_definition_t *type_def,
                                der_element_t *der_element, asn1_value_t **out) {
-  if (validate_tag(type_def, der_element) == false)
+  if (validate_der(type_def, der_element) == false)
     return false;
   asn1_value_t *value = asn1_value_create(type_def);
   value->tlv = der_element;
   *out = value;
+  return true;
+}
+
+static bool validate_der_primitive(asn1_type_definition_t *type_def,
+                               der_element_t *der_element) {
+  if (validate_tag(type_def, der_element) == false)
+    return false;
   return true;
 }
 
@@ -507,6 +625,31 @@ bool validate_schema(asn1_type_definition_t *type_def,
     return validate_reference(type_def, der_element, out);
   } else if (type_def->value_type == ASN1_CHOICE) {
     return validate_choice(type_def, der_element, out);
+  }
+  return true;
+}
+
+bool validate_der(asn1_type_definition_t *type_def,
+                     der_element_t *der_element) {
+  if (der_element == NULL) {
+    if (type_def->required)
+      return false;
+    return true;
+  }
+  if (is_primitive_type(type_def)) {
+    return validate_der_primitive(type_def, der_element);
+  } else if (type_def->value_type == ASN1_SEQUENCE) {
+    return validate_der_sequence(type_def, der_element);
+  } else if (type_def->value_type == ASN1_SEQUENCE_OF) {
+    return validate_der_sequence_of(type_def, der_element);
+  } else if (type_def->value_type == ASN1_SET_OF) {
+    return validate_der_set_of(type_def, der_element);
+  } else if (type_def->value_type == ASN1_ANY) {
+    return validate_der_any(type_def, der_element);
+  } else if (type_def->value_type == ASN1_REFERENCE_TYPE) {
+    return validate_der_reference(type_def, der_element);
+  } else if (type_def->value_type == ASN1_CHOICE) {
+    return validate_der_choice(type_def, der_element);
   }
   return true;
 }

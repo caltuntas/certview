@@ -74,8 +74,8 @@ static void test_oid_only(void) {
   der_decode_status_t parse_result = der_element_decode(buf, len, &root);
 
   asn1_value_t *out = NULL;
-  bool is_valid = validate_schema(&parent_field, root, &out);
-  print_debug(is_valid, buf, len, root, &parent_field, out);
+  bool is_valid = validate_der(&parent_field, root);
+  //print_debug(is_valid, buf, len, root, &parent_field, out);
 
   TEST_ASSERT_TRUE(is_valid);
 }
@@ -106,8 +106,8 @@ static void test_invalid_null_first(void) {
   der_decode_status_t parse_result = der_element_decode(buf, len, &root);
 
   asn1_value_t *out = NULL;
-  bool is_valid = validate_schema(&parent_field, root, &out);
-  print_debug(is_valid, buf, len, root, &parent_field, out);
+  bool is_valid = validate_der(&parent_field, root);
+  //print_debug(is_valid, buf, len, root, &parent_field, out);
 
   TEST_ASSERT_FALSE(is_valid);
 }
@@ -162,8 +162,8 @@ static void test_validate(void) {
     char msg[40];
     snprintf(msg, 20, "case=%d\n", i);
     asn1_value_t *out = NULL;
-    bool is_valid = validate_schema(&parent_field, root, &out);
-    print_debug(is_valid, tc.data, tc.len, root, &parent_field, out);
+    bool is_valid = validate_der(&parent_field, root);
+    //print_debug(is_valid, tc.data, tc.len, root, &parent_field, out);
     TEST_ASSERT_EQUAL_MESSAGE(tc.result, is_valid, msg);
   }
 }
@@ -228,8 +228,8 @@ static void test_validate_explicit(void) {
     char msg[40] = {0};
     snprintf(msg, 20, "case=%d\n", i);
     asn1_value_t *out = NULL;
-    bool is_valid = validate_schema(&parent_field, root, &out);
-    print_debug(is_valid, tc.data, tc.len, root, &parent_field, out);
+    bool is_valid = validate_der(&parent_field, root);
+    //print_debug(is_valid, tc.data, tc.len, root, &parent_field, out);
     TEST_ASSERT_EQUAL_MESSAGE(tc.result, is_valid, msg);
   }
 }
@@ -300,8 +300,8 @@ static void test_validate_implicit(void) {
     char msg[40] = {0};
     snprintf(msg, 20, "case=%d\n", i);
     asn1_value_t *out = NULL;
-    bool is_valid = validate_schema(&parent_field, root, &out);
-    print_debug(is_valid, tc.data, tc.len, root, &parent_field, out);
+    bool is_valid = validate_der(&parent_field, root);
+    //print_debug(is_valid, tc.data, tc.len, root, &parent_field, out);
     TEST_ASSERT_EQUAL_MESSAGE(tc.result, is_valid, msg);
   }
 }
@@ -371,8 +371,8 @@ static void test_validate_implicit_sequence(void) {
     char msg[40] = {0};
     snprintf(msg, 20, "case=%d\n", i);
     asn1_value_t *out = NULL;
-    bool is_valid = validate_schema(&parent_field, root, &out);
-    print_debug(is_valid, tc.data, tc.len, root, &parent_field, out);
+    bool is_valid = validate_der(&parent_field, root);
+    //print_debug(is_valid, tc.data, tc.len, root, &parent_field, out);
     TEST_ASSERT_EQUAL_MESSAGE(tc.result, is_valid, msg);
   }
 }
@@ -455,7 +455,7 @@ static void test_validate_explicit_sequence(void) {
     snprintf(msg, 20, "case=%d\n", i);
 
     asn1_value_t *out = NULL;
-    bool is_valid = validate_schema(&parent_field, root, &out);
+    bool is_valid = validate_der(&parent_field, root);
     if (is_valid != tc.result) {
       print_field(&parent_field, 0);
       der_print_element_tree(root);
@@ -538,7 +538,7 @@ static void test_validate_choice() {
     char msg[40] = {0};
     snprintf(msg, 20, "case=%d\n", i);
     asn1_value_t *out = NULL;
-    bool is_valid = validate_schema(&parent_field, root, &out);
+    bool is_valid = validate_der(&parent_field, root);
     if (is_valid != tc.result) {
       print_field(&parent_field, 0);
       der_print_element_tree(root);
@@ -619,7 +619,7 @@ static void test_validate_nested_fields() {
     char msg[40] = {0};
     snprintf(msg, 20, "case=%d\n", i);
     asn1_value_t *out = NULL;
-    bool is_valid = validate_schema(&parent_field, root, &out);
+    bool is_valid = validate_der(&parent_field, root);
     if (is_valid != tc.result) {
       print_field(&parent_field, 0);
       der_print_element_tree(root);
@@ -662,8 +662,8 @@ static void test_validate_sequence_of() {
     char msg[40] = {0};
     snprintf(msg, 20, "case=%d\n", i);
     asn1_value_t *out = NULL;
-    bool is_valid = validate_schema(&parent, root, &out);
-    print_debug(is_valid, tc.data, tc.len, root, &parent, out);
+    bool is_valid = validate_der(&parent, root);
+    //print_debug(is_valid, tc.data, tc.len, root, &parent, out);
     TEST_ASSERT_EQUAL_MESSAGE(tc.result, is_valid, msg);
   }
 }
@@ -733,8 +733,8 @@ static void test_validate_set() {
     char msg[40] = {0};
     snprintf(msg, 20, "case=%d\n", i);
     asn1_value_t *out = NULL;
-    bool is_valid = validate_schema(&parent, root, &out);
-    print_debug(is_valid, tc.data, tc.len, root, &parent, out);
+    bool is_valid = validate_der(&parent, root);
+    //print_debug(is_valid, tc.data, tc.len, root, &parent, out);
     TEST_ASSERT_EQUAL_MESSAGE(tc.result, is_valid, msg);
   }
 }
@@ -915,8 +915,8 @@ static void test_validate_complex() {
     char msg[40] = {0};
     snprintf(msg, 20, "case=%d\n", i);
     asn1_value_t *out = NULL;
-    bool is_valid = validate_schema(&final_test, root, &out);
-    print_debug(is_valid, tc.data, tc.len, root, &final_test, out);
+    bool is_valid = validate_der(&final_test, root);
+    //print_debug(is_valid, tc.data, tc.len, root, &final_test, out);
     TEST_ASSERT_EQUAL_MESSAGE(tc.result, is_valid, msg);
   }
 }
@@ -1823,6 +1823,133 @@ static void test_bind_sequence_of() {
   }
 }
 
+/*
+   Example ::= SEQUENCE {
+       optionalPart SEQUENCE {
+           flag BOOLEAN
+       } OPTIONAL,
+
+       requiredPart SEQUENCE {
+           flag BOOLEAN
+       }
+   }
+*/
+static void test_validate_optional_structured_before_required(void) {
+    asn1_type_definition_t parent = {0};
+    parent.name = "Example";
+    parent.value_type = ASN1_SEQUENCE;
+    parent.required = true;
+
+    asn1_type_definition_t optional_part = {0};
+    optional_part.name = "optionalPart";
+    optional_part.value_type = ASN1_SEQUENCE;
+    optional_part.required = false;
+
+    asn1_type_definition_t optional_flag = {0};
+    optional_flag.name = "flag";
+    optional_flag.value_type = ASN1_BOOLEAN;
+    optional_flag.required = true;
+
+    asn1_type_definition_t required_part = {0};
+    required_part.name = "requiredPart";
+    required_part.value_type = ASN1_SEQUENCE;
+    required_part.required = true;
+
+    asn1_type_definition_t required_flag = {0};
+    required_flag.name = "flag";
+    required_flag.value_type = ASN1_BOOLEAN;
+    required_flag.required = true;
+
+    add_field(&optional_part, &optional_flag);
+    add_field(&required_part, &required_flag);
+
+    add_field(&parent, &optional_part);
+    add_field(&parent, &required_part);
+
+    test_case cases[] = {
+        CASE(true,
+             0x30, 0x05,
+               0x30, 0x03,
+                 0x01, 0x01, 0xFF),
+    };
+
+    int len = ARRAY_LEN(cases);
+
+    for (int i = 0; i < len; i++) {
+        test_case tc = cases[i];
+
+        der_element_t *root = NULL;
+        der_element_decode(tc.data, tc.len, &root);
+
+        asn1_value_t *out = NULL;
+        bool is_valid = validate_schema(&parent, root, &out);
+
+        print_debug(is_valid, tc.data, tc.len, root, &parent, out);
+
+        TEST_ASSERT_EQUAL(tc.result, is_valid);
+        TEST_ASSERT_EQUAL(2, out->count);
+
+        TEST_ASSERT_NULL(out->children[0]->tlv);
+        TEST_ASSERT_EQUAL(0, out->children[0]->count);
+
+        TEST_ASSERT_NOT_NULL(out->children[1]->tlv);
+        TEST_ASSERT_EQUAL(1, out->children[1]->count);
+    }
+}
+
+/*
+   Example ::= SEQUENCE {
+       version    [0] EXPLICIT INTEGER DEFAULT 1,
+       identifier INTEGER
+   }
+*/
+static void test_validate_default_before_required(void) {
+    asn1_type_definition_t parent = {0};
+    parent.name = "Example";
+    parent.value_type = ASN1_SEQUENCE;
+    parent.required = true;
+
+    asn1_type_definition_t version = {0};
+    version.name = "version";
+    version.value_type = ASN1_INTEGER;
+    version.required = false;
+    version.has_default = true;
+    version.tagging_method = EXPLICIT;
+    version.tag_number = 0;
+
+    asn1_type_definition_t identifier = {0};
+    identifier.name = "identifier";
+    identifier.value_type = ASN1_INTEGER;
+    identifier.required = true;
+
+    add_field(&parent, &version);
+    add_field(&parent, &identifier);
+
+    test_case cases[] = {
+        CASE(true, 0x30, 0x03, 0x02, 0x01, 0x05),
+        CASE(true, 0x30, 0x08, 0xA0, 0x03, 0x02, 0x01, 0x02, 0x02, 0x01, 0x05),
+    };
+
+    int len = ARRAY_LEN(cases);
+
+    for (int i = 0; i < len; i++) {
+        test_case tc = cases[i];
+
+        der_element_t *root = NULL;
+        der_element_decode(tc.data, tc.len, &root);
+
+        char msg[40] = {0};
+        snprintf(msg, sizeof(msg), "case=%d", i);
+
+        asn1_value_t *out = NULL;
+        bool is_valid = validate_schema(&parent, root, &out);
+
+        print_debug(is_valid, tc.data, tc.len, root, &parent, out);
+
+        TEST_ASSERT_EQUAL_MESSAGE(tc.result, is_valid, msg);
+    }
+}
+
 int main(void) {
   UNITY_BEGIN();
   RUN_TEST(test_add_field);
@@ -1851,5 +1978,7 @@ int main(void) {
   RUN_TEST(test_bind_complex);
   RUN_TEST(test_validate_tag);
   RUN_TEST(test_bind_sequence_of);
+  RUN_TEST(test_validate_optional_structured_before_required);
+  RUN_TEST(test_validate_default_before_required);
   return UNITY_END();
 }
