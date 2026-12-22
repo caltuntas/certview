@@ -466,7 +466,23 @@ static bool validate_der_set_of(asn1_type_definition_t *type_def,
                                 der_element_t *der_element) {
   if (validate_tag(type_def, der_element) == false)
     return false;
+  if (type_def->tagging_method == EXPLICIT) {
+    der_element = der_element->children[0];
+  }
+  asn1_type_definition_t *item_field = type_def->children[0];
+  for (int i = 0; i < der_element->count; i++) {
+    der_element_t *item = der_element->children[i];
+    if (validate_der(item_field, item) == false)
+      return false;
+  }
+  return true;
+}
 
+//TODO:needs a sort based proper implementation
+static bool validate_der_set(asn1_type_definition_t *type_def,
+                                der_element_t *der_element) {
+  if (validate_tag(type_def, der_element) == false)
+    return false;
   if (type_def->tagging_method == EXPLICIT) {
     der_element = der_element->children[0];
   }
@@ -608,6 +624,8 @@ bool validate_der(asn1_type_definition_t *type_def,
     return validate_der_sequence_of(type_def, der_element);
   } else if (type_def->value_type == ASN1_SET_OF) {
     return validate_der_set_of(type_def, der_element);
+  } else if (type_def->value_type == ASN1_SET) {
+    return validate_der_set(type_def, der_element);
   } else if (type_def->value_type == ASN1_ANY) {
     return validate_der_any(type_def, der_element);
   } else if (type_def->value_type == ASN1_REFERENCE_TYPE) {
