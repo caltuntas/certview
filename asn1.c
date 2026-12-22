@@ -90,10 +90,10 @@ void print_field(asn1_type_definition_t *field, int indent) {
   else
     sprintf(type_name, "%s", tag_number_str);
   char str[100] = {0};
-  if (field->tagging_method == EXPLICIT)
-    sprintf(str, "[%d] EXPLICIT %s", field->tag_number, type_name);
-  else if (field->tagging_method == IMPLICIT)
-    sprintf(str, "[%d] IMPLICIT %s", field->tag_number, type_name);
+  if (field->context.tagging_method == EXPLICIT)
+    sprintf(str, "[%d] EXPLICIT %s", field->context.tag_number, type_name);
+  else if (field->context.tagging_method == IMPLICIT)
+    sprintf(str, "[%d] IMPLICIT %s", field->context.tag_number, type_name);
   else
     sprintf(str, "%s", type_name);
 
@@ -101,7 +101,7 @@ void print_field(asn1_type_definition_t *field, int indent) {
                                                   ASN1_SET_OF) {
     strcat(str, " OF");
   }
-  if (field->required == false) {
+  if (field->context.required == false) {
     strcat(str, " OPTIONAL");
   }
 
@@ -132,10 +132,10 @@ void print_field_value(asn1_value_t *value, int indent) {
   else
     sprintf(type_name, "%s", tag_number_str);
   char str[40] = {0};
-  if (value->field->tagging_method == EXPLICIT) {
-    sprintf(str, "[%d] EXPLICIT %s", value->field->tag_number, type_name);
-  } else if (value->field->tagging_method == IMPLICIT)
-    sprintf(str, "[%d] IMPLICIT %s", value->field->tag_number, type_name);
+  if (value->field->context.tagging_method == EXPLICIT) {
+    sprintf(str, "[%d] EXPLICIT %s", value->field->context.tag_number, type_name);
+  } else if (value->field->context.tagging_method == IMPLICIT)
+    sprintf(str, "[%d] IMPLICIT %s", value->field->context.tag_number, type_name);
   else
     sprintf(str, "%s", type_name);
 
@@ -143,7 +143,7 @@ void print_field_value(asn1_value_t *value, int indent) {
       value->field->value_type == ASN1_SET_OF) {
     strcat(str, " OF");
   }
-  if (value->field->required == false) {
+  if (value->field->context.required == false) {
     strcat(str, " OPTIONAL");
   }
 
@@ -262,8 +262,8 @@ get_expected_der_tag_type(const asn1_type_definition_t *type_def) {
 
 bool validate_tag(const asn1_type_definition_t *type_def,
                   const der_element_t *der_element) {
-  tagging_method_t tagging_method = type_def->tagging_method;
-  int tag_number = type_def->tag_number;
+  tagging_method_t tagging_method = type_def->context.tagging_method;
+  int tag_number = type_def->context.tag_number;
   tag_number_t expected_der_tag_num = get_expected_der_tag_number(type_def);
   type_t expected_der_tag_type = get_expected_der_tag_type(type_def);
   asn1_type_t value_type = type_def->value_type;
@@ -272,8 +272,8 @@ bool validate_tag(const asn1_type_definition_t *type_def,
     if (type_def->count != 1)
       return false;
     asn1_type_definition_t *child_def = type_def->children[0];
-    tagging_method = type_def->tagging_method;
-    tag_number = type_def->tag_number;
+    tagging_method = type_def->context.tagging_method;
+    tag_number = type_def->context.tag_number;
     expected_der_tag_num = get_expected_der_tag_number(child_def);
     expected_der_tag_type = get_expected_der_tag_type(child_def);
     value_type = child_def->value_type;
@@ -317,7 +317,7 @@ bool validate_tag(const asn1_type_definition_t *type_def,
 static int get_required_count(asn1_type_definition_t *type_def, int i) {
   int required_count = 0;
   for (int j = i; j < type_def->count; j++) {
-    if (type_def->children[j]->required)
+    if (type_def->children[j]->context.required)
       required_count++;
   }
   return required_count;
@@ -329,7 +329,7 @@ static bool bind_sequence(asn1_type_definition_t *type_def,
   value->tlv = der_element;
   *out = value;
 
-  if (type_def->tagging_method == EXPLICIT) {
+  if (type_def->context.tagging_method == EXPLICIT) {
     der_element = der_element->children[0];
   }
   int der_element_index = 0;
@@ -341,7 +341,7 @@ static bool bind_sequence(asn1_type_definition_t *type_def,
     asn1_value_t *child_value = NULL;
     bool matches = validate_der(child_type_def, current_der_element);
     bool is_mandatory =
-        child_type_def->required && child_type_def->has_default == false;
+        child_type_def->context.required && child_type_def->context.has_default == false;
     if (is_mandatory) {
       if (matches) {
         der_element_index++;
@@ -374,7 +374,7 @@ static bool validate_der_sequence(asn1_type_definition_t *type_def,
                                   der_element_t *der_element) {
   if (validate_tag(type_def, der_element) == false)
     return false;
-  if (type_def->tagging_method == EXPLICIT) {
+  if (type_def->context.tagging_method == EXPLICIT) {
     der_element = der_element->children[0];
   }
   if (der_element->count > type_def->count)
@@ -389,7 +389,7 @@ static bool validate_der_sequence(asn1_type_definition_t *type_def,
     if (child_types_left < der_element->count - der_idx)
       return false;
     bool matches = validate_der(cur_type, current_der_element);
-    bool is_mandatory = cur_type->required && cur_type->has_default == false;
+    bool is_mandatory = cur_type->context.required && cur_type->context.has_default == false;
     if (is_mandatory) {
       if (matches)
         der_idx++;
@@ -414,7 +414,7 @@ static bool validate_der_sequence(asn1_type_definition_t *type_def,
 static bool bind_sequence_of(asn1_type_definition_t *type_def,
                              der_element_t *der_element, asn1_value_t **out) {
   asn1_value_t *value = asn1_value_create(type_def);
-  if (type_def->tagging_method == EXPLICIT) {
+  if (type_def->context.tagging_method == EXPLICIT) {
     der_element = der_element->children[0];
   }
   asn1_type_definition_t *child_type = type_def->children[0];
@@ -434,7 +434,7 @@ static bool validate_der_sequence_of(asn1_type_definition_t *type_def,
   if (validate_tag(type_def, der_element) == false)
     return false;
 
-  if (type_def->tagging_method == EXPLICIT) {
+  if (type_def->context.tagging_method == EXPLICIT) {
     der_element = der_element->children[0];
   }
   asn1_type_definition_t *child_type = type_def->children[0];
@@ -449,7 +449,7 @@ static bool validate_der_sequence_of(asn1_type_definition_t *type_def,
 
 static bool bind_set_of(asn1_type_definition_t *type_def,
                         der_element_t *der_element, asn1_value_t **out) {
-  if (type_def->tagging_method == EXPLICIT) {
+  if (type_def->context.tagging_method == EXPLICIT) {
     der_element = der_element->children[0];
   }
   asn1_type_definition_t *item_field = type_def->children[0];
@@ -468,7 +468,7 @@ static bool validate_der_set_of(asn1_type_definition_t *type_def,
                                 der_element_t *der_element) {
   if (validate_tag(type_def, der_element) == false)
     return false;
-  if (type_def->tagging_method == EXPLICIT) {
+  if (type_def->context.tagging_method == EXPLICIT) {
     der_element = der_element->children[0];
   }
   asn1_type_definition_t *item_field = type_def->children[0];
@@ -485,7 +485,7 @@ static bool validate_der_set(asn1_type_definition_t *type_def,
                                 der_element_t *der_element) {
   if (validate_tag(type_def, der_element) == false)
     return false;
-  if (type_def->tagging_method == EXPLICIT) {
+  if (type_def->context.tagging_method == EXPLICIT) {
     der_element = der_element->children[0];
   }
   asn1_type_definition_t *item_field = type_def->children[0];
@@ -503,8 +503,8 @@ static bool bind_reference(asn1_type_definition_t *type_def,
   //asn1_type_definition_t *referenced_type = type_def->children[0];
   asn1_type_definition_t *referenced_type = type_def->reference;
   asn1_value_t *referenced_value = NULL;
-  referenced_type->tagging_method = type_def->tagging_method;
-  referenced_type->tag_number = type_def->tag_number;
+  referenced_type->context.tagging_method = type_def->context.tagging_method;
+  referenced_type->context.tag_number = type_def->context.tag_number;
   bool matches = bind_schema(referenced_type, der_element, &referenced_value);
   if (!matches)
     return false;
@@ -519,8 +519,8 @@ static bool validate_der_reference(asn1_type_definition_t *type_def,
                                    der_element_t *der_element) {
   asn1_type_definition_t *referenced_type = type_def->reference;
   //asn1_type_definition_t *referenced_type = type_def->children[0];
-  referenced_type->tagging_method = type_def->tagging_method;
-  referenced_type->tag_number = type_def->tag_number;
+  referenced_type->context.tagging_method = type_def->context.tagging_method;
+  referenced_type->context.tag_number = type_def->context.tag_number;
   bool matches = validate_der(referenced_type, der_element);
   if (!matches)
     return false;
@@ -590,7 +590,7 @@ bool bind_schema(asn1_type_definition_t *type_def, der_element_t *der_element,
   if (validate_der(type_def, der_element) == false)
     return false;
   if (der_element == NULL) {
-    if (type_def->required)
+    if (type_def->context.required)
       return false;
     *out = asn1_value_create(type_def);
     return true;
@@ -616,7 +616,7 @@ bool bind_schema(asn1_type_definition_t *type_def, der_element_t *der_element,
 bool validate_der(asn1_type_definition_t *type_def,
                   der_element_t *der_element) {
   if (der_element == NULL) {
-    if (type_def->required)
+    if (type_def->context.required)
       return false;
     return true;
   }
@@ -674,7 +674,7 @@ void decode(asn1_value_t *value, decoder_t *decoder) {
     if (value->field->value_type == INTEGER) {
       if (value->tlv != NULL) {
         // TODO:check IMPLICIT encoding
-        if (value->field->tagging_method == EXPLICIT) {
+        if (value->field->context.tagging_method == EXPLICIT) {
           der_element_t *tlv = value->tlv->children[0];
           value->value.bigint = create_bigint(tlv->value, tlv->value_len);
         } else {

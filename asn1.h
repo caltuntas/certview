@@ -45,17 +45,21 @@ typedef enum asn1_type_t {
   ASN1_SET_OF,
 } asn1_type_t;
 
+typedef struct asn1_type_context_t {
+  tagging_method_t tagging_method;
+  bool has_default;
+  int tag_number;
+  bool required;
+} asn1_type_context_t;
+
 typedef struct asn1_type_definition_t {
   char *name;
   asn1_type_t value_type;
-  bool required;
   struct asn1_type_definition_t *parent;
   struct asn1_type_definition_t *reference;
   struct asn1_type_definition_t **children;
   size_t count;
-  tagging_method_t tagging_method;
-  bool has_default;
-  int tag_number;
+	asn1_type_context_t context;
 } asn1_type_definition_t;
 
 typedef struct asn1_value_t {

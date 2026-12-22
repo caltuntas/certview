@@ -30,17 +30,17 @@ static void test_add_field(void) {
   asn1_type_definition_t parent_field = {0};
   parent_field.name = "AlgorithmIdentifier";
   parent_field.value_type = ASN1_SEQUENCE;
-  parent_field.required = true;
+  parent_field.context.required = true;
 
   asn1_type_definition_t field1 = {0};
   field1.name = "algorithm";
   field1.value_type = ASN1_OBJECT_IDENTIFIER;
-  field1.required = true;
+  field1.context.required = true;
 
   asn1_type_definition_t field2 = {0};
   field2.name = "parameters";
   field2.value_type = ASN1_ANY;
-  field2.required = false;
+  field2.context.required = false;
 
   add_field(&parent_field, &field1);
   add_field(&parent_field, &field2);
@@ -52,17 +52,17 @@ static void test_oid_only(void) {
   asn1_type_definition_t parent_field = {0};
   parent_field.name = "AlgorithmIdentifier";
   parent_field.value_type = ASN1_SEQUENCE;
-  parent_field.required = true;
+  parent_field.context.required = true;
 
   asn1_type_definition_t field1 = {0};
   field1.name = "algorithm";
   field1.value_type = ASN1_OBJECT_IDENTIFIER;
-  field1.required = true;
+  field1.context.required = true;
 
   asn1_type_definition_t field2 = {0};
   field2.name = "parameters";
   field2.value_type = ASN1_ANY;
-  field2.required = false;
+  field2.context.required = false;
 
   add_field(&parent_field, &field1);
   add_field(&parent_field, &field2);
@@ -84,17 +84,17 @@ static void test_invalid_null_first(void) {
   asn1_type_definition_t parent_field = {0};
   parent_field.name = "AlgorithmIdentifier";
   parent_field.value_type = ASN1_SEQUENCE;
-  parent_field.required = true;
+  parent_field.context.required = true;
 
   asn1_type_definition_t field1 = {0};
   field1.name = "algorithm";
   field1.value_type = ASN1_OBJECT_IDENTIFIER;
-  field1.required = true;
+  field1.context.required = true;
 
   asn1_type_definition_t field2 = {0};
   field2.name = "parameters";
   field2.value_type = ASN1_ANY;
-  field2.required = false;
+  field2.context.required = false;
 
   add_field(&parent_field, &field1);
   add_field(&parent_field, &field2);
@@ -121,17 +121,17 @@ static void test_validate(void) {
   asn1_type_definition_t parent_field = {0};
   parent_field.name = "AlgorithmIdentifier";
   parent_field.value_type = ASN1_SEQUENCE;
-  parent_field.required = true;
+  parent_field.context.required = true;
 
   asn1_type_definition_t field1 = {0};
   field1.name = "algorithm";
   field1.value_type = ASN1_OBJECT_IDENTIFIER;
-  field1.required = true;
+  field1.context.required = true;
 
   asn1_type_definition_t field2 = {0};
   field2.name = "parameters";
   field2.value_type = ASN1_ANY;
-  field2.required = false;
+  field2.context.required = false;
 
   add_field(&parent_field, &field1);
   add_field(&parent_field, &field2);
@@ -180,20 +180,20 @@ static void test_validate_explicit(void) {
   asn1_type_definition_t parent_field = {0};
   parent_field.name = "TBSCertificate";
   parent_field.value_type = ASN1_SEQUENCE;
-  parent_field.required = true;
+  parent_field.context.required = true;
 
   asn1_type_definition_t field1 = {0};
   field1.name = "version";
-  field1.tag_number = 0;
-  field1.required = false;
-  field1.tagging_method = EXPLICIT;
+  field1.context.tag_number = 0;
+  field1.context.required = false;
+  field1.context.tagging_method = EXPLICIT;
   field1.value_type = ASN1_INTEGER;
-  field1.has_default = true;
+  field1.context.has_default = true;
 
   asn1_type_definition_t field2 = {0};
   field2.name = "serialNumber";
   field2.value_type = ASN1_INTEGER;
-  field2.required = true;
+  field2.context.required = true;
 
   add_field(&parent_field, &field1);
   add_field(&parent_field, &field2);
@@ -247,25 +247,25 @@ static void test_validate_implicit(void) {
   asn1_type_definition_t parent_field = {0};
   parent_field.name = "TBSCertificate";
   parent_field.value_type = ASN1_SEQUENCE;
-  parent_field.required = true;
+  parent_field.context.required = true;
 
   asn1_type_definition_t field1 = {0};
   field1.name = "serialNumber";
   field1.value_type = ASN1_INTEGER;
-  field1.required = true;
+  field1.context.required = true;
 
   asn1_type_definition_t field2 = {0};
   field2.name = "issuerUniqueID";
-  field2.tag_number = 1;
-  field2.required = false;
-  field2.tagging_method = IMPLICIT;
+  field2.context.tag_number = 1;
+  field2.context.required = false;
+  field2.context.tagging_method = IMPLICIT;
   field2.value_type = ASN1_BIT_STRING;
 
   asn1_type_definition_t field3 = {0};
   field3.name = "subjectUniqueID";
-  field3.tag_number = 2;
-  field3.required = false;
-  field3.tagging_method = IMPLICIT;
+  field3.context.tag_number = 2;
+  field3.context.required = false;
+  field3.context.tagging_method = IMPLICIT;
   field3.value_type = ASN1_BIT_STRING;
 
   add_field(&parent_field, &field1);
@@ -321,18 +321,18 @@ static void test_validate_implicit_sequence(void) {
   asn1_type_definition_t parent_field = {0};
   parent_field.name = "TestImplicit";
   parent_field.value_type = ASN1_SEQUENCE;
-  parent_field.required = true;
+  parent_field.context.required = true;
 
   asn1_type_definition_t field1 = {0};
   field1.name = "id";
   field1.value_type = ASN1_INTEGER;
-  field1.required = true;
+  field1.context.required = true;
 
   asn1_type_definition_t field2 = {0};
   field2.name = "payload";
-  field2.tag_number = 0;
-  field2.required = false;
-  field2.tagging_method = IMPLICIT;
+  field2.context.tag_number = 0;
+  field2.context.required = false;
+  field2.context.tagging_method = IMPLICIT;
   field2.value_type = ASN1_REFERENCE_TYPE;
 
   asn1_type_definition_t payload = {0};
@@ -342,12 +342,12 @@ static void test_validate_implicit_sequence(void) {
   asn1_type_definition_t payload_flag = {0};
   payload_flag.name = "flag";
   payload_flag.value_type = ASN1_BOOLEAN;
-  payload_flag.required = true;
+  payload_flag.context.required = true;
 
   asn1_type_definition_t payload_value = {0};
   payload_value.name = "value";
   payload_value.value_type = ASN1_INTEGER;
-  payload_value.required = true;
+  payload_value.context.required = true;
 
   add_field(&parent_field, &field1);
   add_field(&parent_field, &field2);
@@ -394,18 +394,18 @@ static void test_validate_explicit_sequence(void) {
   asn1_type_definition_t parent_field = {0};
   parent_field.name = "TestExplicit";
   parent_field.value_type = ASN1_SEQUENCE;
-  parent_field.required = true;
+  parent_field.context.required = true;
 
   asn1_type_definition_t field1 = {0};
   field1.name = "id";
   field1.value_type = ASN1_INTEGER;
-  field1.required = true;
+  field1.context.required = true;
 
   asn1_type_definition_t field2 = {0};
   field2.name = "payload";
-  field2.tag_number = 0;
-  field2.required = false;
-  field2.tagging_method = EXPLICIT;
+  field2.context.tag_number = 0;
+  field2.context.required = false;
+  field2.context.tagging_method = EXPLICIT;
   field2.value_type = ASN1_REFERENCE_TYPE;
 
   asn1_type_definition_t payload = {0};
@@ -415,12 +415,12 @@ static void test_validate_explicit_sequence(void) {
   asn1_type_definition_t payload_flag = {0};
   payload_flag.name = "flag";
   payload_flag.value_type = ASN1_BOOLEAN;
-  payload_flag.required = true;
+  payload_flag.context.required = true;
 
   asn1_type_definition_t payload_value = {0};
   payload_value.name = "value";
   payload_value.value_type = ASN1_INTEGER;
-  payload_value.required = true;
+  payload_value.context.required = true;
 
   add_field(&parent_field, &field1);
   add_field(&parent_field, &field2);
@@ -482,17 +482,17 @@ static void test_validate_choice() {
   asn1_type_definition_t parent_field = {0};
   parent_field.name = "Example";
   parent_field.value_type = ASN1_SEQUENCE;
-  parent_field.required = true;
+  parent_field.context.required = true;
 
   asn1_type_definition_t field1 = {0};
   field1.name = "foo";
   field1.value_type = ASN1_INTEGER;
-  field1.required = true;
+  field1.context.required = true;
 
   asn1_type_definition_t field2 = {0};
   field2.name = "bar";
   field2.value_type = ASN1_CHOICE;
-  field2.required = true;
+  field2.context.required = true;
 
   asn1_type_definition_t option1 = {0};
   option1.name = "a";
@@ -508,8 +508,8 @@ static void test_validate_choice() {
 
   asn1_type_definition_t o3i = {0};
   o3i.value_type = ASN1_INTEGER;
-  o3i.required = true;
-  o3i.has_default = false;
+  o3i.context.required = true;
+  o3i.context.has_default = false;
 
   add_field(&parent_field, &field1);
   add_field(&parent_field, &field2);
@@ -565,31 +565,31 @@ static void test_validate_nested_fields() {
   asn1_type_definition_t algo_field = {0};
   algo_field.name = "AlgorithmIdentifier";
   algo_field.value_type = ASN1_SEQUENCE;
-  algo_field.required = true;
+  algo_field.context.required = true;
 
   asn1_type_definition_t field1 = {0};
   field1.name = "algorithm";
   field1.value_type = ASN1_OBJECT_IDENTIFIER;
-  field1.required = true;
+  field1.context.required = true;
 
   asn1_type_definition_t field2 = {0};
   field2.name = "parameters";
   field2.value_type = ASN1_ANY;
-  field2.required = false;
+  field2.context.required = false;
 
   asn1_type_definition_t parent_field = {0};
   parent_field.name = "SubjectPublicKeyInfo";
   parent_field.value_type = ASN1_SEQUENCE;
-  parent_field.required = true;
+  parent_field.context.required = true;
 
   asn1_type_definition_t field4 = {0};
   field4.name = "algorithm";
   field4.value_type = ASN1_REFERENCE_TYPE;
-  field4.required = true;
+  field4.context.required = true;
 
   asn1_type_definition_t field3 = {0};
   field3.name = "subjectPublicKey";
-  field3.required = true;
+  field3.context.required = true;
   field3.value_type = ASN1_BIT_STRING;
 
   add_field(&algo_field, &field1);
@@ -640,12 +640,12 @@ static void test_validate_sequence_of() {
   asn1_type_definition_t parent = {0};
   parent.name = "Numbers";
   parent.value_type = ASN1_SEQUENCE_OF;
-  parent.required = true;
+  parent.context.required = true;
 
   asn1_type_definition_t field1 = {0};
   field1.value_type = ASN1_INTEGER;
-  field1.required = true;
-  field1.has_default = false;
+  field1.context.required = true;
+  field1.context.has_default = false;
 
   add_field(&parent, &field1);
 
@@ -685,7 +685,7 @@ static void test_validate_set_of() {
   asn1_type_definition_t parent = {0};
   parent.name = "Name";
   parent.value_type = ASN1_SEQUENCE_OF;
-  parent.required = true;
+  parent.context.required = true;
 
   asn1_type_definition_t field1 = {0};
   field1.name = "RelativeDistinguishedName";
@@ -694,17 +694,17 @@ static void test_validate_set_of() {
   asn1_type_definition_t field2 = {0};
   field2.name = "AttributeTypeAndValue";
   field2.value_type = ASN1_SEQUENCE;
-  field2.required = true;
+  field2.context.required = true;
 
   asn1_type_definition_t field3 = {0};
   field3.name = "type";
   field3.value_type = ASN1_OBJECT_IDENTIFIER;
-  field3.required = true;
+  field3.context.required = true;
 
   asn1_type_definition_t field4 = {0};
   field4.name = "value";
   field4.value_type = ASN1_ANY;
-  field4.required = true;
+  field4.context.required = true;
 
   add_field(&parent, &field1);
   add_field(&field1, &field2);
@@ -774,31 +774,31 @@ static void test_validate_complex() {
   asn1_type_definition_t complex_payload = {0};
   complex_payload.name = "ComplexPayload";
   complex_payload.value_type = ASN1_SEQUENCE;
-  complex_payload.required = true;
+  complex_payload.context.required = true;
 
   asn1_type_definition_t cp_flag = {0};
   cp_flag.name = "flag";
   cp_flag.value_type = ASN1_BOOLEAN;
-  cp_flag.required = true;
+  cp_flag.context.required = true;
 
   asn1_type_definition_t cp_values = {0};
   cp_values.name = "values";
   cp_values.value_type = ASN1_SEQUENCE_OF;
-  cp_values.required = true;
+  cp_values.context.required = true;
 
   asn1_type_definition_t integer = {0};
   integer.value_type = ASN1_INTEGER;
-  integer.required = true;
-  integer.has_default = false;
+  integer.context.required = true;
+  integer.context.has_default = false;
 
   add_field(&cp_values, &integer);
 
   asn1_type_definition_t cp_extra = {0};
   cp_extra.name = "extra";
-  cp_extra.tag_number = 2;
-  cp_extra.tagging_method = EXPLICIT;
+  cp_extra.context.tag_number = 2;
+  cp_extra.context.tagging_method = EXPLICIT;
   cp_extra.value_type = ASN1_UTF8String;
-  cp_extra.required = false;
+  cp_extra.context.required = false;
 
   add_field(&complex_payload, &cp_flag);
   add_field(&complex_payload, &cp_values);
@@ -807,7 +807,7 @@ static void test_validate_complex() {
   asn1_type_definition_t payload = {0};
   payload.name = "Payload";
   payload.value_type = ASN1_CHOICE;
-  payload.required = true;
+  payload.context.required = true;
 
   asn1_type_definition_t payload_simple = {0};
   payload_simple.name = "simple";
@@ -815,8 +815,8 @@ static void test_validate_complex() {
 
   asn1_type_definition_t payload_complex = {0};
   payload_complex.name = "complex";
-  payload_complex.tag_number = 1;
-  payload_complex.tagging_method = IMPLICIT;
+  payload_complex.context.tag_number = 1;
+  payload_complex.context.tagging_method = IMPLICIT;
   payload_complex.value_type = ASN1_REFERENCE_TYPE;
 
   add_field(&payload, &payload_simple);
@@ -828,7 +828,7 @@ static void test_validate_complex() {
   asn1_type_definition_t attribute_value = {0};
   attribute_value.name = "AttributeValue";
   attribute_value.value_type = ASN1_CHOICE;
-  attribute_value.required = true;
+  attribute_value.context.required = true;
 
   asn1_type_definition_t av_int = {0};
   av_int.name = "intValue";
@@ -849,17 +849,17 @@ static void test_validate_complex() {
   asn1_type_definition_t attribute = {0};
   attribute.name = "Attribute";
   attribute.value_type = ASN1_SEQUENCE;
-  attribute.required = true;
+  attribute.context.required = true;
 
   asn1_type_definition_t attr_type = {0};
   attr_type.name = "type";
   attr_type.value_type = ASN1_OBJECT_IDENTIFIER;
-  attr_type.required = true;
+  attr_type.context.required = true;
 
   asn1_type_definition_t attr_value = {0};
   attr_value.name = "value";
   attr_value.value_type = ASN1_REFERENCE_TYPE;
-  attr_value.required = true;
+  attr_value.context.required = true;
 
   add_field(&attribute, &attr_type);
   add_field(&attribute, &attr_value);
@@ -870,30 +870,30 @@ static void test_validate_complex() {
   asn1_type_definition_t final_test = {0};
   final_test.name = "FinalTest";
   final_test.value_type = ASN1_SEQUENCE;
-  final_test.required = true;
+  final_test.context.required = true;
 
   asn1_type_definition_t ft_version = {0};
   ft_version.name = "version";
-  ft_version.tag_number = 0;
-  ft_version.tagging_method = EXPLICIT;
+  ft_version.context.tag_number = 0;
+  ft_version.context.tagging_method = EXPLICIT;
   ft_version.value_type = ASN1_INTEGER;
-  ft_version.required = false;
-  ft_version.has_default = true;
+  ft_version.context.required = false;
+  ft_version.context.has_default = true;
 
   asn1_type_definition_t ft_identifier = {0};
   ft_identifier.name = "identifier";
   ft_identifier.value_type = ASN1_INTEGER;
-  ft_identifier.required = true;
+  ft_identifier.context.required = true;
 
   asn1_type_definition_t ft_payload = {0};
   ft_payload.name = "payload";
   ft_payload.value_type = ASN1_REFERENCE_TYPE;
-  ft_payload.required = true;
+  ft_payload.context.required = true;
 
   asn1_type_definition_t ft_attributes = {0};
   ft_attributes.name = "attributes";
   ft_attributes.value_type = ASN1_SEQUENCE_OF;
-  ft_attributes.required = false;
+  ft_attributes.context.required = false;
 
   add_field(&final_test, &ft_version);
   add_field(&final_test, &ft_identifier);
@@ -939,17 +939,17 @@ static void test_bind_sequence() {
   asn1_type_definition_t parent = {0};
   parent.name = "Example";
   parent.value_type = ASN1_SEQUENCE;
-  parent.required = true;
+  parent.context.required = true;
 
   asn1_type_definition_t field1 = {0};
   field1.name = "a";
   field1.value_type = ASN1_INTEGER;
-  field1.required = true;
+  field1.context.required = true;
 
   asn1_type_definition_t field2 = {0};
   field2.name = "b";
   field2.value_type = ASN1_INTEGER;
-  field2.required = true;
+  field2.context.required = true;
 
   add_field(&parent, &field1);
   add_field(&parent, &field2);
@@ -983,22 +983,22 @@ static void test_bind_sequence_with_optional() {
   asn1_type_definition_t parent = {0};
   parent.name = "Example";
   parent.value_type = ASN1_SEQUENCE;
-  parent.required = true;
+  parent.context.required = true;
 
   asn1_type_definition_t field1 = {0};
   field1.name = "a";
   field1.value_type = ASN1_INTEGER;
-  field1.required = true;
+  field1.context.required = true;
 
   asn1_type_definition_t field2 = {0};
   field2.name = "b";
   field2.value_type = ASN1_INTEGER;
-  field2.required = false;
+  field2.context.required = false;
 
   asn1_type_definition_t field3 = {0};
   field3.name = "c";
   field3.value_type = ASN1_INTEGER;
-  field3.required = true;
+  field3.context.required = true;
 
   add_field(&parent, &field1);
   add_field(&parent, &field2);
@@ -1035,23 +1035,23 @@ static void test_bind_sequence_with_default() {
   asn1_type_definition_t parent = {0};
   parent.name = "Example";
   parent.value_type = ASN1_SEQUENCE;
-  parent.required = true;
+  parent.context.required = true;
 
   asn1_type_definition_t field1 = {0};
   field1.name = "a";
   field1.value_type = ASN1_INTEGER;
-  field1.required = true;
+  field1.context.required = true;
 
   asn1_type_definition_t field2 = {0};
   field2.name = "b";
   field2.value_type = ASN1_INTEGER;
-  field2.required = true;
-  field2.has_default = true;
+  field2.context.required = true;
+  field2.context.has_default = true;
 
   asn1_type_definition_t field3 = {0};
   field3.name = "c";
   field3.value_type = ASN1_INTEGER;
-  field3.required = true;
+  field3.context.required = true;
 
   add_field(&parent, &field1);
   add_field(&parent, &field2);
@@ -1087,17 +1087,17 @@ static void test_bind_choice() {
   asn1_type_definition_t parent = {0};
   parent.name = "Example";
   parent.value_type = ASN1_CHOICE;
-  parent.required = true;
+  parent.context.required = true;
 
   asn1_type_definition_t field1 = {0};
   field1.name = "a";
   field1.value_type = ASN1_INTEGER;
-  field1.required = true;
+  field1.context.required = true;
 
   asn1_type_definition_t field2 = {0};
   field2.name = "b";
   field2.value_type = ASN1_OCTET_STRING;
-  field2.required = true;
+  field2.context.required = true;
 
   add_field(&parent, &field1);
   add_field(&parent, &field2);
@@ -1131,27 +1131,27 @@ static void test_bind_choice_with_sequence() {
   asn1_type_definition_t parent = {0};
   parent.name = "Example";
   parent.value_type = ASN1_CHOICE;
-  parent.required = true;
+  parent.context.required = true;
 
   asn1_type_definition_t field1 = {0};
   field1.name = "a";
   field1.value_type = ASN1_INTEGER;
-  field1.required = true;
+  field1.context.required = true;
 
   asn1_type_definition_t field2 = {0};
   field2.name = "b";
   field2.value_type = ASN1_SEQUENCE;
-  field2.required = true;
+  field2.context.required = true;
 
   asn1_type_definition_t field3 = {0};
   field3.name = "x";
   field3.value_type = ASN1_INTEGER;
-  field3.required = true;
+  field3.context.required = true;
 
   asn1_type_definition_t field4 = {0};
   field4.name = "y";
   field4.value_type = ASN1_INTEGER;
-  field4.required = true;
+  field4.context.required = true;
 
   add_field(&parent, &field1);
   add_field(&parent, &field2);
@@ -1185,21 +1185,21 @@ static void test_bind_choice_with_explicit() {
   asn1_type_definition_t parent = {0};
   parent.name = "Example";
   parent.value_type = ASN1_CHOICE;
-  parent.required = true;
+  parent.context.required = true;
 
   asn1_type_definition_t field1 = {0};
   field1.name = "a";
   field1.value_type = ASN1_INTEGER;
-  field1.tagging_method = EXPLICIT;
-  field1.tag_number = 0;
-  field1.required = true;
+  field1.context.tagging_method = EXPLICIT;
+  field1.context.tag_number = 0;
+  field1.context.required = true;
 
   asn1_type_definition_t field2 = {0};
   field2.name = "b";
   field2.value_type = ASN1_INTEGER;
-  field2.tagging_method = EXPLICIT;
-  field2.tag_number = 1;
-  field2.required = true;
+  field2.context.tagging_method = EXPLICIT;
+  field2.context.tag_number = 1;
+  field2.context.required = true;
 
   add_field(&parent, &field1);
   add_field(&parent, &field2);
@@ -1233,18 +1233,18 @@ static void test_bind_implicit_sequence(void) {
   asn1_type_definition_t test_sequence_type = {0};
   test_sequence_type.name = "TestImplicit";
   test_sequence_type.value_type = ASN1_SEQUENCE;
-  test_sequence_type.required = true;
+  test_sequence_type.context.required = true;
 
   asn1_type_definition_t id_field = {0};
   id_field.name = "id";
   id_field.value_type = ASN1_INTEGER;
-  id_field.required = true;
+  id_field.context.required = true;
 
   asn1_type_definition_t payload_ref_field = {0};
   payload_ref_field.name = "payload";
-  payload_ref_field.tag_number = 0;
-  payload_ref_field.required = false;
-  payload_ref_field.tagging_method = IMPLICIT;
+  payload_ref_field.context.tag_number = 0;
+  payload_ref_field.context.required = false;
+  payload_ref_field.context.tagging_method = IMPLICIT;
   payload_ref_field.value_type = ASN1_REFERENCE_TYPE;
 
   asn1_type_definition_t payload = {0};
@@ -1254,12 +1254,12 @@ static void test_bind_implicit_sequence(void) {
   asn1_type_definition_t payload_flag = {0};
   payload_flag.name = "flag";
   payload_flag.value_type = ASN1_BOOLEAN;
-  payload_flag.required = true;
+  payload_flag.context.required = true;
 
   asn1_type_definition_t payload_value = {0};
   payload_value.name = "value";
   payload_value.value_type = ASN1_INTEGER;
-  payload_value.required = true;
+  payload_value.context.required = true;
 
   add_field(&test_sequence_type, &id_field);
   add_field(&test_sequence_type, &payload_ref_field);
@@ -1313,32 +1313,32 @@ static void test_bind_validity_choice_utctime() {
   asn1_type_definition_t validity = {0};
   validity.name = "Validity";
   validity.value_type = ASN1_SEQUENCE;
-  validity.required = true;
+  validity.context.required = true;
 
   asn1_type_definition_t notBefore_ref = {0};
   notBefore_ref.name = "notBefore";
   notBefore_ref.value_type = ASN1_REFERENCE_TYPE;
-  notBefore_ref.required = true;
+  notBefore_ref.context.required = true;
 
   asn1_type_definition_t notAfter_ref = {0};
   notAfter_ref.name = "notAfter";
   notAfter_ref.value_type = ASN1_REFERENCE_TYPE;
-  notAfter_ref.required = true;
+  notAfter_ref.context.required = true;
 
   asn1_type_definition_t time_choice = {0};
   time_choice.name = "Time";
   time_choice.value_type = ASN1_CHOICE;
-  time_choice.required = true;
+  time_choice.context.required = true;
 
   asn1_type_definition_t utcTime = {0};
   utcTime.name = "utcTime";
   utcTime.value_type = ASN1_UTCTime;
-  utcTime.required = true;
+  utcTime.context.required = true;
 
   asn1_type_definition_t generalTime = {0};
   generalTime.name = "generalTime";
   generalTime.value_type = ASN1_GeneralizedTime;
-  generalTime.required = true;
+  generalTime.context.required = true;
 
   add_field(&validity, &notBefore_ref);
   add_field(&validity, &notAfter_ref);
@@ -1392,24 +1392,24 @@ static void test_explicit_any_consumption() {
   asn1_type_definition_t test_seq = {0};
   test_seq.name = "TestSeq";
   test_seq.value_type = ASN1_SEQUENCE;
-  test_seq.required = true;
+  test_seq.context.required = true;
 
   asn1_type_definition_t id = {0};
   id.name = "id";
   id.value_type = ASN1_INTEGER;
-  id.required = true;
+  id.context.required = true;
 
   asn1_type_definition_t extensions = {0};
   extensions.name = "extensions";
-  extensions.tag_number = 3;
-  extensions.tagging_method = EXPLICIT;
+  extensions.context.tag_number = 3;
+  extensions.context.tagging_method = EXPLICIT;
   extensions.value_type = ASN1_ANY;
-  extensions.required = false;
+  extensions.context.required = false;
 
   asn1_type_definition_t tail = {0};
   tail.name = "tail";
   tail.value_type = ASN1_INTEGER;
-  tail.required = true;
+  tail.context.required = true;
 
   add_field(&test_seq, &id);
   add_field(&test_seq, &extensions);
@@ -1449,7 +1449,7 @@ static void test_bind_simple_bit_string() {
   asn1_type_definition_t parent = {0};
   parent.name = "KeyUsage";
   parent.value_type = ASN1_BIT_STRING;
-  parent.required = true;
+  parent.context.required = true;
 
   uint8_t buf[] = {0x03, 0x02, 0x07, 0x80};
 
@@ -1496,31 +1496,31 @@ static void test_bind_complex() {
   asn1_type_definition_t complex_payload = {0};
   complex_payload.name = "ComplexPayload";
   complex_payload.value_type = ASN1_SEQUENCE;
-  complex_payload.required = true;
+  complex_payload.context.required = true;
 
   asn1_type_definition_t cp_flag = {0};
   cp_flag.name = "flag";
   cp_flag.value_type = ASN1_BOOLEAN;
-  cp_flag.required = true;
+  cp_flag.context.required = true;
 
   asn1_type_definition_t cp_values = {0};
   cp_values.name = "values";
   cp_values.value_type = ASN1_SEQUENCE_OF;
-  cp_values.required = true;
+  cp_values.context.required = true;
 
   asn1_type_definition_t integer = {0};
   integer.value_type = ASN1_INTEGER;
-  integer.required = true;
-  integer.has_default = false;
+  integer.context.required = true;
+  integer.context.has_default = false;
 
   add_field(&cp_values, &integer);
 
   asn1_type_definition_t cp_extra = {0};
   cp_extra.name = "extra";
-  cp_extra.tag_number = 2;
-  cp_extra.tagging_method = EXPLICIT;
+  cp_extra.context.tag_number = 2;
+  cp_extra.context.tagging_method = EXPLICIT;
   cp_extra.value_type = ASN1_UTF8String;
-  cp_extra.required = false;
+  cp_extra.context.required = false;
 
   add_field(&complex_payload, &cp_flag);
   add_field(&complex_payload, &cp_values);
@@ -1529,7 +1529,7 @@ static void test_bind_complex() {
   asn1_type_definition_t payload = {0};
   payload.name = "Payload";
   payload.value_type = ASN1_CHOICE;
-  payload.required = true;
+  payload.context.required = true;
 
   asn1_type_definition_t payload_simple = {0};
   payload_simple.name = "simple";
@@ -1537,8 +1537,8 @@ static void test_bind_complex() {
 
   asn1_type_definition_t payload_complex = {0};
   payload_complex.name = "complex";
-  payload_complex.tag_number = 1;
-  payload_complex.tagging_method = IMPLICIT;
+  payload_complex.context.tag_number = 1;
+  payload_complex.context.tagging_method = IMPLICIT;
   payload_complex.value_type = ASN1_REFERENCE_TYPE;
 
   add_field(&payload, &payload_simple);
@@ -1550,7 +1550,7 @@ static void test_bind_complex() {
   asn1_type_definition_t attribute_value = {0};
   attribute_value.name = "AttributeValue";
   attribute_value.value_type = ASN1_CHOICE;
-  attribute_value.required = true;
+  attribute_value.context.required = true;
 
   asn1_type_definition_t av_int = {0};
   av_int.name = "intValue";
@@ -1571,17 +1571,17 @@ static void test_bind_complex() {
   asn1_type_definition_t attribute = {0};
   attribute.name = "Attribute";
   attribute.value_type = ASN1_SEQUENCE;
-  attribute.required = true;
+  attribute.context.required = true;
 
   asn1_type_definition_t attr_type = {0};
   attr_type.name = "type";
   attr_type.value_type = ASN1_OBJECT_IDENTIFIER;
-  attr_type.required = true;
+  attr_type.context.required = true;
 
   asn1_type_definition_t attr_value = {0};
   attr_value.name = "value";
   attr_value.value_type = ASN1_REFERENCE_TYPE;
-  attr_value.required = true;
+  attr_value.context.required = true;
 
   add_field(&attribute, &attr_type);
   add_field(&attribute, &attr_value);
@@ -1592,30 +1592,30 @@ static void test_bind_complex() {
   asn1_type_definition_t final_test = {0};
   final_test.name = "FinalTest";
   final_test.value_type = ASN1_SEQUENCE;
-  final_test.required = true;
+  final_test.context.required = true;
 
   asn1_type_definition_t ft_version = {0};
   ft_version.name = "version";
-  ft_version.tag_number = 0;
-  ft_version.tagging_method = EXPLICIT;
+  ft_version.context.tag_number = 0;
+  ft_version.context.tagging_method = EXPLICIT;
   ft_version.value_type = ASN1_INTEGER;
-  ft_version.required = false;
-  ft_version.has_default = true;
+  ft_version.context.required = false;
+  ft_version.context.has_default = true;
 
   asn1_type_definition_t ft_identifier = {0};
   ft_identifier.name = "identifier";
   ft_identifier.value_type = ASN1_INTEGER;
-  ft_identifier.required = true;
+  ft_identifier.context.required = true;
 
   asn1_type_definition_t payload_ref = {0};
   payload_ref.name = "payload";
   payload_ref.value_type = ASN1_REFERENCE_TYPE;
-  payload_ref.required = true;
+  payload_ref.context.required = true;
 
   asn1_type_definition_t ft_attributes = {0};
   ft_attributes.name = "attributes";
   ft_attributes.value_type = ASN1_SEQUENCE_OF;
-  ft_attributes.required = false;
+  ft_attributes.context.required = false;
 
   add_field(&final_test, &ft_version);
   add_field(&final_test, &ft_identifier);
@@ -1808,8 +1808,8 @@ static void test_validate_tag(void) {
   for (size_t i = 0; i < ARRAY_LEN(cases); i++) {
     asn1_type_definition_t type_def = {0};
     type_def.value_type = cases[i].value_type;
-    type_def.tagging_method = cases[i].tagging_method;
-    type_def.tag_number = cases[i].tag_number;
+    type_def.context.tagging_method = cases[i].tagging_method;
+    type_def.context.tag_number = cases[i].tag_number;
 
     char msg[40] = {0};
     snprintf(msg, sizeof(msg), "validate_tag failed for test case %zu", i);
@@ -1823,12 +1823,12 @@ static void test_bind_sequence_of() {
   asn1_type_definition_t parent = {0};
   parent.name = "Numbers";
   parent.value_type = ASN1_SEQUENCE_OF;
-  parent.required = true;
+  parent.context.required = true;
 
   asn1_type_definition_t item = {0};
   item.name = "Number";
   item.value_type = ASN1_INTEGER;
-  item.required = true;
+  item.context.required = true;
 
   add_field(&parent, &item);
 
@@ -1878,27 +1878,27 @@ static void test_validate_optional_structured_before_required(void) {
   asn1_type_definition_t parent = {0};
   parent.name = "Example";
   parent.value_type = ASN1_SEQUENCE;
-  parent.required = true;
+  parent.context.required = true;
 
   asn1_type_definition_t optional_part = {0};
   optional_part.name = "optionalPart";
   optional_part.value_type = ASN1_SEQUENCE;
-  optional_part.required = false;
+  optional_part.context.required = false;
 
   asn1_type_definition_t optional_flag = {0};
   optional_flag.name = "flag";
   optional_flag.value_type = ASN1_BOOLEAN;
-  optional_flag.required = true;
+  optional_flag.context.required = true;
 
   asn1_type_definition_t required_part = {0};
   required_part.name = "requiredPart";
   required_part.value_type = ASN1_SEQUENCE;
-  required_part.required = true;
+  required_part.context.required = true;
 
   asn1_type_definition_t required_flag = {0};
   required_flag.name = "flag";
   required_flag.value_type = ASN1_BOOLEAN;
-  required_flag.required = true;
+  required_flag.context.required = true;
 
   add_field(&optional_part, &optional_flag);
   add_field(&required_part, &required_flag);
@@ -1945,20 +1945,20 @@ static void test_validate_default_before_required(void) {
   asn1_type_definition_t parent = {0};
   parent.name = "Example";
   parent.value_type = ASN1_SEQUENCE;
-  parent.required = true;
+  parent.context.required = true;
 
   asn1_type_definition_t version = {0};
   version.name = "version";
   version.value_type = ASN1_INTEGER;
-  version.required = false;
-  version.has_default = true;
-  version.tagging_method = EXPLICIT;
-  version.tag_number = 0;
+  version.context.required = false;
+  version.context.has_default = true;
+  version.context.tagging_method = EXPLICIT;
+  version.context.tag_number = 0;
 
   asn1_type_definition_t identifier = {0};
   identifier.name = "identifier";
   identifier.value_type = ASN1_INTEGER;
-  identifier.required = true;
+  identifier.context.required = true;
 
   add_field(&parent, &version);
   add_field(&parent, &identifier);
@@ -1999,17 +1999,17 @@ static void test_validate_set(void) {
   asn1_type_definition_t parent = {0};
   parent.name = "Example";
   parent.value_type = ASN1_SET;
-  parent.required = true;
+  parent.context.required = true;
 
   asn1_type_definition_t number = {0};
   number.name = "number";
   number.value_type = ASN1_INTEGER;
-  number.required = true;
+  number.context.required = true;
 
   asn1_type_definition_t enabled = {0};
   enabled.name = "enabled";
   enabled.value_type = ASN1_BOOLEAN;
-  enabled.required = true;
+  enabled.context.required = true;
 
   add_field(&parent, &number);
   add_field(&parent, &enabled);

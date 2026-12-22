@@ -27,12 +27,12 @@ static void test_decode_integer()
   asn1_type_definition_t parent = {0};
   parent.name = "TestSeq";
   parent.value_type = SEQUENCE;
-  parent.required = true;
+  parent.context.required = true;
 
   asn1_type_definition_t id = {0};
   id.name = "id";
   id.value_type = INTEGER;
-  id.required = true;
+  id.context.required = true;
 
   add_field(&parent,&id);
 
@@ -55,12 +55,12 @@ static void test_decode_oid()
   asn1_type_definition_t parent = {0};
   parent.name = "TestSeq";
   parent.value_type = SEQUENCE;
-  parent.required = true;
+  parent.context.required = true;
 
   asn1_type_definition_t id = {0};
   id.name = "oid";
   id.value_type = OBJECT_IDENTIFIER;
-  id.required = true;
+  id.context.required = true;
 
   add_field(&parent,&id);
 
@@ -83,12 +83,12 @@ static void test_decode_bit_string()
   asn1_type_definition_t parent = {0};
   parent.name = "TestSeq";
   parent.value_type = SEQUENCE;
-  parent.required = true;
+  parent.context.required = true;
 
   asn1_type_definition_t id = {0};
   id.name = "bitstring";
   id.value_type = BIT_STRING;
-  id.required = true;
+  id.context.required = true;
 
   add_field(&parent,&id);
 
@@ -114,12 +114,12 @@ static void test_decode_octet_string()
   asn1_type_definition_t parent = {0};
   parent.name = "TestSeq";
   parent.value_type = SEQUENCE;
-  parent.required = true;
+  parent.context.required = true;
 
   asn1_type_definition_t id = {0};
   id.name = "octetstring";
   id.value_type = OCTET_STRING;
-  id.required = true;
+  id.context.required = true;
 
   add_field(&parent,&id);
 
@@ -143,23 +143,23 @@ static void test_decode_custom_octet_string()
   asn1_type_definition_t extension ={0};
   extension.name = "Extension";
   extension.value_type = SEQUENCE;
-  extension.required = true;
+  extension.context.required = true;
 
   asn1_type_definition_t extnID ={0};
   extnID.name = "extnID";
   extnID.value_type = OBJECT_IDENTIFIER;
-  extnID.required = true;
+  extnID.context.required = true;
 
   asn1_type_definition_t critical ={0};
   critical.name = "critical";
   critical.value_type = BOOLEAN;
-  critical.required = false;
-  critical.has_default = true;
+  critical.context.required = false;
+  critical.context.has_default = true;
 
   asn1_type_definition_t extnValue ={0};
   extnValue.name = "extnValue";
   extnValue.value_type = OCTET_STRING;
-  extnValue.required = true;
+  extnValue.context.required = true;
 
   add_field(&extension, &extnID);
   add_field(&extension, &critical);
