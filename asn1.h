@@ -83,7 +83,7 @@ void print_field(asn1_type_definition_t *field, int indent);
 void print_field_value(asn1_value_t *value, int indent);
 void add_field(asn1_type_definition_t *parent, asn1_type_definition_t *child);
 bool validate_der(asn1_type_definition_t *parent, der_element_t *tlv);
-bool validate_schema(asn1_type_definition_t *parent, der_element_t *tlv,
+bool bind_schema(asn1_type_definition_t *parent, der_element_t *tlv,
                      asn1_value_t **out);
 asn1_type_definition_t *create_x509_definition();
 void print_debug(bool valid, const uint8_t *data, size_t data_len,

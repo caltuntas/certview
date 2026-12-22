@@ -322,16 +322,17 @@ static int get_required_count(asn1_type_definition_t *type_def, int i) {
   return required_count;
 }
 
-static bool validate_sequence(asn1_type_definition_t *type_def,
+static bool bind_sequence(asn1_type_definition_t *type_def,
                               der_element_t *der_element, asn1_value_t **out) {
   if (validate_der(type_def, der_element) == false)
     return false;
   asn1_value_t *value = asn1_value_create(type_def);
+  value->tlv = der_element;
+  *out = value;
+
   if (type_def->tagging_method == EXPLICIT) {
     der_element = der_element->children[0];
   }
-  if (der_element->count > type_def->count)
-    return false;
   int der_element_index = 0;
   for (int i = 0; i < type_def->count; i++) {
     asn1_type_definition_t *child_type_def = type_def->children[i];
@@ -339,43 +340,34 @@ static bool validate_sequence(asn1_type_definition_t *type_def,
     if (der_element->count > 0 && der_element_index < der_element->count)
       current_der_element = der_element->children[der_element_index];
     asn1_value_t *child_value = NULL;
-    int child_types_left = type_def->count - i;
-    if (child_types_left < der_element->count - der_element_index)
-      return false;
     bool matches =
         validate_der(child_type_def, current_der_element);
     bool is_mandatory =
         child_type_def->required && child_type_def->has_default == false;
     if (is_mandatory) {
-      if (!matches)
-        return false;
-      else {
+      if (matches){
         der_element_index++;
-        validate_schema(child_type_def, current_der_element,&child_value);
+        bind_schema(child_type_def, current_der_element,&child_value);
         asn1_value_add_child(value, child_value);
       }
     } else {
       if (!matches) {
         asn1_value_t *child_val = asn1_value_create(child_type_def);
         asn1_value_add_child(value, child_val);
-        continue;
       } else {
         int der_values_left = der_element->count - der_element_index;
         int required_count = get_required_count(type_def, i);
         if (der_values_left <= required_count) {
           asn1_value_t *child_val = asn1_value_create(child_type_def);
           asn1_value_add_child(value, child_val);
-          continue;
         } else {
           der_element_index++;
-          validate_schema(child_type_def, current_der_element,&child_value);
+          bind_schema(child_type_def, current_der_element,&child_value);
           asn1_value_add_child(value, child_value);
         }
       }
     }
   }
-  value->tlv = der_element;
-  *out = value;
 
   return true;
 }
@@ -428,7 +420,7 @@ static bool validate_der_sequence(asn1_type_definition_t *type_def,
   return true;
 }
 
-static bool validate_sequence_of(asn1_type_definition_t *type_def,
+static bool bind_sequence_of(asn1_type_definition_t *type_def,
                                  der_element_t *der_element,
                                  asn1_value_t **out) {
   if (validate_der(type_def, der_element) == false)
@@ -442,11 +434,8 @@ static bool validate_sequence_of(asn1_type_definition_t *type_def,
   asn1_value_t *element_value = NULL;
   for (int i = 0; i < der_element->count; i++) {
     der_element_t *child_element = der_element->children[i];
-    if (validate_schema(child_type, child_element, &element_value) == false) {
-      return false;
-    } else {
-      asn1_value_add_child(value, element_value);
-    }
+    bind_schema(child_type, child_element, &element_value);
+    asn1_value_add_child(value, element_value);
   }
   value->tlv = der_element;
   *out = value;
@@ -471,7 +460,7 @@ static bool validate_der_sequence_of(asn1_type_definition_t *type_def,
   return true;
 }
 
-static bool validate_set_of(asn1_type_definition_t *type_def,
+static bool bind_set_of(asn1_type_definition_t *type_def,
                             der_element_t *der_element, asn1_value_t **out) {
   if (validate_der(type_def, der_element) == false)
     return false;
@@ -484,7 +473,7 @@ static bool validate_set_of(asn1_type_definition_t *type_def,
   asn1_value_t *value = asn1_value_create(type_def);
   for (int i = 0; i < der_element->count; i++) {
     der_element_t *item = der_element->children[i];
-    if (validate_schema(item_field, item, &element_value) == false)
+    if (bind_schema(item_field, item, &element_value) == false)
       return false;
     else {
       asn1_value_add_child(value, element_value);
@@ -511,7 +500,7 @@ static bool validate_der_set_of(asn1_type_definition_t *type_def,
   return true;
 }
 
-static bool validate_reference(asn1_type_definition_t *type_def,
+static bool bind_reference(asn1_type_definition_t *type_def,
                                der_element_t *der_element, asn1_value_t **out) {
   asn1_value_t *value = asn1_value_create(type_def);
   asn1_type_definition_t *referenced_type = type_def->children[0];
@@ -519,7 +508,7 @@ static bool validate_reference(asn1_type_definition_t *type_def,
   referenced_type->tagging_method = type_def->tagging_method;
   referenced_type->tag_number = type_def->tag_number;
   bool matches =
-      validate_schema(referenced_type, der_element, &referenced_value);
+      bind_schema(referenced_type, der_element, &referenced_value);
   if (!matches)
     return false;
   value->tlv = der_element;
@@ -541,13 +530,13 @@ static bool validate_der_reference(asn1_type_definition_t *type_def,
   return true;
 }
 
-static bool validate_choice(asn1_type_definition_t *type_def,
+static bool bind_choice(asn1_type_definition_t *type_def,
                             der_element_t *der_element, asn1_value_t **out) {
   asn1_value_t *value = asn1_value_create(type_def);
   for (int i = 0; i < type_def->count; i++) {
     asn1_type_definition_t *option_def = type_def->children[i];
     asn1_value_t *choice_value = NULL;
-    if (validate_schema(option_def, der_element, &choice_value)) {
+    if (bind_schema(option_def, der_element, &choice_value)) {
       asn1_value_add_child(value, choice_value);
       value->tlv = der_element;
       *out = value;
@@ -569,7 +558,7 @@ static bool validate_der_choice(asn1_type_definition_t *type_def,
   return false;
 }
 
-static bool validate_any(asn1_type_definition_t *type_def,
+static bool bind_any(asn1_type_definition_t *type_def,
                          der_element_t *der_element, asn1_value_t **out) {
   if (validate_der(type_def, der_element) == false)
     return false;
@@ -586,7 +575,7 @@ static bool validate_der_any(asn1_type_definition_t *type_def,
   return true;
 }
 
-static bool validate_primitive(asn1_type_definition_t *type_def,
+static bool bind_primitive(asn1_type_definition_t *type_def,
                                der_element_t *der_element, asn1_value_t **out) {
   if (validate_der(type_def, der_element) == false)
     return false;
@@ -603,7 +592,7 @@ static bool validate_der_primitive(asn1_type_definition_t *type_def,
   return true;
 }
 
-bool validate_schema(asn1_type_definition_t *type_def,
+bool bind_schema(asn1_type_definition_t *type_def,
                      der_element_t *der_element, asn1_value_t **out) {
   if (der_element == NULL) {
     if (type_def->required)
@@ -612,19 +601,19 @@ bool validate_schema(asn1_type_definition_t *type_def,
     return true;
   }
   if (is_primitive_type(type_def)) {
-    return validate_primitive(type_def, der_element, out);
+    return bind_primitive(type_def, der_element, out);
   } else if (type_def->value_type == ASN1_SEQUENCE) {
-    return validate_sequence(type_def, der_element, out);
+    return bind_sequence(type_def, der_element, out);
   } else if (type_def->value_type == ASN1_SEQUENCE_OF) {
-    return validate_sequence_of(type_def, der_element, out);
+    return bind_sequence_of(type_def, der_element, out);
   } else if (type_def->value_type == ASN1_SET_OF) {
-    return validate_set_of(type_def, der_element, out);
+    return bind_set_of(type_def, der_element, out);
   } else if (type_def->value_type == ASN1_ANY) {
-    return validate_any(type_def, der_element, out);
+    return bind_any(type_def, der_element, out);
   } else if (type_def->value_type == ASN1_REFERENCE_TYPE) {
-    return validate_reference(type_def, der_element, out);
+    return bind_reference(type_def, der_element, out);
   } else if (type_def->value_type == ASN1_CHOICE) {
-    return validate_choice(type_def, der_element, out);
+    return bind_choice(type_def, der_element, out);
   }
   return true;
 }

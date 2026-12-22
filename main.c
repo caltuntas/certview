@@ -175,7 +175,7 @@ int main(int argc, char **argv) {
   asn1_type_definition_t *parent = create_x509_definition();
 
   asn1_value_t *mapping = NULL;
-  bool is_valid = validate_schema(parent, root, &mapping);
+  bool is_valid = bind_schema(parent, root, &mapping);
   decoder_t basic_const_decoder = {0};
   basic_const_decoder.field_value_type = OCTET_STRING;
   basic_const_decoder.decoder_func = decode_basic_constraints;

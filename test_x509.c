@@ -57,11 +57,11 @@ static void test_create_x509_certificate_from_asn1()
 	asn1_type_definition_t *inm_parent=create_x509_definition();
 
 	asn1_value_t *mapping=NULL;
-	bool is_valid=validate_schema(parent,root,&mapping);
+	bool is_valid=bind_schema(parent,root,&mapping);
 	TEST_ASSERT_TRUE(is_valid);
 
 	asn1_value_t *inm_mapping=NULL;
-	is_valid=validate_schema(inm_parent,inm_root,&inm_mapping);
+	is_valid=bind_schema(inm_parent,inm_root,&inm_mapping);
 	TEST_ASSERT_TRUE(is_valid);
 
 	decode(mapping,NULL);
