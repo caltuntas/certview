@@ -355,7 +355,8 @@ static void test_validate_implicit_sequence(void) {
   add_field(&payload, &payload_flag);
   add_field(&payload, &payload_value);
 
-  add_field(&field2, &payload);
+  //add_field(&field2, &payload);
+  field2.reference=&payload;
 
   test_case cases[] = {
       CASE(true, 0x30, 0x03, 0x02, 0x01, 0x05),
@@ -427,7 +428,8 @@ static void test_validate_explicit_sequence(void) {
   add_field(&payload, &payload_flag);
   add_field(&payload, &payload_value);
 
-  add_field(&field2, &payload);
+  //add_field(&field2, &payload);
+  field2.reference= &payload;
 
   test_case cases[] = {
       CASE(true, 0x30, 0x03, 0x02, 0x01, 0x05), // 0
@@ -593,7 +595,8 @@ static void test_validate_nested_fields() {
   add_field(&algo_field, &field1);
   add_field(&algo_field, &field2);
 
-  add_field(&field4, &algo_field);
+  //add_field(&field4, &algo_field);
+  field4.reference= &algo_field;
 
   add_field(&parent_field, &field4);
   add_field(&parent_field, &field3);
@@ -819,7 +822,8 @@ static void test_validate_complex() {
   add_field(&payload, &payload_simple);
   add_field(&payload, &payload_complex);
 
-  add_field(&payload_complex, &complex_payload);
+  //add_field(&payload_complex, &complex_payload);
+  payload_complex.reference=&complex_payload;
 
   asn1_type_definition_t attribute_value = {0};
   attribute_value.name = "AttributeValue";
@@ -860,7 +864,8 @@ static void test_validate_complex() {
   add_field(&attribute, &attr_type);
   add_field(&attribute, &attr_value);
 
-  add_field(&attr_value, &attribute_value);
+  //add_field(&attr_value, &attribute_value);
+  attr_value.reference= &attribute_value;
 
   asn1_type_definition_t final_test = {0};
   final_test.name = "FinalTest";
@@ -897,7 +902,8 @@ static void test_validate_complex() {
 
   add_field(&ft_attributes, &attribute);
 
-  add_field(&ft_payload, &payload);
+  ft_payload.reference= &payload;
+  //add_field(&ft_payload, &payload);
 
   // TODO:add some negative test cases
   test_case cases[] = {
@@ -956,7 +962,7 @@ static void test_bind_sequence() {
   asn1_value_t *value = NULL;
   bool is_valid = validate_der(&parent, tlv_root);
   bind_schema(&parent, tlv_root, &value);
-  print_debug(is_valid, buf, len, tlv_root, &parent, value);
+  //print_debug(is_valid, buf, len, tlv_root, &parent, value);
   TEST_ASSERT_EQUAL(true, is_valid);
 
   TEST_ASSERT_EQUAL_PTR(value->field, &parent);
@@ -1006,7 +1012,7 @@ static void test_bind_sequence_with_optional() {
   asn1_value_t *value = NULL;
   bool is_valid = validate_der(&parent, tlv_root);
   bind_schema(&parent, tlv_root, &value);
-  print_debug(is_valid, buf, len, tlv_root, &parent, value);
+  //print_debug(is_valid, buf, len, tlv_root, &parent, value);
   TEST_ASSERT_EQUAL(true, is_valid);
 
   TEST_ASSERT_EQUAL_PTR(value->field, &parent);
@@ -1059,7 +1065,7 @@ static void test_bind_sequence_with_default() {
   asn1_value_t *value = NULL;
   bool is_valid = validate_der(&parent, tlv_root);
   bind_schema(&parent, tlv_root, &value);
-  print_debug(is_valid, buf, len, tlv_root, &parent, value);
+  //print_debug(is_valid, buf, len, tlv_root, &parent, value);
   TEST_ASSERT_EQUAL(true, is_valid);
 
   TEST_ASSERT_EQUAL_PTR(value->field, &parent);
@@ -1104,7 +1110,7 @@ static void test_bind_choice() {
   asn1_value_t *value = NULL;
   bool is_valid = validate_der(&parent, tlv_root);
   bind_schema(&parent, tlv_root, &value);
-  print_debug(is_valid, buf, len, tlv_root, &parent, value);
+  //print_debug(is_valid, buf, len, tlv_root, &parent, value);
   TEST_ASSERT_EQUAL(true, is_valid);
 
   TEST_ASSERT_EQUAL_PTR(value->field, &parent);
@@ -1161,7 +1167,7 @@ static void test_bind_choice_with_sequence() {
   asn1_value_t *value = NULL;
   bool is_valid = validate_der(&parent, tlv_root);
   bind_schema(&parent, tlv_root, &value);
-  print_debug(is_valid, buf, len, tlv_root, &parent, value);
+  //print_debug(is_valid, buf, len, tlv_root, &parent, value);
   TEST_ASSERT_EQUAL(true, is_valid);
 
   TEST_ASSERT_EQUAL_PTR(value->field, &parent);
@@ -1205,7 +1211,7 @@ static void test_bind_choice_with_explicit() {
   asn1_value_t *value = NULL;
   bool is_valid = validate_der(&parent, tlv_root);
   bind_schema(&parent, tlv_root, &value);
-  print_debug(is_valid, buf, len, tlv_root, &parent, value);
+  //print_debug(is_valid, buf, len, tlv_root, &parent, value);
   TEST_ASSERT_EQUAL(true, is_valid);
 
   TEST_ASSERT_EQUAL_PTR(value->field, &parent);
@@ -1261,7 +1267,8 @@ static void test_bind_implicit_sequence(void) {
   add_field(&payload, &payload_flag);
   add_field(&payload, &payload_value);
 
-  add_field(&payload_ref_field, &payload);
+  payload_ref_field.reference= &payload;
+  //add_field(&payload_ref_field, &payload);
 
   uint8_t buf[] = {0x30, 0x0B, 0x02, 0x01, 0x05, 0xA0, 0x06,
                    0x01, 0x01, 0xFF, 0x02, 0x01, 0x2A};
@@ -1272,7 +1279,7 @@ static void test_bind_implicit_sequence(void) {
   asn1_value_t *value = NULL;
   bool is_valid = validate_der(&test_sequence_type, root);
   bind_schema(&test_sequence_type, root, &value);
-  print_debug(is_valid, buf, len, root, &test_sequence_type, value);
+  //print_debug(is_valid, buf, len, root, &test_sequence_type, value);
   TEST_ASSERT_EQUAL(true, is_valid);
 
   TEST_ASSERT_EQUAL_PTR(value->field, &test_sequence_type);
@@ -1339,8 +1346,10 @@ static void test_bind_validity_choice_utctime() {
   add_field(&time_choice, &utcTime);
   add_field(&time_choice, &generalTime);
 
-  add_field(&notBefore_ref, &time_choice);
-  add_field(&notAfter_ref, &time_choice);
+  notBefore_ref.reference= &time_choice;
+  //add_field(&notBefore_ref, &time_choice);
+  notAfter_ref.reference= &time_choice;
+  //add_field(&notAfter_ref, &time_choice);
 
   uint8_t buf[] = {0x30, 0x1E, 0x17, 0x0D, '2', '5', '1',  '2',  '1', '6', '1',
                    '9',  '3',  '9',  '3',  '2', 'Z', 0x17, 0x0D, '2', '6', '0',
@@ -1355,7 +1364,7 @@ static void test_bind_validity_choice_utctime() {
   bool is_valid = validate_der(&validity, tlv_root);
   bind_schema(&validity, tlv_root, &value);
 
-  print_debug(is_valid, buf, len, tlv_root, &validity, value);
+  //print_debug(is_valid, buf, len, tlv_root, &validity, value);
   TEST_ASSERT_EQUAL(true, is_valid);
 
   TEST_ASSERT_EQUAL_PTR(value->field, &validity);
@@ -1416,7 +1425,7 @@ static void test_explicit_any_consumption() {
   asn1_value_t *value = NULL;
   bool is_valid = validate_der(&test_seq, tlv_root);
   bind_schema(&test_seq, tlv_root, &value);
-  print_debug(is_valid, buf, len, tlv_root, &test_seq, value);
+  //print_debug(is_valid, buf, len, tlv_root, &test_seq, value);
 
   TEST_ASSERT_EQUAL(true, is_valid);
 
@@ -1450,7 +1459,7 @@ static void test_bind_simple_bit_string() {
   asn1_value_t *binding = NULL;
   bool is_valid = validate_der(&parent, tlv_root);
   bind_schema(&parent, tlv_root, &binding);
-  print_debug(is_valid, buf, len, tlv_root, &parent, binding);
+  //print_debug(is_valid, buf, len, tlv_root, &parent, binding);
   TEST_ASSERT_EQUAL(true, is_valid);
 
   TEST_ASSERT_EQUAL_PTR(binding->field, &parent);
@@ -1535,7 +1544,8 @@ static void test_bind_complex() {
   add_field(&payload, &payload_simple);
   add_field(&payload, &payload_complex);
 
-  add_field(&payload_complex, &complex_payload);
+  payload_complex.reference= &complex_payload;
+  //add_field(&payload_complex, &complex_payload);
 
   asn1_type_definition_t attribute_value = {0};
   attribute_value.name = "AttributeValue";
@@ -1576,7 +1586,8 @@ static void test_bind_complex() {
   add_field(&attribute, &attr_type);
   add_field(&attribute, &attr_value);
 
-  add_field(&attr_value, &attribute_value);
+  attr_value.reference= &attribute_value;
+  //add_field(&attr_value, &attribute_value);
 
   asn1_type_definition_t final_test = {0};
   final_test.name = "FinalTest";
@@ -1613,7 +1624,8 @@ static void test_bind_complex() {
 
   add_field(&ft_attributes, &attribute);
 
-  add_field(&payload_ref, &payload);
+  payload_ref.reference= &payload;
+  //add_field(&payload_ref, &payload);
 
   uint8_t buf[] = {0x30, 0x10, 0x02, 0x01, 0x01, 0xA1, 0x0B, 0x01, 0x01,
                    0xFF, 0x30, 0x06, 0x02, 0x01, 0x01, 0x02, 0x01, 0x02};
@@ -1625,7 +1637,7 @@ static void test_bind_complex() {
   asn1_value_t *value = NULL;
   bool is_valid = validate_der(&final_test, tlv_root);
   bind_schema(&final_test, tlv_root, &value);
-  print_debug(is_valid, buf, len, tlv_root, &final_test, value);
+  //print_debug(is_valid, buf, len, tlv_root, &final_test, value);
 
   TEST_ASSERT_EQUAL(true, is_valid);
 
@@ -1910,7 +1922,7 @@ static void test_validate_optional_structured_before_required(void) {
     bool is_valid = validate_der(&parent, root);
     bind_schema(&parent, root, &out);
 
-    print_debug(is_valid, tc.data, tc.len, root, &parent, out);
+    //print_debug(is_valid, tc.data, tc.len, root, &parent, out);
 
     TEST_ASSERT_EQUAL(tc.result, is_valid);
     TEST_ASSERT_EQUAL(2, out->count);
@@ -1971,7 +1983,7 @@ static void test_validate_default_before_required(void) {
     bool is_valid = validate_der(&parent, root);
     bind_schema(&parent, root, &out);
 
-    print_debug(is_valid, tc.data, tc.len, root, &parent, out);
+    //print_debug(is_valid, tc.data, tc.len, root, &parent, out);
 
     TEST_ASSERT_EQUAL_MESSAGE(tc.result, is_valid, msg);
   }

@@ -81,7 +81,8 @@ void print_field(asn1_type_definition_t *field, int indent) {
   const char *tag_number_str = tag_number_t_toString(field->value_type);
   char type_name[40] = {0};
   if (field->value_type == ASN1_REFERENCE_TYPE)
-    sprintf(type_name, "%s", field->children[0]->name);
+    //sprintf(type_name, "%s", field->children[0]->name);
+    sprintf(type_name, "%s", field->reference->name);
   else if (field->value_type == ASN1_CHOICE)
     sprintf(type_name, "%s", "CHOICE");
   else if (field->value_type == ASN1_SEQUENCE_OF)
@@ -122,7 +123,8 @@ void print_field_value(asn1_value_t *value, int indent) {
   const char *tag_number_str = tag_number_t_toString(value->field->value_type);
   char type_name[40] = {0};
   if (value->field->value_type == ASN1_REFERENCE_TYPE)
-    sprintf(type_name, "%s", value->field->children[0]->name);
+    //sprintf(type_name, "%s", value->field->children[0]->name);
+    sprintf(type_name, "%s", value->field->reference->name);
   else if (value->field->value_type == ASN1_CHOICE)
     sprintf(type_name, "%s", "CHOICE");
   else if (value->field->value_type == ASN1_SEQUENCE_OF)
@@ -498,7 +500,8 @@ static bool validate_der_set(asn1_type_definition_t *type_def,
 static bool bind_reference(asn1_type_definition_t *type_def,
                            der_element_t *der_element, asn1_value_t **out) {
   asn1_value_t *value = asn1_value_create(type_def);
-  asn1_type_definition_t *referenced_type = type_def->children[0];
+  //asn1_type_definition_t *referenced_type = type_def->children[0];
+  asn1_type_definition_t *referenced_type = type_def->reference;
   asn1_value_t *referenced_value = NULL;
   referenced_type->tagging_method = type_def->tagging_method;
   referenced_type->tag_number = type_def->tag_number;
@@ -514,7 +517,8 @@ static bool bind_reference(asn1_type_definition_t *type_def,
 
 static bool validate_der_reference(asn1_type_definition_t *type_def,
                                    der_element_t *der_element) {
-  asn1_type_definition_t *referenced_type = type_def->children[0];
+  asn1_type_definition_t *referenced_type = type_def->reference;
+  //asn1_type_definition_t *referenced_type = type_def->children[0];
   referenced_type->tagging_method = type_def->tagging_method;
   referenced_type->tag_number = type_def->tag_number;
   bool matches = validate_der(referenced_type, der_element);

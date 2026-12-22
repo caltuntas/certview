@@ -50,6 +50,7 @@ typedef struct asn1_type_definition_t {
   asn1_type_t value_type;
   bool required;
   struct asn1_type_definition_t *parent;
+  struct asn1_type_definition_t *reference;
   struct asn1_type_definition_t **children;
   size_t count;
   tagging_method_t tagging_method;

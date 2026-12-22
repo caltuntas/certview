@@ -173,8 +173,10 @@ asn1_type_definition_t* create_x509_definition()
   add_field(validity, not_before);
   add_field(validity, not_after);
 
-  add_field(not_before, time);
-  add_field(not_after, time);
+  not_before->reference= time;
+  //add_field(not_before, time);
+  //add_field(not_after, time);
+  not_after->reference= time;
 
   //SubjectPublicKeyInfo
   asn1_type_definition_t *spki =create_field();
@@ -195,7 +197,8 @@ asn1_type_definition_t* create_x509_definition()
   add_field(spki, spki_alg);
   add_field(spki, spki_key);
 
-  add_field(spki_alg, algorithm_identifier);
+  //add_field(spki_alg, algorithm_identifier);
+  spki_alg->reference= algorithm_identifier;
 
   //TBSCertificate
   asn1_type_definition_t *tbs =create_field();
@@ -282,7 +285,8 @@ asn1_type_definition_t* create_x509_definition()
   tbs_extensions->value_type = ASN1_REFERENCE_TYPE;
   tbs_extensions->required = false;
 
-  add_field(tbs_extensions, extensions_seq);
+  //add_field(tbs_extensions, extensions_seq);
+  tbs_extensions->reference= extensions_seq;
 
   add_field(tbs, tbs_version);
   add_field(tbs, tbs_serial);
@@ -293,11 +297,16 @@ asn1_type_definition_t* create_x509_definition()
   add_field(tbs, tbs_spki);
   add_field(tbs, tbs_extensions);
 
-  add_field(tbs_sig, algorithm_identifier);
-  add_field(tbs_issuer, name);
-  add_field(tbs_validity, validity);
-  add_field(tbs_subject, name);
-  add_field(tbs_spki, spki);
+  //add_field(tbs_sig, algorithm_identifier);
+  tbs_sig->reference= algorithm_identifier;
+  //add_field(tbs_issuer, name);
+  tbs_issuer->reference= name;
+  //add_field(tbs_validity, validity);
+  tbs_validity->reference= validity;
+  //add_field(tbs_subject, name);
+  tbs_subject->reference= name;
+  //add_field(tbs_spki, spki);
+  tbs_spki->reference= spki;
 
   //Certificate
   asn1_type_definition_t *certificate =create_field();
@@ -324,8 +333,10 @@ asn1_type_definition_t* create_x509_definition()
   add_field(certificate, cert_alg);
   add_field(certificate, cert_sig);
 
-  add_field(cert_tbs, tbs);
-  add_field(cert_alg, algorithm_identifier);
+  //add_field(cert_tbs, tbs);
+  cert_tbs->reference= tbs;
+  //add_field(cert_alg, algorithm_identifier);
+  cert_alg->reference= algorithm_identifier;
   return certificate;
 }
 
@@ -444,7 +455,8 @@ asn1_type_definition_t *x509_extensions_authority_info_access()
 
   asn1_type_definition_t *general_names=x509_general_name_definition();
 
-  add_field(access_location, general_names);
+  //add_field(access_location, general_names);
+  access_location->reference= general_names;
   add_field(access_description, access_method);
   add_field(access_description, access_location);
 
@@ -572,7 +584,8 @@ asn1_type_definition_t *x509_general_name_definition()
   edi_party_name->name = "EDIPartyName";
   edi_party_name->value_type = ASN1_SEQUENCE;
   edi_party_name->required = true;
-  add_field(gn_edi, edi_party_name);
+  //add_field(gn_edi, edi_party_name);
+  gn_edi->reference= edi_party_name;
 
   add_field(edi_party_name, edi_name_assigner);
   add_field(edi_party_name, edi_party);
@@ -589,7 +602,8 @@ asn1_type_definition_t *x509_general_name_definition()
   gn_other->value_type = ASN1_REFERENCE_TYPE;
   gn_other->required = true;
 
-  add_field(gn_other, another_name);
+  //add_field(gn_other, another_name);
+  gn_other->reference= another_name;
 
   asn1_type_definition_t *gn_rfc822 = create_field();
   gn_rfc822->name = "rfc822Name";
@@ -621,7 +635,8 @@ asn1_type_definition_t *x509_general_name_definition()
 
   asn1_type_definition_t *name =x509_name_definition();
 
-  add_field(gn_dir,name);
+  //add_field(gn_dir,name);
+  gn_dir->reference=name;
 
 
 
@@ -710,7 +725,8 @@ asn1_type_definition_t *x509_san_definition()
 
   asn1_type_definition_t *general_names=x509_general_names_definition();
 
-  add_field(san, general_names);
+  //add_field(san, general_names);
+  san->reference= general_names;
 
   return san;
 }
@@ -746,7 +762,8 @@ asn1_type_definition_t *x509_extensions_key_identifier_definition()
   aki_issuer->required = false;
 
   asn1_type_definition_t *general_names=x509_general_names_definition();
-  add_field(aki_issuer, general_names);
+  //add_field(aki_issuer, general_names);
+  aki_issuer->reference= general_names;
 
   asn1_type_definition_t *aki_serial = create_field();
   aki_serial->name = "authorityCertSerialNumber";
