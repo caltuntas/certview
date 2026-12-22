@@ -87,7 +87,7 @@ typedef struct {
 void print_field(asn1_type_definition_t *field, int indent);
 void print_field_value(asn1_value_t *value, int indent);
 void add_field(asn1_type_definition_t *parent, asn1_type_definition_t *child);
-bool validate_der(asn1_type_definition_t *parent, der_element_t *tlv);
+bool validate_der(asn1_type_definition_t *parent, der_element_t *tlv,asn1_type_context_t ctx);
 bool bind_schema(asn1_type_definition_t *parent, der_element_t *tlv,
                      asn1_value_t **out);
 asn1_type_definition_t *create_x509_definition();
@@ -101,6 +101,6 @@ char *octet_string_to_str(octet_string_t *octetstring);
 char *ia5_string_to_str(ia5_string_t *ia5string);
 asn1_value_t *find_child_value(asn1_value_t *parent, char *child_name);
 void asn1_value_add_child(asn1_value_t *parent, asn1_value_t *child);
-bool validate_tag(const asn1_type_definition_t  *type_def, const der_element_t *der_element);
+bool validate_tag(const asn1_type_definition_t  *type_def, const der_element_t *der_element, asn1_type_context_t ctx);
 
 #endif

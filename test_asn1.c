@@ -74,7 +74,7 @@ static void test_oid_only(void) {
   der_decode_status_t parse_result = der_element_decode(buf, len, &root);
 
   asn1_value_t *out = NULL;
-  bool is_valid = validate_der(&parent_field, root);
+  bool is_valid = validate_der(&parent_field, root,parent_field.context);
   // print_debug(is_valid, buf, len, root, &parent_field, out);
 
   TEST_ASSERT_TRUE(is_valid);
@@ -106,7 +106,7 @@ static void test_invalid_null_first(void) {
   der_decode_status_t parse_result = der_element_decode(buf, len, &root);
 
   asn1_value_t *out = NULL;
-  bool is_valid = validate_der(&parent_field, root);
+  bool is_valid = validate_der(&parent_field, root, parent_field.context);
   // print_debug(is_valid, buf, len, root, &parent_field, out);
 
   TEST_ASSERT_FALSE(is_valid);
@@ -163,7 +163,7 @@ static void test_validate(void) {
     char msg[40];
     snprintf(msg, 20, "case=%d\n", i);
     asn1_value_t *out = NULL;
-    bool is_valid = validate_der(&parent_field, root);
+    bool is_valid = validate_der(&parent_field, root, parent_field.context);
     // print_debug(is_valid, tc.data, tc.len, root, &parent_field, out);
     TEST_ASSERT_EQUAL_MESSAGE(tc.result, is_valid, msg);
   }
@@ -229,7 +229,7 @@ static void test_validate_explicit(void) {
     char msg[40] = {0};
     snprintf(msg, 20, "case=%d\n", i);
     asn1_value_t *out = NULL;
-    bool is_valid = validate_der(&parent_field, root);
+    bool is_valid = validate_der(&parent_field, root, parent_field.context);
     // print_debug(is_valid, tc.data, tc.len, root, &parent_field, out);
     TEST_ASSERT_EQUAL_MESSAGE(tc.result, is_valid, msg);
   }
@@ -301,7 +301,7 @@ static void test_validate_implicit(void) {
     char msg[40] = {0};
     snprintf(msg, 20, "case=%d\n", i);
     asn1_value_t *out = NULL;
-    bool is_valid = validate_der(&parent_field, root);
+    bool is_valid = validate_der(&parent_field, root, parent_field.context);
     // print_debug(is_valid, tc.data, tc.len, root, &parent_field, out);
     TEST_ASSERT_EQUAL_MESSAGE(tc.result, is_valid, msg);
   }
@@ -373,7 +373,7 @@ static void test_validate_implicit_sequence(void) {
     char msg[40] = {0};
     snprintf(msg, 20, "case=%d\n", i);
     asn1_value_t *out = NULL;
-    bool is_valid = validate_der(&parent_field, root);
+    bool is_valid = validate_der(&parent_field, root, parent_field.context);
     // print_debug(is_valid, tc.data, tc.len, root, &parent_field, out);
     TEST_ASSERT_EQUAL_MESSAGE(tc.result, is_valid, msg);
   }
@@ -459,7 +459,7 @@ static void test_validate_explicit_sequence(void) {
     snprintf(msg, 20, "case=%d\n", i);
 
     asn1_value_t *out = NULL;
-    bool is_valid = validate_der(&parent_field, root);
+    bool is_valid = validate_der(&parent_field, root, parent_field.context);
     if (is_valid != tc.result) {
       print_field(&parent_field, 0);
       der_print_element_tree(root);
@@ -542,7 +542,7 @@ static void test_validate_choice() {
     char msg[40] = {0};
     snprintf(msg, 20, "case=%d\n", i);
     asn1_value_t *out = NULL;
-    bool is_valid = validate_der(&parent_field, root);
+    bool is_valid = validate_der(&parent_field, root, parent_field.context);
     if (is_valid != tc.result) {
       print_field(&parent_field, 0);
       der_print_element_tree(root);
@@ -624,7 +624,7 @@ static void test_validate_nested_fields() {
     char msg[40] = {0};
     snprintf(msg, 20, "case=%d\n", i);
     asn1_value_t *out = NULL;
-    bool is_valid = validate_der(&parent_field, root);
+    bool is_valid = validate_der(&parent_field, root, parent_field.context);
     if (is_valid != tc.result) {
       print_field(&parent_field, 0);
       der_print_element_tree(root);
@@ -667,7 +667,7 @@ static void test_validate_sequence_of() {
     char msg[40] = {0};
     snprintf(msg, 20, "case=%d\n", i);
     asn1_value_t *out = NULL;
-    bool is_valid = validate_der(&parent, root);
+    bool is_valid = validate_der(&parent, root, parent.context);
     // print_debug(is_valid, tc.data, tc.len, root, &parent, out);
     TEST_ASSERT_EQUAL_MESSAGE(tc.result, is_valid, msg);
   }
@@ -738,7 +738,7 @@ static void test_validate_set_of() {
     char msg[40] = {0};
     snprintf(msg, 20, "case=%d\n", i);
     asn1_value_t *out = NULL;
-    bool is_valid = validate_der(&parent, root);
+    bool is_valid = validate_der(&parent, root, parent.context);
     // print_debug(is_valid, tc.data, tc.len, root, &parent, out);
     TEST_ASSERT_EQUAL_MESSAGE(tc.result, is_valid, msg);
   }
@@ -923,7 +923,7 @@ static void test_validate_complex() {
     char msg[40] = {0};
     snprintf(msg, 20, "case=%d\n", i);
     asn1_value_t *out = NULL;
-    bool is_valid = validate_der(&final_test, root);
+    bool is_valid = validate_der(&final_test, root, final_test.context);
     // print_debug(is_valid, tc.data, tc.len, root, &final_test, out);
     TEST_ASSERT_EQUAL_MESSAGE(tc.result, is_valid, msg);
   }
@@ -960,7 +960,7 @@ static void test_bind_sequence() {
   der_element_t *tlv_root = NULL;
   der_decode_status_t parse_result = der_element_decode(buf, len, &tlv_root);
   asn1_value_t *value = NULL;
-  bool is_valid = validate_der(&parent, tlv_root);
+  bool is_valid = validate_der(&parent, tlv_root, parent.context);
   bind_schema(&parent, tlv_root, &value);
   //print_debug(is_valid, buf, len, tlv_root, &parent, value);
   TEST_ASSERT_EQUAL(true, is_valid);
@@ -1010,7 +1010,7 @@ static void test_bind_sequence_with_optional() {
   der_element_t *tlv_root = NULL;
   der_decode_status_t parse_result = der_element_decode(buf, len, &tlv_root);
   asn1_value_t *value = NULL;
-  bool is_valid = validate_der(&parent, tlv_root);
+  bool is_valid = validate_der(&parent, tlv_root,parent.context);
   bind_schema(&parent, tlv_root, &value);
   //print_debug(is_valid, buf, len, tlv_root, &parent, value);
   TEST_ASSERT_EQUAL(true, is_valid);
@@ -1063,7 +1063,7 @@ static void test_bind_sequence_with_default() {
   der_element_t *tlv_root = NULL;
   der_decode_status_t parse_result = der_element_decode(buf, len, &tlv_root);
   asn1_value_t *value = NULL;
-  bool is_valid = validate_der(&parent, tlv_root);
+  bool is_valid = validate_der(&parent, tlv_root,parent.context);
   bind_schema(&parent, tlv_root, &value);
   //print_debug(is_valid, buf, len, tlv_root, &parent, value);
   TEST_ASSERT_EQUAL(true, is_valid);
@@ -1108,7 +1108,7 @@ static void test_bind_choice() {
   der_element_t *tlv_root = NULL;
   der_decode_status_t parse_result = der_element_decode(buf, len, &tlv_root);
   asn1_value_t *value = NULL;
-  bool is_valid = validate_der(&parent, tlv_root);
+  bool is_valid = validate_der(&parent, tlv_root,parent.context);
   bind_schema(&parent, tlv_root, &value);
   //print_debug(is_valid, buf, len, tlv_root, &parent, value);
   TEST_ASSERT_EQUAL(true, is_valid);
@@ -1165,7 +1165,7 @@ static void test_bind_choice_with_sequence() {
   der_element_t *tlv_root = NULL;
   der_decode_status_t parse_result = der_element_decode(buf, len, &tlv_root);
   asn1_value_t *value = NULL;
-  bool is_valid = validate_der(&parent, tlv_root);
+  bool is_valid = validate_der(&parent, tlv_root,parent.context);
   bind_schema(&parent, tlv_root, &value);
   //print_debug(is_valid, buf, len, tlv_root, &parent, value);
   TEST_ASSERT_EQUAL(true, is_valid);
@@ -1209,7 +1209,7 @@ static void test_bind_choice_with_explicit() {
   der_element_t *tlv_root = NULL;
   der_decode_status_t parse_result = der_element_decode(buf, len, &tlv_root);
   asn1_value_t *value = NULL;
-  bool is_valid = validate_der(&parent, tlv_root);
+  bool is_valid = validate_der(&parent, tlv_root,parent.context);
   bind_schema(&parent, tlv_root, &value);
   //print_debug(is_valid, buf, len, tlv_root, &parent, value);
   TEST_ASSERT_EQUAL(true, is_valid);
@@ -1277,7 +1277,7 @@ static void test_bind_implicit_sequence(void) {
   der_element_t *root = NULL;
   der_decode_status_t parse_result = der_element_decode(buf, len, &root);
   asn1_value_t *value = NULL;
-  bool is_valid = validate_der(&test_sequence_type, root);
+  bool is_valid = validate_der(&test_sequence_type, root, test_sequence_type.context);
   bind_schema(&test_sequence_type, root, &value);
   //print_debug(is_valid, buf, len, root, &test_sequence_type, value);
   TEST_ASSERT_EQUAL(true, is_valid);
@@ -1361,7 +1361,7 @@ static void test_bind_validity_choice_utctime() {
   der_decode_status_t parse_result = der_element_decode(buf, len, &tlv_root);
 
   asn1_value_t *value = NULL;
-  bool is_valid = validate_der(&validity, tlv_root);
+  bool is_valid = validate_der(&validity, tlv_root, validity.context);
   bind_schema(&validity, tlv_root, &value);
 
   //print_debug(is_valid, buf, len, tlv_root, &validity, value);
@@ -1423,7 +1423,7 @@ static void test_explicit_any_consumption() {
   der_decode_status_t parse_result = der_element_decode(buf, len, &tlv_root);
 
   asn1_value_t *value = NULL;
-  bool is_valid = validate_der(&test_seq, tlv_root);
+  bool is_valid = validate_der(&test_seq, tlv_root, test_seq.context);
   bind_schema(&test_seq, tlv_root, &value);
   //print_debug(is_valid, buf, len, tlv_root, &test_seq, value);
 
@@ -1457,7 +1457,7 @@ static void test_bind_simple_bit_string() {
   der_element_t *tlv_root = NULL;
   der_decode_status_t parse_result = der_element_decode(buf, len, &tlv_root);
   asn1_value_t *binding = NULL;
-  bool is_valid = validate_der(&parent, tlv_root);
+  bool is_valid = validate_der(&parent, tlv_root,parent.context);
   bind_schema(&parent, tlv_root, &binding);
   //print_debug(is_valid, buf, len, tlv_root, &parent, binding);
   TEST_ASSERT_EQUAL(true, is_valid);
@@ -1635,7 +1635,7 @@ static void test_bind_complex() {
   der_decode_status_t parse_result = der_element_decode(buf, len, &tlv_root);
 
   asn1_value_t *value = NULL;
-  bool is_valid = validate_der(&final_test, tlv_root);
+  bool is_valid = validate_der(&final_test, tlv_root,final_test.context);
   bind_schema(&final_test, tlv_root, &value);
   //print_debug(is_valid, buf, len, tlv_root, &final_test, value);
 
@@ -1814,7 +1814,7 @@ static void test_validate_tag(void) {
     char msg[40] = {0};
     snprintf(msg, sizeof(msg), "validate_tag failed for test case %zu", i);
     der_element_t *element = cases[i].der_element;
-    bool result = validate_tag(&type_def, element);
+    bool result = validate_tag(&type_def, element,type_def.context);
     TEST_ASSERT_EQUAL_INT_MESSAGE(cases[i].expected, result, msg);
   }
 }
@@ -1844,7 +1844,7 @@ static void test_bind_sequence_of() {
 
   asn1_value_t *out = NULL;
 
-  bool is_valid = validate_der(&parent, root);
+  bool is_valid = validate_der(&parent, root, parent.context);
   bind_schema(&parent, root, &out);
 
   TEST_ASSERT_TRUE(is_valid);
@@ -1919,7 +1919,7 @@ static void test_validate_optional_structured_before_required(void) {
     der_element_decode(tc.data, tc.len, &root);
 
     asn1_value_t *out = NULL;
-    bool is_valid = validate_der(&parent, root);
+    bool is_valid = validate_der(&parent, root, parent.context);
     bind_schema(&parent, root, &out);
 
     //print_debug(is_valid, tc.data, tc.len, root, &parent, out);
@@ -1980,7 +1980,7 @@ static void test_validate_default_before_required(void) {
     snprintf(msg, sizeof(msg), "case=%d", i);
 
     asn1_value_t *out = NULL;
-    bool is_valid = validate_der(&parent, root);
+    bool is_valid = validate_der(&parent, root, parent.context);
     bind_schema(&parent, root, &out);
 
     //print_debug(is_valid, tc.data, tc.len, root, &parent, out);
@@ -2034,7 +2034,7 @@ static void test_validate_set(void) {
     char msg[40] = {0};
     snprintf(msg, sizeof(msg), "case=%zu", i);
 
-    bool is_valid = validate_der(&parent, root);
+    bool is_valid = validate_der(&parent, root, parent.context);
     if (is_valid != tc.result) {
       print_field(&parent, 0);
       der_print_element_tree(root);
