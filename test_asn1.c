@@ -1673,7 +1673,7 @@ static void test_validate_tag(void) {
        DER_ELEMENT(UNIVERSAL, CONSTRUCTED, INTEGER, 2, 2), false}, // 7
       {ASN1_SEQUENCE, NONE, 0,
        DER_ELEMENT(UNIVERSAL, PRIMITIVE, SEQUENCE, 3, 2), false},        // 8
-      {ASN1_INTEGER, IMPLICIT, 0, DER_CONTEXT_SPECIFIC(0, 2, 2), true},  // 9
+      {ASN1_INTEGER, IMPLICIT, 0, DER_CONTEXT_SPECIFIC(0, 2, 2), true},  // 9         
       {ASN1_INTEGER, IMPLICIT, 0, DER_CONTEXT_SPECIFIC(1, 2, 2), false}, // 10
       {ASN1_INTEGER, EXPLICIT, 0,
        DER_CONSTRUCTED(CONTEXT_SPECIFIC, 0, 3, 2, DER_INTEGER(1, 2)),
