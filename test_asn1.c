@@ -74,7 +74,7 @@ static void test_oid_only(void) {
   der_decode_status_t parse_result = der_element_decode(buf, len, &root);
 
   asn1_value_t *out = NULL;
-  bool is_valid = validate_der(&parent_field, root,parent_field.context);
+  bool is_valid = validate_der(&parent_field, root, parent_field.context);
   // print_debug(is_valid, buf, len, root, &parent_field, out);
 
   TEST_ASSERT_TRUE(is_valid);
@@ -355,8 +355,7 @@ static void test_validate_implicit_sequence(void) {
   add_field(&payload, &payload_flag);
   add_field(&payload, &payload_value);
 
-  //add_field(&field2, &payload);
-  field2.reference=&payload;
+  field2.reference = &payload;
 
   test_case cases[] = {
       CASE(true, 0x30, 0x03, 0x02, 0x01, 0x05),
@@ -428,8 +427,7 @@ static void test_validate_explicit_sequence(void) {
   add_field(&payload, &payload_flag);
   add_field(&payload, &payload_value);
 
-  //add_field(&field2, &payload);
-  field2.reference= &payload;
+  field2.reference = &payload;
 
   test_case cases[] = {
       CASE(true, 0x30, 0x03, 0x02, 0x01, 0x05), // 0
@@ -595,8 +593,7 @@ static void test_validate_nested_fields() {
   add_field(&algo_field, &field1);
   add_field(&algo_field, &field2);
 
-  //add_field(&field4, &algo_field);
-  field4.reference= &algo_field;
+  field4.reference = &algo_field;
 
   add_field(&parent_field, &field4);
   add_field(&parent_field, &field3);
@@ -813,17 +810,16 @@ static void test_validate_complex() {
   payload_simple.name = "simple";
   payload_simple.value_type = ASN1_INTEGER;
 
-  asn1_type_definition_t payload_complex = {0};
-  payload_complex.name = "complex";
-  payload_complex.context.tag_number = 1;
-  payload_complex.context.tagging_method = IMPLICIT;
-  payload_complex.value_type = ASN1_REFERENCE_TYPE;
+  asn1_type_definition_t payload_complex_ref = {0};
+  payload_complex_ref.name = "complex";
+  payload_complex_ref.context.tag_number = 1;
+  payload_complex_ref.context.tagging_method = IMPLICIT;
+  payload_complex_ref.value_type = ASN1_REFERENCE_TYPE;
 
   add_field(&payload, &payload_simple);
-  add_field(&payload, &payload_complex);
+  add_field(&payload, &payload_complex_ref);
 
-  //add_field(&payload_complex, &complex_payload);
-  payload_complex.reference=&complex_payload;
+  payload_complex_ref.reference = &complex_payload;
 
   asn1_type_definition_t attribute_value = {0};
   attribute_value.name = "AttributeValue";
@@ -864,8 +860,7 @@ static void test_validate_complex() {
   add_field(&attribute, &attr_type);
   add_field(&attribute, &attr_value);
 
-  //add_field(&attr_value, &attribute_value);
-  attr_value.reference= &attribute_value;
+  attr_value.reference = &attribute_value;
 
   asn1_type_definition_t final_test = {0};
   final_test.name = "FinalTest";
@@ -902,8 +897,7 @@ static void test_validate_complex() {
 
   add_field(&ft_attributes, &attribute);
 
-  ft_payload.reference= &payload;
-  //add_field(&ft_payload, &payload);
+  ft_payload.reference = &payload;
 
   // TODO:add some negative test cases
   test_case cases[] = {
@@ -961,8 +955,8 @@ static void test_bind_sequence() {
   der_decode_status_t parse_result = der_element_decode(buf, len, &tlv_root);
   asn1_value_t *value = NULL;
   bool is_valid = validate_der(&parent, tlv_root, parent.context);
-  bind_schema(&parent,parent.context, tlv_root, &value);
-  //print_debug(is_valid, buf, len, tlv_root, &parent, value);
+  bind_schema(&parent, parent.context, tlv_root, &value);
+  // print_debug(is_valid, buf, len, tlv_root, &parent, value);
   TEST_ASSERT_EQUAL(true, is_valid);
 
   TEST_ASSERT_EQUAL_PTR(value->field, &parent);
@@ -1010,9 +1004,9 @@ static void test_bind_sequence_with_optional() {
   der_element_t *tlv_root = NULL;
   der_decode_status_t parse_result = der_element_decode(buf, len, &tlv_root);
   asn1_value_t *value = NULL;
-  bool is_valid = validate_der(&parent, tlv_root,parent.context);
-  bind_schema(&parent,parent.context, tlv_root, &value);
-  //print_debug(is_valid, buf, len, tlv_root, &parent, value);
+  bool is_valid = validate_der(&parent, tlv_root, parent.context);
+  bind_schema(&parent, parent.context, tlv_root, &value);
+  // print_debug(is_valid, buf, len, tlv_root, &parent, value);
   TEST_ASSERT_EQUAL(true, is_valid);
 
   TEST_ASSERT_EQUAL_PTR(value->field, &parent);
@@ -1063,9 +1057,9 @@ static void test_bind_sequence_with_default() {
   der_element_t *tlv_root = NULL;
   der_decode_status_t parse_result = der_element_decode(buf, len, &tlv_root);
   asn1_value_t *value = NULL;
-  bool is_valid = validate_der(&parent, tlv_root,parent.context);
-  bind_schema(&parent,parent.context, tlv_root, &value);
-  //print_debug(is_valid, buf, len, tlv_root, &parent, value);
+  bool is_valid = validate_der(&parent, tlv_root, parent.context);
+  bind_schema(&parent, parent.context, tlv_root, &value);
+  // print_debug(is_valid, buf, len, tlv_root, &parent, value);
   TEST_ASSERT_EQUAL(true, is_valid);
 
   TEST_ASSERT_EQUAL_PTR(value->field, &parent);
@@ -1108,9 +1102,9 @@ static void test_bind_choice() {
   der_element_t *tlv_root = NULL;
   der_decode_status_t parse_result = der_element_decode(buf, len, &tlv_root);
   asn1_value_t *value = NULL;
-  bool is_valid = validate_der(&parent, tlv_root,parent.context);
-  bind_schema(&parent,parent.context, tlv_root, &value);
-  //print_debug(is_valid, buf, len, tlv_root, &parent, value);
+  bool is_valid = validate_der(&parent, tlv_root, parent.context);
+  bind_schema(&parent, parent.context, tlv_root, &value);
+  // print_debug(is_valid, buf, len, tlv_root, &parent, value);
   TEST_ASSERT_EQUAL(true, is_valid);
 
   TEST_ASSERT_EQUAL_PTR(value->field, &parent);
@@ -1165,9 +1159,9 @@ static void test_bind_choice_with_sequence() {
   der_element_t *tlv_root = NULL;
   der_decode_status_t parse_result = der_element_decode(buf, len, &tlv_root);
   asn1_value_t *value = NULL;
-  bool is_valid = validate_der(&parent, tlv_root,parent.context);
-  bind_schema(&parent,parent.context, tlv_root, &value);
-  //print_debug(is_valid, buf, len, tlv_root, &parent, value);
+  bool is_valid = validate_der(&parent, tlv_root, parent.context);
+  bind_schema(&parent, parent.context, tlv_root, &value);
+  // print_debug(is_valid, buf, len, tlv_root, &parent, value);
   TEST_ASSERT_EQUAL(true, is_valid);
 
   TEST_ASSERT_EQUAL_PTR(value->field, &parent);
@@ -1209,9 +1203,9 @@ static void test_bind_choice_with_explicit() {
   der_element_t *tlv_root = NULL;
   der_decode_status_t parse_result = der_element_decode(buf, len, &tlv_root);
   asn1_value_t *value = NULL;
-  bool is_valid = validate_der(&parent, tlv_root,parent.context);
-  bind_schema(&parent,parent.context, tlv_root, &value);
-  //print_debug(is_valid, buf, len, tlv_root, &parent, value);
+  bool is_valid = validate_der(&parent, tlv_root, parent.context);
+  bind_schema(&parent, parent.context, tlv_root, &value);
+  // print_debug(is_valid, buf, len, tlv_root, &parent, value);
   TEST_ASSERT_EQUAL(true, is_valid);
 
   TEST_ASSERT_EQUAL_PTR(value->field, &parent);
@@ -1267,8 +1261,7 @@ static void test_bind_implicit_sequence(void) {
   add_field(&payload, &payload_flag);
   add_field(&payload, &payload_value);
 
-  payload_ref_field.reference= &payload;
-  //add_field(&payload_ref_field, &payload);
+  payload_ref_field.reference = &payload;
 
   uint8_t buf[] = {0x30, 0x0B, 0x02, 0x01, 0x05, 0xA0, 0x06,
                    0x01, 0x01, 0xFF, 0x02, 0x01, 0x2A};
@@ -1277,24 +1270,23 @@ static void test_bind_implicit_sequence(void) {
   der_element_t *root = NULL;
   der_decode_status_t parse_result = der_element_decode(buf, len, &root);
   asn1_value_t *value = NULL;
-  bool is_valid = validate_der(&test_sequence_type, root, test_sequence_type.context);
-  bind_schema(&test_sequence_type,test_sequence_type.context, root, &value);
-  //print_debug(is_valid, buf, len, root, &test_sequence_type, value);
+  bool is_valid =
+      validate_der(&test_sequence_type, root, test_sequence_type.context);
+  bind_schema(&test_sequence_type, test_sequence_type.context, root, &value);
+  // print_debug(is_valid, buf, len, root, &test_sequence_type, value);
   TEST_ASSERT_EQUAL(true, is_valid);
 
   TEST_ASSERT_EQUAL_PTR(value->field, &test_sequence_type);
   TEST_ASSERT_EQUAL_INT(2, value->count);
   TEST_ASSERT_EQUAL_PTR(value->children[0]->field, &id_field);
   TEST_ASSERT_EQUAL_PTR(value->children[0]->tlv, root->children[0]);
-  TEST_ASSERT_EQUAL_PTR(value->children[1]->field, &payload_ref_field);
+  TEST_ASSERT_EQUAL_PTR(value->children[1]->field, payload_ref_field.reference);
   TEST_ASSERT_EQUAL_PTR(value->children[1]->tlv, root->children[1]);
-  TEST_ASSERT_EQUAL_PTR(value->children[1]->children[0]->children[0]->field,
-                        &payload_flag);
-  TEST_ASSERT_EQUAL_PTR(value->children[1]->children[0]->children[0]->tlv,
+  TEST_ASSERT_EQUAL_PTR(value->children[1]->children[0]->field, &payload_flag);
+  TEST_ASSERT_EQUAL_PTR(value->children[1]->children[0]->tlv,
                         root->children[1]->children[0]);
-  TEST_ASSERT_EQUAL_PTR(value->children[1]->children[0]->children[1]->field,
-                        &payload_value);
-  TEST_ASSERT_EQUAL_PTR(value->children[1]->children[0]->children[1]->tlv,
+  TEST_ASSERT_EQUAL_PTR(value->children[1]->children[1]->field, &payload_value);
+  TEST_ASSERT_EQUAL_PTR(value->children[1]->children[1]->tlv,
                         root->children[1]->children[1]);
 }
 
@@ -1346,10 +1338,8 @@ static void test_bind_validity_choice_utctime() {
   add_field(&time_choice, &utcTime);
   add_field(&time_choice, &generalTime);
 
-  notBefore_ref.reference= &time_choice;
-  //add_field(&notBefore_ref, &time_choice);
-  notAfter_ref.reference= &time_choice;
-  //add_field(&notAfter_ref, &time_choice);
+  notBefore_ref.reference = &time_choice;
+  notAfter_ref.reference = &time_choice;
 
   uint8_t buf[] = {0x30, 0x1E, 0x17, 0x0D, '2', '5', '1',  '2',  '1', '6', '1',
                    '9',  '3',  '9',  '3',  '2', 'Z', 0x17, 0x0D, '2', '6', '0',
@@ -1362,22 +1352,20 @@ static void test_bind_validity_choice_utctime() {
 
   asn1_value_t *value = NULL;
   bool is_valid = validate_der(&validity, tlv_root, validity.context);
-  bind_schema(&validity,validity.context, tlv_root, &value);
+  bind_schema(&validity, validity.context, tlv_root, &value);
 
-  //print_debug(is_valid, buf, len, tlv_root, &validity, value);
+  // print_debug(is_valid, buf, len, tlv_root, &validity, value);
   TEST_ASSERT_EQUAL(true, is_valid);
 
   TEST_ASSERT_EQUAL_PTR(value->field, &validity);
-  TEST_ASSERT_EQUAL_PTR(value->children[0]->children[0]->field, &time_choice);
-  TEST_ASSERT_EQUAL_PTR(value->children[0]->children[0]->field, &time_choice);
+  TEST_ASSERT_EQUAL_PTR(value->children[0]->field, &time_choice);
+  TEST_ASSERT_EQUAL_PTR(value->children[0]->field, &time_choice);
 
-  TEST_ASSERT_EQUAL_PTR(value->children[0]->children[0]->children[0]->field,
-                        &utcTime);
-  TEST_ASSERT_EQUAL_PTR(value->children[0]->children[0]->children[0]->tlv,
+  TEST_ASSERT_EQUAL_PTR(value->children[0]->children[0]->field, &utcTime);
+  TEST_ASSERT_EQUAL_PTR(value->children[0]->children[0]->tlv,
                         tlv_root->children[0]);
-  TEST_ASSERT_EQUAL_PTR(value->children[1]->children[0]->children[0]->field,
-                        &utcTime);
-  TEST_ASSERT_EQUAL_PTR(value->children[1]->children[0]->children[0]->tlv,
+  TEST_ASSERT_EQUAL_PTR(value->children[1]->children[0]->field, &utcTime);
+  TEST_ASSERT_EQUAL_PTR(value->children[1]->children[0]->tlv,
                         tlv_root->children[1]);
 }
 
@@ -1424,8 +1412,8 @@ static void test_explicit_any_consumption() {
 
   asn1_value_t *value = NULL;
   bool is_valid = validate_der(&test_seq, tlv_root, test_seq.context);
-  bind_schema(&test_seq,test_seq.context, tlv_root, &value);
-  //print_debug(is_valid, buf, len, tlv_root, &test_seq, value);
+  bind_schema(&test_seq, test_seq.context, tlv_root, &value);
+  // print_debug(is_valid, buf, len, tlv_root, &test_seq, value);
 
   TEST_ASSERT_EQUAL(true, is_valid);
 
@@ -1457,9 +1445,9 @@ static void test_bind_simple_bit_string() {
   der_element_t *tlv_root = NULL;
   der_decode_status_t parse_result = der_element_decode(buf, len, &tlv_root);
   asn1_value_t *binding = NULL;
-  bool is_valid = validate_der(&parent, tlv_root,parent.context);
-  bind_schema(&parent,parent.context, tlv_root, &binding);
-  //print_debug(is_valid, buf, len, tlv_root, &parent, binding);
+  bool is_valid = validate_der(&parent, tlv_root, parent.context);
+  bind_schema(&parent, parent.context, tlv_root, &binding);
+  // print_debug(is_valid, buf, len, tlv_root, &parent, binding);
   TEST_ASSERT_EQUAL(true, is_valid);
 
   TEST_ASSERT_EQUAL_PTR(binding->field, &parent);
@@ -1535,17 +1523,16 @@ static void test_bind_complex() {
   payload_simple.name = "simple";
   payload_simple.value_type = ASN1_INTEGER;
 
-  asn1_type_definition_t payload_complex = {0};
-  payload_complex.name = "complex";
-  payload_complex.context.tag_number = 1;
-  payload_complex.context.tagging_method = IMPLICIT;
-  payload_complex.value_type = ASN1_REFERENCE_TYPE;
+  asn1_type_definition_t payload_complex_ref = {0};
+  payload_complex_ref.name = "complex";
+  payload_complex_ref.context.tag_number = 1;
+  payload_complex_ref.context.tagging_method = IMPLICIT;
+  payload_complex_ref.value_type = ASN1_REFERENCE_TYPE;
 
   add_field(&payload, &payload_simple);
-  add_field(&payload, &payload_complex);
+  add_field(&payload, &payload_complex_ref);
 
-  payload_complex.reference= &complex_payload;
-  //add_field(&payload_complex, &complex_payload);
+  payload_complex_ref.reference = &complex_payload;
 
   asn1_type_definition_t attribute_value = {0};
   attribute_value.name = "AttributeValue";
@@ -1586,8 +1573,7 @@ static void test_bind_complex() {
   add_field(&attribute, &attr_type);
   add_field(&attribute, &attr_value);
 
-  attr_value.reference= &attribute_value;
-  //add_field(&attr_value, &attribute_value);
+  attr_value.reference = &attribute_value;
 
   asn1_type_definition_t final_test = {0};
   final_test.name = "FinalTest";
@@ -1624,8 +1610,7 @@ static void test_bind_complex() {
 
   add_field(&ft_attributes, &attribute);
 
-  payload_ref.reference= &payload;
-  //add_field(&payload_ref, &payload);
+  payload_ref.reference = &payload;
 
   uint8_t buf[] = {0x30, 0x10, 0x02, 0x01, 0x01, 0xA1, 0x0B, 0x01, 0x01,
                    0xFF, 0x30, 0x06, 0x02, 0x01, 0x01, 0x02, 0x01, 0x02};
@@ -1635,9 +1620,9 @@ static void test_bind_complex() {
   der_decode_status_t parse_result = der_element_decode(buf, len, &tlv_root);
 
   asn1_value_t *value = NULL;
-  bool is_valid = validate_der(&final_test, tlv_root,final_test.context);
-  bind_schema(&final_test,final_test.context, tlv_root, &value);
-  //print_debug(is_valid, buf, len, tlv_root, &final_test, value);
+  bool is_valid = validate_der(&final_test, tlv_root, final_test.context);
+  bind_schema(&final_test, final_test.context, tlv_root, &value);
+  // print_debug(is_valid, buf, len, tlv_root, &final_test, value);
 
   TEST_ASSERT_EQUAL(true, is_valid);
 
@@ -1645,32 +1630,19 @@ static void test_bind_complex() {
 
   TEST_ASSERT_EQUAL_PTR(value->children[0]->field, &ft_version);
   TEST_ASSERT_EQUAL_PTR(value->children[1]->field, &ft_identifier);
-  TEST_ASSERT_EQUAL_PTR(value->children[2]->field, &payload_ref);
-  TEST_ASSERT_EQUAL_PTR(value->children[2]->children[0]->field, &payload);
+  TEST_ASSERT_EQUAL_PTR(value->children[2]->field, payload_ref.reference);
+  TEST_ASSERT_EQUAL_PTR(value->children[2]->field, &payload);
+  TEST_ASSERT_EQUAL_PTR(value->children[2]->children[0]->field,
+                        payload_complex_ref.reference);
   TEST_ASSERT_EQUAL_PTR(value->children[2]->children[0]->children[0]->field,
-                        &payload_complex);
-  TEST_ASSERT_EQUAL_PTR(value->children[2]
-                            ->children[0]
-                            ->children[0]
-                            ->children[0]
-                            ->children[0]
-                            ->field,
                         &cp_flag);
-  TEST_ASSERT_EQUAL_PTR(value->children[2]
-                            ->children[0]
-                            ->children[0]
-                            ->children[0]
-                            ->children[1]
-                            ->field,
+  TEST_ASSERT_EQUAL_PTR(value->children[2]->children[0]->children[1]->field,
                         &cp_values);
   TEST_ASSERT_EQUAL_PTR(value->children[3]->field, &ft_attributes);
   // count of children of payload_complex
   TEST_ASSERT_EQUAL(1, value->children[2]->count);
-  TEST_ASSERT_EQUAL(1, value->children[2]->children[0]->count);
-  TEST_ASSERT_EQUAL(
-      3, value->children[2]->children[0]->children[0]->children[0]->count);
-  TEST_ASSERT_EQUAL(2,
-                    value->children[2]->children[0]->children[0]->tlv->count);
+  TEST_ASSERT_EQUAL(3, value->children[2]->children[0]->count);
+  TEST_ASSERT_EQUAL(2, value->children[2]->tlv->count);
   TEST_ASSERT_EQUAL_PTR(value->children[3]->field, &ft_attributes);
   TEST_ASSERT_EQUAL_PTR(value->children[0]->tlv, NULL);
   TEST_ASSERT_EQUAL_PTR(value->children[1]->tlv, tlv_root->children[0]);
@@ -1814,7 +1786,7 @@ static void test_validate_tag(void) {
     char msg[40] = {0};
     snprintf(msg, sizeof(msg), "validate_tag failed for test case %zu", i);
     der_element_t *element = cases[i].der_element;
-    bool result = validate_tag(&type_def, element,type_def.context);
+    bool result = validate_tag(&type_def, element, type_def.context);
     TEST_ASSERT_EQUAL_INT_MESSAGE(cases[i].expected, result, msg);
   }
 }
@@ -1845,7 +1817,7 @@ static void test_bind_sequence_of() {
   asn1_value_t *out = NULL;
 
   bool is_valid = validate_der(&parent, root, parent.context);
-  bind_schema(&parent,parent.context, root, &out);
+  bind_schema(&parent, parent.context, root, &out);
 
   TEST_ASSERT_TRUE(is_valid);
   TEST_ASSERT_NOT_NULL(out);
@@ -1920,9 +1892,9 @@ static void test_validate_optional_structured_before_required(void) {
 
     asn1_value_t *out = NULL;
     bool is_valid = validate_der(&parent, root, parent.context);
-    bind_schema(&parent,parent.context, root, &out);
+    bind_schema(&parent, parent.context, root, &out);
 
-    //print_debug(is_valid, tc.data, tc.len, root, &parent, out);
+    // print_debug(is_valid, tc.data, tc.len, root, &parent, out);
 
     TEST_ASSERT_EQUAL(tc.result, is_valid);
     TEST_ASSERT_EQUAL(2, out->count);
@@ -1981,9 +1953,9 @@ static void test_validate_default_before_required(void) {
 
     asn1_value_t *out = NULL;
     bool is_valid = validate_der(&parent, root, parent.context);
-    bind_schema(&parent,parent.context, root, &out);
+    bind_schema(&parent, parent.context, root, &out);
 
-    //print_debug(is_valid, tc.data, tc.len, root, &parent, out);
+    // print_debug(is_valid, tc.data, tc.len, root, &parent, out);
 
     TEST_ASSERT_EQUAL_MESSAGE(tc.result, is_valid, msg);
   }
@@ -2074,6 +2046,6 @@ int main(void) {
   RUN_TEST(test_bind_sequence_of);
   RUN_TEST(test_validate_optional_structured_before_required);
   RUN_TEST(test_validate_default_before_required);
-  //RUN_TEST(test_validate_set);
+  // RUN_TEST(test_validate_set);
   return UNITY_END();
 }
