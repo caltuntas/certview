@@ -41,7 +41,7 @@ static void test_decode_integer()
   der_element_t *root = NULL;
   der_decode_status_t parse_result= der_element_decode(buf,len,&root);
   asn1_value_t *out=NULL;
-  bool is_valid = bind_schema(&parent, root,&out);
+  bool is_valid = bind_schema(&parent,parent.context, root,&out);
   TEST_ASSERT_TRUE(is_valid);
   decode(out,NULL);
   print_debug(is_valid,buf,len,root,&parent,out);
@@ -69,7 +69,7 @@ static void test_decode_oid()
   der_element_t *root = NULL;
   der_decode_status_t parse_result= der_element_decode(buf,len,&root);
   asn1_value_t *out=NULL;
-  bool is_valid = bind_schema(&parent, root,&out);
+  bool is_valid = bind_schema(&parent,parent.context, root,&out);
   print_debug(is_valid,buf,len,root,&parent,out);
   TEST_ASSERT_TRUE(is_valid);
   decode(out,NULL);
@@ -97,7 +97,7 @@ static void test_decode_bit_string()
   der_element_t *root = NULL;
   der_decode_status_t parse_result= der_element_decode(buf,len,&root);
   asn1_value_t *out=NULL;
-  bool is_valid = bind_schema(&parent, root,&out);
+  bool is_valid = bind_schema(&parent,parent.context, root,&out);
   print_debug(is_valid,buf,len,root,&parent,out);
   TEST_ASSERT_TRUE(is_valid);
   decode(out,NULL);
@@ -128,7 +128,7 @@ static void test_decode_octet_string()
   der_element_t *root = NULL;
   der_decode_status_t parse_result= der_element_decode(buf,len,&root);
   asn1_value_t *out=NULL;
-  bool is_valid = bind_schema(&parent, root,&out);
+  bool is_valid = bind_schema(&parent,parent.context, root,&out);
   print_debug(is_valid,buf,len,root,&parent,out);
   TEST_ASSERT_TRUE(is_valid);
   decode(out,NULL);
@@ -170,7 +170,7 @@ static void test_decode_custom_octet_string()
   der_element_t *root = NULL;
   der_decode_status_t parse_result= der_element_decode(buf,len,&root);
   asn1_value_t *out=NULL;
-  bool is_valid = bind_schema(&extension, root,&out);
+  bool is_valid = bind_schema(&extension,extension.context, root,&out);
   TEST_ASSERT_TRUE(is_valid);
   decoder_t basic_const_decoder={0};
   basic_const_decoder.field_value_type=OCTET_STRING;

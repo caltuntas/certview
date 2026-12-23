@@ -796,7 +796,7 @@ void decode_basic_constraints(asn1_value_t *fv)
         asn1_value_t *out=NULL;
         der_element_t *root = NULL;
         der_decode_status_t parse_result= der_element_decode(fv->tlv->value,fv->tlv->value_len,&root);
-        bool is_valid=bind_schema(field_basic_constraints,root,&out);
+        bool is_valid=bind_schema(field_basic_constraints,field_basic_constraints->context,root,&out);
         if(is_valid){
 				  asn1_value_add_child(fv, out);
         }
@@ -805,7 +805,7 @@ void decode_basic_constraints(asn1_value_t *fv)
         asn1_value_t *out=NULL;
         der_element_t *root = NULL;
         der_decode_status_t parse_result= der_element_decode(fv->tlv->value,fv->tlv->value_len,&root);
-        bool is_valid=bind_schema(field_key_identifier,root,&out);
+        bool is_valid=bind_schema(field_key_identifier,field_key_identifier->context,root,&out);
         print_debug(is_valid,fv->tlv->value,fv->tlv->value_len,root,field_key_identifier,out);
         if(is_valid){
 				  asn1_value_add_child(fv, out);
@@ -816,7 +816,7 @@ void decode_basic_constraints(asn1_value_t *fv)
         asn1_value_t *out=NULL;
         der_element_t *root = NULL;
         der_decode_status_t parse_result= der_element_decode(fv->tlv->value,fv->tlv->value_len,&root);
-        bool is_valid=bind_schema(field_key_usage,root,&out);
+        bool is_valid=bind_schema(field_key_usage,field_key_usage->context,root,&out);
         print_debug(is_valid,fv->tlv->value,fv->tlv->value_len,root,field_key_usage,out);
         if(is_valid){
 				  asn1_value_add_child(fv, out);
@@ -827,7 +827,7 @@ void decode_basic_constraints(asn1_value_t *fv)
         asn1_value_t *out=NULL;
         der_element_t *root = NULL;
         der_decode_status_t parse_result= der_element_decode(fv->tlv->value,fv->tlv->value_len,&root);
-        bool is_valid=bind_schema(field_ext_key_usage,root,&out);
+        bool is_valid=bind_schema(field_ext_key_usage,field_ext_key_usage->context,root,&out);
         print_debug(is_valid,fv->tlv->value,fv->tlv->value_len,root,field_ext_key_usage,out);
         if(is_valid){
 				  asn1_value_add_child(fv, out);
@@ -838,7 +838,7 @@ void decode_basic_constraints(asn1_value_t *fv)
         asn1_value_t *out=NULL;
         der_element_t *root = NULL;
         der_decode_status_t parse_result= der_element_decode(fv->tlv->value,fv->tlv->value_len,&root);
-        bool is_valid=bind_schema(field_san,root,&out);
+        bool is_valid=bind_schema(field_san,field_san->context,root,&out);
         print_debug(is_valid,fv->tlv->value,fv->tlv->value_len,root,field_san,out);
         if(is_valid){
 				  asn1_value_add_child(fv, out);
@@ -849,7 +849,7 @@ void decode_basic_constraints(asn1_value_t *fv)
         asn1_value_t *out=NULL;
         der_element_t *root = NULL;
         der_decode_status_t parse_result= der_element_decode(fv->tlv->value,fv->tlv->value_len,&root);
-        bool is_valid=bind_schema(field_auth_info_access,root,&out);
+        bool is_valid=bind_schema(field_auth_info_access,field_auth_info_access->context,root,&out);
         print_debug(is_valid,fv->tlv->value,fv->tlv->value_len,root,field_auth_info_access,out);
         if(is_valid){
 				  asn1_value_add_child(fv, out);
@@ -945,7 +945,7 @@ certificate_t *x509_create_from_asn1(asn1_value_t *root)
     uint8_t *buf=signatureNode->value.bitstring->data;
 		der_element_t *root = NULL;
 		der_decode_status_t parse_result= der_element_decode(buf+1,signatureNode->tlv->value_len-1,&root);
-    bool is_valid=bind_schema(field_ecdsa_sig,root,&out);
+    bool is_valid=bind_schema(field_ecdsa_sig,field_ecdsa_sig->context,root,&out);
     if(is_valid){
       asn1_value_t *rfv=find_child_value(out,"r"); 
       asn1_value_t *sfv=find_child_value(out,"s"); 
