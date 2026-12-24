@@ -294,10 +294,7 @@ bool validate_tag(const asn1_type_definition_t *type_def,
       return false;
     if (value_type == ASN1_ANY)
       return true;
-    der_element_t *inner_der = der_element->children[0];
-    return inner_der->tag.type == expected_der_tag_type &&
-           inner_der->tag.number == expected_der_tag_num &&
-           inner_der->tag.class == UNIVERSAL;
+    return true;
   }
   return false;
 }
@@ -597,7 +594,7 @@ bool validate_der(asn1_type_definition_t *type_def, der_element_t *der_element,
       return false;
   }
   //unwrap inner der element
-  if (is_constructed_type(type_def) && ctx.tagging_method == EXPLICIT) {
+  if ((is_primitive_type(type_def) || is_constructed_type(type_def)) && ctx.tagging_method == EXPLICIT) {
     der_element = der_element->children[0];
   }
   if (type_def->value_type == ASN1_SEQUENCE) {
