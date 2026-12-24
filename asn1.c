@@ -313,56 +313,46 @@ static bool bind_sequence(asn1_type_definition_t *type_def,
   value->tlv = der_element;
   *out = value;
 
-  if (ctx.tagging_method == EXPLICIT) {
-    der_element = der_element->children[0];
-  }
-  int der_element_index = 0;
-  for (int i = 0; i < type_def->count; i++) {
-    asn1_type_definition_t *child_type_def = type_def->children[i];
-    der_element_t *current_der_element = NULL;
-    if (der_element->count > 0 && der_element_index < der_element->count)
-      current_der_element = der_element->children[der_element_index];
+  int der_idx = 0;
+  for (int type_idx = 0; type_idx < type_def->count; type_idx++) {
+    asn1_type_definition_t *cur_type = type_def->children[type_idx];
+    der_element_t *cur_der = NULL;
+    if (der_element->count > 0 && der_idx < der_element->count)
+      cur_der = der_element->children[der_idx];
     asn1_value_t *child_value = NULL;
-    bool matches = validate_der(child_type_def, current_der_element,
-                                child_type_def->context);
-    bool is_mandatory = child_type_def->context.required &&
-                        child_type_def->context.has_default == false;
-    if (is_mandatory) {
-      if (matches) {
-        der_element_index++;
-        bind_schema(child_type_def, child_type_def->context,
-                    current_der_element, &child_value);
+    bool matches = validate_der(cur_type, cur_der, cur_type->context);
+    bool mandatory =
+        cur_type->context.required && !cur_type->context.has_default;
+    if (matches && mandatory) {
+      der_idx++;
+      bind_schema(cur_type, cur_type->context, cur_der, &child_value);
+      asn1_value_add_child(value, child_value);
+    } else if (matches && !mandatory) {
+      int ders_left = der_element->count - der_idx;
+      int required_count = get_required_count(type_def, type_idx);
+      if (ders_left > required_count) {
+        der_idx++;
+        bind_schema(cur_type, cur_type->context, cur_der, &child_value);
         asn1_value_add_child(value, child_value);
-      }
-    } else {
-      if (!matches) {
-        asn1_value_t *child_val = asn1_value_create(child_type_def);
-        asn1_value_add_child(value, child_val);
       } else {
-        int der_values_left = der_element->count - der_element_index;
-        int required_count = get_required_count(type_def, i);
-        if (der_values_left <= required_count) {
-          asn1_value_t *child_val = asn1_value_create(child_type_def);
-          asn1_value_add_child(value, child_val);
-        } else {
-          der_element_index++;
-          bind_schema(child_type_def, child_type_def->context,
-                      current_der_element, &child_value);
-          asn1_value_add_child(value, child_value);
-        }
+        asn1_value_add_child(value, asn1_value_create(cur_type));
       }
+    } else if (!matches && !mandatory) {
+      asn1_value_add_child(value, asn1_value_create(cur_type));
     }
   }
-
   return true;
 }
 
 static bool bind_sequence_of(asn1_type_definition_t *type_def,
-                             asn1_type_context_t ctx,
-                             der_element_t *der_element, asn1_value_t **out) {
+                             asn1_type_context_t ctx, der_element_t *der,
+                             asn1_value_t **out) {
   asn1_value_t *value = asn1_value_create(type_def);
+  value->tlv = der;
+  *out = value;
+  der_element_t *der_element = der;
   if (ctx.tagging_method == EXPLICIT) {
-    der_element = der_element->children[0];
+    der_element = der->children[0];
   }
   asn1_type_definition_t *child_type = type_def->children[0];
   asn1_value_t *element_value = NULL;
@@ -371,26 +361,26 @@ static bool bind_sequence_of(asn1_type_definition_t *type_def,
     bind_schema(child_type, child_type->context, child_element, &element_value);
     asn1_value_add_child(value, element_value);
   }
-  value->tlv = der_element;
-  *out = value;
   return true;
 }
 
 static bool bind_set_of(asn1_type_definition_t *type_def,
-                        asn1_type_context_t ctx, der_element_t *der_element,
+                        asn1_type_context_t ctx, der_element_t *der,
                         asn1_value_t **out) {
+  asn1_value_t *value = asn1_value_create(type_def);
+  value->tlv = der;
+  *out = value;
+  der_element_t *der_element = der;
   if (ctx.tagging_method == EXPLICIT) {
-    der_element = der_element->children[0];
+    der_element = der->children[0];
   }
   asn1_type_definition_t *item_field = type_def->children[0];
   asn1_value_t *element_value = NULL;
-  asn1_value_t *value = asn1_value_create(type_def);
   for (int i = 0; i < der_element->count; i++) {
     der_element_t *item = der_element->children[i];
     bind_schema(item_field, item_field->context, item, &element_value);
     asn1_value_add_child(value, element_value);
   }
-  *out = value;
   return true;
 }
 
@@ -405,7 +395,6 @@ static bool bind_reference(asn1_type_definition_t *type_def,
   if (!matches)
     return false;
   *out = referenced_value;
-
   return true;
 }
 
@@ -416,8 +405,8 @@ static bool bind_choice(asn1_type_definition_t *type_def,
   for (int i = 0; i < type_def->count; i++) {
     asn1_type_definition_t *option_def = type_def->children[i];
     asn1_value_t *choice_value = NULL;
-    if (bind_schema(option_def, option_def->context, der_element,
-                    &choice_value)) {
+    if (validate_der(option_def, der_element, option_def->context)) {
+      bind_schema(option_def, option_def->context, der_element, &choice_value);
       asn1_value_add_child(value, choice_value);
       value->tlv = der_element;
       *out = value;
@@ -446,8 +435,6 @@ static bool bind_primitive(asn1_type_definition_t *type_def,
 
 bool bind_schema(asn1_type_definition_t *type_def, asn1_type_context_t ctx,
                  der_element_t *der_element, asn1_value_t **out) {
-  if (validate_der(type_def, der_element, ctx) == false)
-    return false;
   if (der_element == NULL) {
     if (ctx.required)
       return false;
@@ -488,16 +475,16 @@ static bool validate_der_sequence(asn1_type_definition_t *type_def,
     if (types_left < ders_left)
       return false;
     bool matches = validate_der(cur_type, cur_der, cur_type->context);
-    bool is_mandatory =
-        cur_type->context.required && cur_type->context.has_default == false;
-    if (matches && is_mandatory) {
+    bool mandatory =
+        cur_type->context.required && !cur_type->context.has_default;
+    if (matches && mandatory) {
       der_idx++;
-    } else if (matches && !is_mandatory) {
+    } else if (matches && !mandatory) {
       int required_count = get_required_count(type_def, type_idx);
       if (ders_left > required_count) {
         der_idx++;
       }
-    } else if (!matches && is_mandatory) {
+    } else if (!matches && mandatory) {
       return false;
     }
   }
@@ -557,7 +544,6 @@ static bool validate_der_choice(asn1_type_definition_t *type_def,
                                 asn1_type_context_t ctx) {
   for (int i = 0; i < type_def->count; i++) {
     asn1_type_definition_t *option_def = type_def->children[i];
-    asn1_value_t *choice_value = NULL;
     if (validate_der(option_def, der_element, option_def->context)) {
       return true;
     }
