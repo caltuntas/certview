@@ -1989,6 +1989,44 @@ static void test_validate_set(void) {
   }
 }
 
+static void test_explicit_choice(void) {
+  asn1_type_definition_t parent_field = {0};
+  parent_field.name = "TestSequence";
+  parent_field.value_type = ASN1_SEQUENCE;
+  parent_field.context.required = true;
+
+  asn1_type_definition_t choice = {0};
+  choice.name = "value";
+  choice.value_type = ASN1_CHOICE;
+  choice.context.required = true;
+  choice.context.tagging_method = EXPLICIT;
+  choice.context.tag_number = 0;
+
+  asn1_type_definition_t alternative1 = {0};
+  alternative1.name = "integer";
+  alternative1.value_type = ASN1_INTEGER;
+
+  asn1_type_definition_t alternative2 = {0};
+  alternative2.name = "boolean";
+  alternative2.value_type = ASN1_BOOLEAN;
+
+  add_field(&choice, &alternative1);
+  add_field(&choice, &alternative2);
+  add_field(&parent_field, &choice);
+
+  uint8_t buf[] = {0x30, 0x05, 0xA0, 0x03, 0x01, 0x01, 0xFF};
+
+  size_t len = ARRAY_LEN(buf);
+  der_element_t *root = NULL;
+  der_decode_status_t parse_result = der_element_decode(buf, len, &root);
+
+  TEST_ASSERT_EQUAL(DER_DECODE_OK, parse_result);
+
+  bool is_valid = validate_der(&parent_field, root, parent_field.context);
+
+  TEST_ASSERT_TRUE(is_valid);
+}
+
 int main(void) {
   UNITY_BEGIN();
   RUN_TEST(test_add_field);
@@ -2019,6 +2057,7 @@ int main(void) {
   RUN_TEST(test_bind_sequence_of);
   RUN_TEST(test_validate_optional_structured_before_required);
   RUN_TEST(test_validate_default_before_required);
+  RUN_TEST(test_explicit_choice);
   // RUN_TEST(test_validate_set);
   return UNITY_END();
 }

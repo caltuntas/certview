@@ -377,19 +377,16 @@ static bool validate_der_sequence(asn1_type_definition_t *type_def,
         validate_der(cur_type, current_der_element, cur_type->context);
     bool is_mandatory =
         cur_type->context.required && cur_type->context.has_default == false;
-    if (is_mandatory) {
-      if (matches)
+    if (matches && is_mandatory) {
+      der_idx++;
+    } else if (matches && !is_mandatory) {
+      int der_values_left = der_element->count - der_idx;
+      int required_count = get_required_count(type_def, type_idx);
+      if (der_values_left > required_count) {
         der_idx++;
-      else
-        return false;
-    } else {
-      if (matches) {
-        int der_values_left = der_element->count - der_idx;
-        int required_count = get_required_count(type_def, type_idx);
-        if (der_values_left > required_count) {
-          der_idx++;
-        }
       }
+    } else if (!matches && is_mandatory) {
+      return false;
     }
   }
   if (der_idx < der_element->count)
@@ -546,14 +543,6 @@ static bool bind_primitive(asn1_type_definition_t *type_def,
   return true;
 }
 
-static bool validate_der_primitive(asn1_type_definition_t *type_def,
-                                   der_element_t *der_element,
-                                   asn1_type_context_t ctx) {
-  if (validate_tag(type_def, der_element, ctx) == false)
-    return false;
-  return true;
-}
-
 bool bind_schema(asn1_type_definition_t *type_def, asn1_type_context_t ctx,
                  der_element_t *der_element, asn1_value_t **out) {
   if (validate_der(type_def, der_element, ctx) == false)
@@ -594,7 +583,7 @@ bool validate_der(asn1_type_definition_t *type_def, der_element_t *der_element,
       return false;
   }
   //unwrap inner der element
-  if ((is_primitive_type(type_def) || is_constructed_type(type_def)) && ctx.tagging_method == EXPLICIT) {
+  if (type_def->value_type!=ASN1_REFERENCE_TYPE && ctx.tagging_method == EXPLICIT) {
     der_element = der_element->children[0];
   }
   if (type_def->value_type == ASN1_SEQUENCE) {
